@@ -1,0 +1,23 @@
+{
+  "root": "row",
+  "viewports": [320],
+  "nodes": [
+    {
+      "id": "fat",
+      "style": {
+        "size": { "width": { "px": 400 }, "height": { "px": 20 } },
+        "flex_grow": 0,
+        "flex_shrink": 0
+      }
+    },
+    {
+      "id": "row",
+      "style": {
+        "display": "flex",
+        "flex_direction": "row",
+        "size": { "width": { "px": 400 }, "height": { "px": 20 } }
+      },
+      "children": ["fat"]
+    }
+  ]
+}

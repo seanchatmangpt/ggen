@@ -6,3 +6,7 @@ description = "Manufactures Cargo.toml, src/main.rs, and src/lib.rs for a comple
 [capabilities]
 provides = ["urn:ggen:pack:clap-noun-verb-crate-pack"]
 requires = []
+
+[graph]
+depends_on = ["clap-noun-verb-schema-pack"]
+requires = ["cnv-schema"]

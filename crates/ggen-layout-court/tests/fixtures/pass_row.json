@@ -1,0 +1,31 @@
+{
+  "root": "row",
+  "viewports": [320, 375, 393, 600, 840, 1280],
+  "nodes": [
+    {
+      "id": "left",
+      "style": {
+        "size": { "width": { "px": 80 }, "height": { "px": 32 } },
+        "flex_grow": 0,
+        "flex_shrink": 0
+      }
+    },
+    {
+      "id": "right",
+      "style": {
+        "size": { "width": { "px": 80 }, "height": { "px": 32 } },
+        "flex_grow": 0,
+        "flex_shrink": 0
+      }
+    },
+    {
+      "id": "row",
+      "style": {
+        "display": "flex",
+        "flex_direction": "row",
+        "size": { "width": { "percent": 1.0 }, "height": { "px": 32 } }
+      },
+      "children": ["left", "right"]
+    }
+  ]
+}

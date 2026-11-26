@@ -1,10 +1,9 @@
 # Next-Wave Seeds — v26.11.4 pre-drain
 
-as-of 2026-11-04T21:41Z (updated post-fill by the INTEGRATION lane:
-10 rows). 8 seed rows at fill: 3 carried from the v26.11.4 plan
-set + 5 hunt-surfaced this session; S-11/S-12 added from O3's
-mechanical-gates-spec. Session-context rows carry explicit
-reconstruct-or-demote markers. Lines <=100 chars.
+as-of 2026-11-21T23:55Z (S-13..S-19 drained — OI-11..OI-17 CLOSED).
+Prior mint 2026-11-21T23:43Z; INTEGRATION fill 2026-11-04T21:41Z
+(S-1..S-12). Session-context rows carry reconstruct-or-demote markers.
+Lines <=100 chars.
 
 ## A. Carried (3)
 
@@ -88,3 +87,30 @@ reconstruct-or-demote markers. Lines <=100 chars.
   commits per lane" — the registry gate (S-11) is written for the
   coordinator-commits reading; if scoped lane commits are ever granted, the
   hook must key on the committing lane's own lease.
+
+## C. Zero-HITL Mobile UI Loop (7) — minted 2026-11-21 CONSTRUCT L6
+
+STATUS 2026-11-21T23:55Z: all seven drained (paired OI-11..OI-17 CLOSED;
+see open-items-register). Parent GAPs (registry unbound; pack 000 missing)
+re-read STALE. No ALIVE standing claimed.
+
+| id | seed | size | falsifier |
+|---|---|---|---|
+| S-13 | OI-11: Truex admit `shui:` on public whitelist /
+  `gates/000_forbid_private_namespaces.rq` (private NS stay fail-closed) | S | DISCHARGED — whitelist.prefixes + pack 000 + private refuse tests |
+| S-14 | OI-12: marketplace `mobile-ui-layout-pack` `.ttl` CCS stubs
+  (`shui:`, `sh:group`/`sh:order`, Sight Glass / HCB) — ontology only | M | DISCHARGED — ontology.ttl CCS individuals on disk |
+| S-15 | OI-13: DTCG 2025.10 `*.brand.toml` + fail-closed cognitive-budget /
+  bottom-nav / progressive-disclosure SPARQL SELECT gates | M | DISCHARGED — fourth-watch.brand.toml + gates 010/020 |
+| S-16 | OI-14: ggen Taffy AOT preflight — dep + bbox sweep
+  320/375/393/600/840/1280; non-zero on overflow; no CSS emit | L | DISCHARGED — ggen-layout-court taffy + overflow≠0 |
+| S-17 | OI-15: ggen_igniter TTL→Playwright Spatial Court + TW `@theme`
+  fluid tokens from same `brand.toml` | L | DISCHARGED — SpatialCourt + BrandTheme packs/tasks |
+| S-18 | OI-16: zcode-cli `src/adapters/ui-layout-court.ts` as
+  `TransitionCourtAdapter`; registry/TOML bound; exits 0/1/2/3 | M | DISCHARGED — index.ts + zcode-cli.toml bound; ≠ALIVE |
+| S-19 | OI-17: quarantine `dis/figex` LLM Tailwind/CSS `.tsx` DO path
+  (SELECT≠CONSTRUCT≠DO) | S | DISCHARGED — llm-tsx-actuation-gate wired + test |
+
+Wave note (2026-11-21): Zero-HITL Mobile UI was chat-only until mint;
+landings closed the MISSING Steps 1–4 from finalize 1aa12d81. Registers
+remain the dispatch surface; no new random docs.

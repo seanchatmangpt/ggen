@@ -1,8 +1,8 @@
 # Open-Items Register — v26.11.4 pre-drain
 
-as-of 2026-11-04T23:05Z (refresh pass). Every row's evidence re-read live
-on disk this session (paths absolute); statuses flipped only with a live
-command/output receipt. Lines <=100 chars.
+as-of 2026-11-22T00:08Z (OI-15/OI-17 →CLOSED; pack emit + llm-tsx gate on
+disk). Prior: 00:06Z ALIVE mis-tag; 00:00Z OI-14/16; probe-731140 OI-11..13;
+23:56Z residual; 23:43Z mint. Vocab CLOSED/PARTIAL/OPEN. Lines <=100.
 
 | id | title | status | owner | evidence | falsifier |
 |---|---|---|---|---|---|
@@ -31,6 +31,22 @@ CLOSED — this row plus merge 434321b0 is the evidence path; no residual
 in-writing gap remains.
 | OI-9 | /tmp lane leases | CLOSED | coordinator | D72 deleted 27 lease entries gated-verified (coordinator session ledger); live check 2026-11-04T23:05Z: `ls /tmp \| grep -cE 'bm7-head\|lane2-\|cgap-mut-\|arcus-bm8'` = 0 — all four named lease families gone. Two superseded intermediates disclosed in D72's receipt and not re-created since. Note: /tmp still holds arcus-sidecar-* + *-msg.txt entries (820 total) — outside D72's lease scope, retained | reconcile-then-delete: each lease named in a receipt, then removed — discharged for the named families; sidecar/msg entries are a new open item if any are claimed as leases |
 | OI-10 | lint-fence wider-scope clippy debt | CLOSED | pending D90 decision | D90 landed 97c2148d1 (46 files) and its cascade covered D92's 4 named files (ggen-sjira/src/ledger.rs, ggen-scip/tests/scip_ontology_test.rs, ggen-sjira/src/reconcile.rs, ggen-engine/src/verbs/{sync,handlers}.rs). Fresh gate 2026-11-04 at 6d6346c8a: `just lint` (= `cargo clippy --workspace --all-targets --keep-going -- -D warnings -A unexpected_cfgs`, justfile lint: recipe — covers the test targets D92 flagged) exit 0, and `cargo clippy --workspace -- -D warnings` exit 0. No fixes were needed beyond D90's landing | none — D90's cascade already fixed all 4 files; both gates re-witnessed green at HEAD |
+
+## Zero-HITL Mobile UI Loop (minted 2026-11-21, CONSTRUCT L6)
+
+Probe-731140 ALIVE (OI-11..13) + OI-14/16 ALIVE; OI-15/17 CLOSED
+2026-11-22T00:08Z (disk: pack emit + llm-tsx-actuation-gate). Seeds
+S-17/S-19 already CLOSED — register now aligned (≠ALIVE).
+
+| id | title | status | owner | evidence | falsifier |
+|---|---|---|---|---|---|
+| OI-11 | Truex `shui:` public-NS admit | ALIVE | truex+gates | fnox+plan `whitelist.prefixes` (`http://www.w3.org/ns/shacl-ui/`); pack `gates/000_forbid_private_namespaces.rq` admits `shui:`; receipt `receipts/oi-11-13-probe-truth-update.md` | `shui:` missing from whitelist, or private NS admitted |
+| OI-12 | Mobile UI Layout Pack `.ttl` | ALIVE | ggen-marketplace | `/Users/sac/ggen-marketplace/packs/mobile-ui-layout-pack/ontology.ttl` — `shui:` CCS Sight Glass / HCB + `sh:group`/`sh:order` | pack dir missing, or no `shui:` CCS individuals |
+| OI-13 | DTCG `brand.toml` + budget SPARQL | ALIVE | ggen-marketplace | `brand/fourth-watch.brand.toml` (DTCG 2025.10); `gates/010_*.rq` + `020_*.rq` SELECT any-row=refuse | brand or budget SPARQL gates absent |
+| OI-14 | ggen Taffy AOT preflight | ALIVE | ggen | `crates/ggen-layout-court` (taffy 0.15.1 lock; `VIEWPORTS` 320/375/393/600/840/1280; metrics+text_spacing); `overflow_viewport_sweep` bin exit 1 on overflow; `cargo test -p ggen-layout-court` 26/26 green | taffy absent from lock, or overflow sweep exits 0 |
+| OI-15 | igniter Playwright Spatial Court | CLOSED | ggen_igniter | pack emit proven: `ggen_igniter/test/ggen_igniter_spatial_court_test.exs` ("marketplace pack ontology emits…"); `SpatialCourt`+`BrandTheme`+mix; packs under `priv/ggen/{spatial-court,brand-theme}-pack/`; receipt `receipts/oi-15-17-alive.md` (19/19) | pack/brand emit red, or SpatialCourt/`@theme` missing — discharged |
+| OI-16 | zcode `ui-layout-court.ts` adapter | ALIVE | zcode-cli | `src/adapters/ui-layout-court.ts` (exits 0/1/2/3); `/Users/sac/zcode-cli/test/ui-layout-court-chicago.test.ts` 17/17 green (viewport asserts: anti-vacuity×8 + SUBJECT_MISSING×3 + green/scope/loud-skip×3 + viewports()×3); `index.ts:126` factory; `zcode-cli.toml:[adapters.ui_layout]`; foundry-cli `--live` → `loadAdapterRegistryFromToml` | adapter unbound in TOML/index, or chicago suite red |
+| OI-17 | figex LLM CSS DO quarantine | CLOSED | dis/figex | `dis/figex/src/lib/llm-tsx-actuation-gate.mjs` wired (`quarantineLlmUiWrite` + CLI writers); vitest `tests/lib/llm-tsx-actuation-gate.test.mjs` 12/12 (dest never written); receipt `receipts/oi-15-17-alive.md` | dest `.tsx` lands without opt-in, or quarantine court red — discharged |
 
 ## Corrections vs P-g's draft
 
