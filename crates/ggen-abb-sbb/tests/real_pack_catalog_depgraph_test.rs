@@ -25,9 +25,9 @@ fn repo_packs_dir() -> PathBuf {
 fn read_real_pack_manifest(pack_dir_name: &str) -> PackManifest {
     let path = repo_packs_dir().join(pack_dir_name).join("pack.toml");
     let text = std::fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("reading real pack.toml at {path:?}: {e}"));
+        .unwrap_or_else(|e| panic!("reading real pack.toml at {}: {e}", path.display()));
     extract_pack_manifest(&text)
-        .unwrap_or_else(|e| panic!("extract_pack_manifest on real {path:?}: {e}"))
+        .unwrap_or_else(|e| panic!("extract_pack_manifest on real {}: {e}", path.display()))
 }
 
 #[test]

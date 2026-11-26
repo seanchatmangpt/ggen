@@ -268,11 +268,10 @@ fn sjira_frontier_hands_free_selects_canonical_authority_order() {
         json!(CANONICAL_ORIGIN_AUTHORITY)
     );
     assert!(
-        candidate["path_scope"]
+        !candidate["path_scope"]
             .as_array()
             .expect("path_scope")
-            .len()
-            >= 1,
+            .is_empty(),
         "candidate carries its bounded path scope"
     );
     assert!(
