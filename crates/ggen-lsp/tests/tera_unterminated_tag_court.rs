@@ -19,7 +19,8 @@ fn degenerate_tag_boundaries_do_not_panic() {
         "{{}}{%",
     ];
     for t in texts {
-        let _ = consumed_vars(t);
+        let vars = consumed_vars(t);
+        assert!(vars.is_empty(), "no variable is consumed in {t:?}: {vars:?}");
     }
 }
 

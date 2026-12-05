@@ -9,6 +9,34 @@ Sources: `docs/jira/v26.11.4/closure/next-wave-seeds.md`, `open-items-register.m
 `docs/jira/v26.11.4/receipts/wf1-gate-census-2026-12-05.md`, `ops/BLOCKED.md`,
 `/Users/sac/arcus/KNOWN_DIVERGENCES.md`, `/Users/sac/cgap/docs/jira/v26.11.4/KNOWN_DIVERGENCES.md`.
 
+## Rows closed (waves 1-3)
+
+Quoted from receipts read this lane; rows without a read receipt are marked UNVERIFIED.
+
+| row | evidence | standing |
+|---|---|---|
+| S-4 zp15 re-run | census: cgap @ 5432c1a6, `cargo test -p cbmqs-cli --test zp15_foreign_subject_projection_court` rc 0, 5 passed | PASS |
+| OI-2 tera census | census: ggen @ 107d44695, rc 0, 3 passed, COURT HELD 13 subjects | PASS |
+| guard fix packCount | census: `just guard-pack-count` rc 0, ALIVE 101 == 101 (rf:packCount 102 -> 101) | PASS |
+| guard fix schema-parity mirror rule | census: `just guard-ggen-toml-schema-parity` rc 0, 0 mismatches; mutation flips rc=1, restored rc=0 | PASS |
+| arcus KD-GA6-3 | `/Users/sac/arcus/KNOWN_DIVERGENCES.md:34` table row: PASS, CLOSED, receipts/w3-emulator-courts-2026-12-05.md rc=0; the row's detail section (line 524) still reads Register-Standing PARTIAL, Disposition OPEN: reconcile | PARTIAL (table/detail disagree) |
+| S-9 invariant gates (6/7 PASS, test-isolation-leak the remainder) | wave outcome from dispatch; no receipt read by this lane (census lists S-9 as not run) | UNVERIFIED |
+| upgrade_court_test 13/13 | wave outcome from dispatch; no receipt read by this lane | UNVERIFIED |
+
+## Open (waves 1-3 residue)
+
+| id | gate / item | status |
+|---|---|---|
+| guard-cheat-scan | W3-05, W3-06, W3-07 | OPEN |
+| generation-hash-pin | W3-08 | OPEN |
+| publish-target | W3-09 | OPEN |
+| sparql no-orphan-actions | W3-10 | OPEN |
+| pack-proofs EA admission | W3-11 | OPEN |
+| pack-e2e-coverage | 22 uncovered packs vs baseline 21 | OPEN |
+| guard-publish-standing | timeout | OPEN |
+| cargo fmt --all --check | rc 1: 0 diffs in ggen, 44 in uncommitted sibling `/Users/sac/wasm4pm-contracts` | BLOCKED (not ours) |
+| human-only items | see `ops/BLOCKED.md` | HUMAN-ONLY |
+
 ## Open items
 
 | id | owning files | acceptance gate command | falsifier court | blocker |

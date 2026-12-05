@@ -728,7 +728,15 @@ fn mcp_stdio_introspection_contract() {
     let mut client = spawn_mcp();
     mcp_initialize(&mut client);
     mcp_initialized_notification(&mut client);
-    mcp_tools_list(&mut client);
+    let tools = mcp_tools_list(&mut client);
+    let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
+    assert!(!tools.is_empty(), "COURT_REFUSED: tools/list returned an empty list");
+    for required in ["ggen_check_project", "ggen_write_apply", "ggen_receipt_verify"] {
+        assert!(
+            names.contains(&required),
+            "COURT_REFUSED: tool {required:?} missing from tools/list: {names:?}"
+        );
+    }
     client.shut_down();
 }
 
