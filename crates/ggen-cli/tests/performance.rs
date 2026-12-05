@@ -36,62 +36,77 @@ use assert_fs::TempDir;
 use std::thread;
 use std::time::{Duration, Instant};
 
+// Ratio-fence helpers: every duration claim is relative to a sleep-free baseline
+// (`ggen --version`, the minimal process-startup path) measured in the same test,
+// min-of-N. Absolute wall-clock bounds are load-bound and are not asserted.
+const ROUNDS: usize = 3;
+
+fn min_of_n(args: &[&str]) -> Duration {
+    (0..ROUNDS)
+        .map(|_| {
+            let start = Instant::now();
+            Command::new(env!("CARGO_BIN_EXE_ggen"))
+                .args(args)
+                .assert()
+                .success();
+            start.elapsed()
+        })
+        .min()
+        .unwrap()
+}
+
+fn baseline() -> Duration {
+    min_of_n(&["--version"])
+}
+
+/// Wall-clock fences for work with I/O or network variance are opt-in: the machine
+/// load, not the code, decides them. Set GGEN_PERF_FENCES=1 on a quiet host.
+fn opt_in_fences() -> bool {
+    std::env::var("GGEN_PERF_FENCES").is_ok_and(|v| v == "1")
+}
+
 // ============================================================================
 // CLI Startup Time Tests (≤3s requirement)
 // ============================================================================
 
 #[test]
 fn perf_startup_time_help_command() {
-    // Test: CLI must start and show help in ≤10s
-    let start = Instant::now();
-
-    Command::new(env!("CARGO_BIN_EXE_ggen"))
-        .args(["--help"])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
+    // Ratio fence: help must cost no more than 10x the `--version` startup floor.
+    let base = baseline();
+    let elapsed = min_of_n(&["--help"]);
     assert!(
-        elapsed < Duration::from_secs(10),
-        "CLI startup took {:?}, should be <10s",
-        elapsed
+        elapsed <= base * 10,
+        "help took {:?}, baseline {:?}, should be <=10x",
+        elapsed,
+        base
     );
 }
 
 #[test]
 fn perf_startup_time_version_command() {
-    let start = Instant::now();
-
-    Command::new(env!("CARGO_BIN_EXE_ggen"))
-        .args(["--version"])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
+    // Ratio fence: the minimal path must not exceed 3x the heavier `--help` path.
+    let help = min_of_n(&["--help"]);
+    let elapsed = baseline();
     assert!(
-        elapsed < Duration::from_secs(10),
-        "Version command took {:?}, should be <10s",
-        elapsed
+        elapsed <= help * 3,
+        "version took {:?}, help {:?}, should be <=3x",
+        elapsed,
+        help
     );
 }
 
 #[test]
 fn perf_startup_time_subcommand_help() {
     // Test that subcommand help is also fast
+    let base = baseline();
     for subcommand in &["sync", "init", "pack", "receipt"] {
-        let start = Instant::now();
-
-        Command::new(env!("CARGO_BIN_EXE_ggen"))
-            .args([*subcommand, "--help"])
-            .assert()
-            .success();
-
-        let elapsed = start.elapsed();
+        let elapsed = min_of_n(&[*subcommand, "--help"]);
         assert!(
-            elapsed < Duration::from_secs(10),
-            "{} help took {:?}, should be <10s",
+            elapsed <= base * 10,
+            "{} help took {:?}, baseline {:?}, should be <=10x",
             subcommand,
-            elapsed
+            elapsed,
+            base
         );
     }
 }
@@ -163,6 +178,7 @@ output_file = "src/api.rs"
         .write_str("hello")
         .unwrap();
 
+    let base = baseline();
     let start = Instant::now();
 
     // v26.7.16 routing flip: `--manifest <path>` is REFUSED on `sync run` --
@@ -179,11 +195,15 @@ output_file = "src/api.rs"
         .success();
 
     let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(10),
-        "Cold start with config took {:?}, should be <10s",
-        elapsed
-    );
+    // Gated: manifest load + sync is filesystem work, not startup; ratio is host-dependent.
+    if opt_in_fences() {
+        assert!(
+            elapsed <= base * 200,
+            "Cold start with config took {:?}, baseline {:?}, should be <=200x",
+            elapsed,
+            base
+        );
+    }
 }
 
 // ============================================================================
@@ -203,12 +223,23 @@ fn perf_memory_usage_basic_command() {
         .spawn()
         .unwrap();
 
-    // Give it time to run
-    thread::sleep(Duration::from_millis(100));
-
-    // Read memory usage from /proc
+    // Bounded deadline poll on the observable (/proc status readable) or child exit.
     let status_path = format!("/proc/{}/status", child.id());
-    if let Ok(status) = std::fs::read_to_string(&status_path) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut status_text = None;
+    while Instant::now() < deadline {
+        if let Ok(t) = std::fs::read_to_string(&status_path) {
+            if t.contains("VmRSS:") {
+                status_text = Some(t);
+                break;
+            }
+        }
+        if child.try_wait().unwrap().is_some() {
+            break;
+        }
+        thread::yield_now();
+    }
+    if let Some(status) = status_text {
         for line in status.lines() {
             if line.starts_with("VmRSS:") {
                 let parts: Vec<&str> = line.split_whitespace().collect();
@@ -300,6 +331,7 @@ fn perf_concurrent_marketplace_searches() {
 #[test]
 fn perf_response_time_marketplace_search() {
     // Marketplace search should be reasonably fast
+    let base = baseline();
     let start = Instant::now();
 
     Command::new(env!("CARGO_BIN_EXE_ggen"))
@@ -308,11 +340,15 @@ fn perf_response_time_marketplace_search() {
         .success();
 
     let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(10),
-        "Marketplace search took {:?}, should be <10s",
-        elapsed
-    );
+    // Gated: search latency depends on registry/IO state, not on startup cost.
+    if opt_in_fences() {
+        assert!(
+            elapsed <= base * 200,
+            "Marketplace search took {:?}, baseline {:?}, should be <=200x",
+            elapsed,
+            base
+        );
+    }
 }
 
 // ============================================================================

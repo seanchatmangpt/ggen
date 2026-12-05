@@ -229,7 +229,7 @@ fn run_frontier(dir: &TempDir, orders: &Value) -> (RunOutcome, Value) {
         &[
             "sjira",
             "frontier",
-            "--orders",
+            "--orders-path",
             orders_path.to_str().expect("utf8 path"),
         ],
     );
@@ -390,7 +390,7 @@ fn sjira_frontier_refusals_are_typed_and_fail_closed() {
         &[
             "sjira",
             "frontier",
-            "--orders",
+            "--orders-path",
             "/definitely/not/here/orders.json",
         ],
     );
@@ -416,7 +416,7 @@ fn sjira_frontier_refusals_are_typed_and_fail_closed() {
         &[
             "sjira",
             "frontier",
-            "--orders",
+            "--orders-path",
             path.to_str().expect("utf8 path"),
         ],
     );
@@ -450,7 +450,7 @@ fn sjira_frontier_selection_is_deterministic() {
     let args = [
         "sjira",
         "frontier",
-        "--orders",
+        "--orders-path",
         orders_path.to_str().expect("utf8 path"),
     ];
     let first = run_captured(&bin, &args);
@@ -681,7 +681,7 @@ fn mcp_tools_list(client: &mut McpClient) -> Vec<Value> {
             annotations.is_object(),
             "tool {name:?} carries annotations (the read-only law surface): {tool}"
         );
-        if annotations["readOnly"].as_bool() != Some(true) {
+        if annotations["readOnlyHint"].as_bool() != Some(true) {
             non_read_only.push(name.to_string());
         }
     }
@@ -698,7 +698,7 @@ fn mcp_tools_list(client: &mut McpClient) -> Vec<Value> {
         .find(|t| t["name"] == json!("ggen_write_apply"))
         .expect("ggen_write_apply registered");
     assert_eq!(
-        write_apply["annotations"]["destructive"],
+        write_apply["annotations"]["destructiveHint"],
         json!(true),
         "ggen_write_apply must be annotated destructive: {write_apply}"
     );

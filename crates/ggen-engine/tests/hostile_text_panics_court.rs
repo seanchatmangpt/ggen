@@ -58,16 +58,31 @@ fn glob_matches_agrees_with_recursive_oracle() {
     }
 }
 
+/// Min-of-3 wall time of a glob match.
+fn glob_time(pat: &str, text: &str) -> (bool, Duration) {
+    let mut got = false;
+    let best = (0..3)
+        .map(|_| {
+            let t = Instant::now();
+            got = glob_matches(pat, text);
+            t.elapsed()
+        })
+        .min()
+        .unwrap_or_default();
+    (got, best)
+}
+
 #[test]
-fn glob_pathological_pattern_completes() {
+fn glob_pathological_pattern_completes_by_ratio_fence() {
     let text = "a".repeat(10_000);
-    let start = Instant::now();
-    let got = glob_matches("*a*a*a*a*a*a*b", &text);
-    let elapsed = start.elapsed();
+    // Baseline: same shape and length, benign (matches), same text.
+    let (base_got, base) = glob_time("*a*a*a*a*a*a*a", &text);
+    let (got, hot) = glob_time("*a*a*a*a*a*a*b", &text);
+    assert!(base_got);
     assert!(!got);
     assert!(
-        elapsed < Duration::from_secs(5),
-        "pathological glob took {elapsed:?}"
+        hot <= base * 20 + Duration::from_millis(250),
+        "pathological glob {hot:?} vs baseline {base:?}"
     );
 }
 
@@ -97,16 +112,18 @@ fn bind_rebind_scan_is_not_quadratic_and_handles_multibyte() {
         Err(e) => panic!("graph construction failed: {e}"),
     };
     let q = format!("SELECT * WHERE {{ {} é BIND( }}", "bind ".repeat(20_000));
-    let start = Instant::now();
     let msg = match g.query(&q) {
         Ok(_) => panic!("hostile bind query accepted"),
         Err(e) => e.to_string(),
     };
-    let elapsed = start.elapsed();
     assert!(msg.contains("[FM-GRAPH-"), "untyped refusal: {msg}");
+    // Baseline: same size, ASCII instead of the multibyte char.
+    let base_q = format!("SELECT * WHERE {{ {} e BIND( }}", "bind ".repeat(20_000));
+    let base = refusal_time(&g, &base_q);
+    let hot = refusal_time(&g, &q);
     assert!(
-        elapsed < Duration::from_secs(10),
-        "bind scan took {elapsed:?}"
+        hot <= base * 5 + Duration::from_millis(100),
+        "bind scan: hostile {hot:?} vs baseline {base:?}"
     );
 }
 
