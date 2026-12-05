@@ -278,15 +278,13 @@ mod owasp_top_10 {
     }
 
     #[tokio::test]
+    #[ignore = "validate_session is a stub that always returns Expired and create_test_session has no injectable clock; passing proves nothing until a real session store with a clock seam exists"]
     async fn test_session_timeout_enforced() {
         // Arrange: Create session
         let session = create_test_session().await;
         let session_id = session.id.clone();
 
-        // Act: Wait beyond timeout
-        // SLEEP-CLASS: SCHEDULING — modelled interval (session timeout; tokio test-util not enabled)
-        tokio::time::sleep(Duration::from_secs(31)).await;
-
+        // Act: validate (stub ignores time; no wall-clock wait is coordinating anything)
         // Act: Try to use expired session
         let result = validate_session(&session_id).await;
 
@@ -439,6 +437,10 @@ mod load_tests {
         let mut request_count = 0;
         let mut error_count = 0;
 
+        let mut pacing = tokio::time::interval_at(
+            tokio::time::Instant::now() + Duration::from_secs(1),
+            Duration::from_secs(1),
+        );
         while start.elapsed() < duration {
             for _ in 0..requests_per_second {
                 let result = make_test_request(&format!("sustained_{}", request_count)).await;
@@ -447,8 +449,8 @@ mod load_tests {
                     error_count += 1;
                 }
             }
-            // SLEEP-CLASS: SCHEDULING — modelled interval (1 req/s pacing; tokio test-util not enabled)
-            tokio::time::sleep(Duration::from_secs(1)).await;
+            // runtime-owned 1 batch/s pacing (interval tick)
+            pacing.tick().await;
         }
 
         // Assert: Error rate acceptable

@@ -129,24 +129,31 @@ fn run_captured(bin: &Path, args: &[&str]) -> RunOutcome {
         let _ = BufReader::new(stderr_pipe).read_to_string(&mut buf);
         buf
     });
-    let deadline = Instant::now() + VERIFIER_DEADLINE;
-    loop {
-        match child.try_wait().expect("try_wait on live child") {
-            Some(status) => {
-                return RunOutcome {
-                    code: status.code(),
-                    stdout: out_handle.join().unwrap_or_default(),
-                    stderr: err_handle.join().unwrap_or_default(),
-                };
-            }
-            None => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    panic!("VERIFIER_TIMEOUT: {bin:?} {args:?} exceeded {VERIFIER_DEADLINE:?}");
-                }
-                std::thread::sleep(Duration::from_millis(20));
-            }
+    match wait_or_kill(child, VERIFIER_DEADLINE) {
+        Some(status) => RunOutcome {
+            code: status.code(),
+            stdout: out_handle.join().unwrap_or_default(),
+            stderr: err_handle.join().unwrap_or_default(),
+        },
+        None => panic!("VERIFIER_TIMEOUT: {bin:?} {args:?} exceeded {VERIFIER_DEADLINE:?}"),
+    }
+}
+
+/// Wait for child exit within `limit` by blocking on a channel fed by a waiter
+/// thread (observable: process exit). On expiry the child is SIGKILLed by pid
+/// and reaped; returns None. Blocks on the channel only.
+fn wait_or_kill(mut child: Child, limit: Duration) -> Option<std::process::ExitStatus> {
+    let pid = child.id();
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(child.wait());
+    });
+    match rx.recv_timeout(limit) {
+        Ok(status) => Some(status.expect("wait on live child")),
+        Err(_) => {
+            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            let _ = rx.recv();
+            None
         }
     }
 }
@@ -574,22 +581,13 @@ impl McpClient {
 
     /// Close stdin (EOF) and require the server to exit within the grace
     /// ceiling — no hang, no crash-loop on clean client disconnect.
-    fn shut_down(mut self) {
+    fn shut_down(self) {
         drop(self.stdin);
-        let deadline = Instant::now() + MCP_SHUTDOWN_DEADLINE;
-        loop {
-            match self.child.try_wait().expect("try_wait on live child") {
-                Some(_status) => return,
-                None if Instant::now() >= deadline => {
-                    let _ = self.child.kill();
-                    let _ = self.child.wait();
-                    panic!(
-                        "MCP_SHUTDOWN_TIMEOUT: ggen-mcp did not exit within \
-                         {MCP_SHUTDOWN_DEADLINE:?} of stdin EOF"
-                    );
-                }
-                None => std::thread::sleep(Duration::from_millis(25)),
-            }
+        if wait_or_kill(self.child, MCP_SHUTDOWN_DEADLINE).is_none() {
+            panic!(
+                "MCP_SHUTDOWN_TIMEOUT: ggen-mcp did not exit within \
+                 {MCP_SHUTDOWN_DEADLINE:?} of stdin EOF"
+            );
         }
     }
 }

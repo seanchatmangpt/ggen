@@ -1523,12 +1523,20 @@ mod tests {
         let entries = vec![entry("widget")];
 
         write_lock(dir.path(), &entries).expect("first write");
+        // Pin mtime explicitly to a point well in the past: any rewrite would
+        // move it to "now", so no wall-clock wait is needed to observe it.
+        let pinned = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        std::fs::File::options()
+            .write(true)
+            .open(dir.path().join(LOCK_FILE_NAME))
+            .expect("open lockfile")
+            .set_modified(pinned)
+            .expect("set mtime");
         let mtime_1 = std::fs::metadata(dir.path().join(LOCK_FILE_NAME))
             .expect("metadata")
             .modified()
             .expect("mtime");
 
-        std::thread::sleep(std::time::Duration::from_millis(20));
         write_lock(dir.path(), &entries).expect("second write");
         let mtime_2 = std::fs::metadata(dir.path().join(LOCK_FILE_NAME))
             .expect("metadata")
