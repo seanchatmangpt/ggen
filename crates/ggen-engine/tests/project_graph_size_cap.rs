@@ -18,29 +18,30 @@ template = { inline = "hi" }
 output_file = "out.txt"
 "#;
 
-fn project(ttl_len: Option<u64>) -> TempDir {
-    let dir = TempDir::new().expect("tempdir");
-    std::fs::write(dir.path().join("ggen.toml"), MANIFEST).expect("write manifest");
-    let f = std::fs::File::create(dir.path().join("o.ttl")).expect("create ttl");
+fn project(ttl_len: Option<u64>) -> std::io::Result<TempDir> {
+    let dir = TempDir::new()?;
+    std::fs::write(dir.path().join("ggen.toml"), MANIFEST)?;
+    let f = std::fs::File::create(dir.path().join("o.ttl"))?;
     if let Some(len) = ttl_len {
         // Sparse: sets length without writing bytes.
-        f.set_len(len).expect("set_len");
+        f.set_len(len)?;
     }
-    dir
+    Ok(dir)
 }
 
 #[test]
-fn oversized_ontology_is_refused_with_typed_code() {
-    let dir = project(Some(MAX_ONTOLOGY_FILE_BYTES + 1));
-    let err = match load_for_query(dir.path()) {
-        Ok(_) => panic!("oversized ontology must be refused"),
-        Err(e) => e,
+fn oversized_ontology_is_refused_with_typed_code() -> std::io::Result<()> {
+    let dir = project(Some(MAX_ONTOLOGY_FILE_BYTES + 1))?;
+    let Err(err) = load_for_query(dir.path()) else {
+        panic!("oversized ontology must be refused");
     };
     assert!(err.to_string().contains("FM-GRAPH-014"), "{err}");
+    Ok(())
 }
 
 #[test]
-fn small_ontology_control_loads() {
-    let dir = project(None);
+fn small_ontology_control_loads() -> std::io::Result<()> {
+    let dir = project(None)?;
     assert!(load_for_query(dir.path()).is_ok());
+    Ok(())
 }
