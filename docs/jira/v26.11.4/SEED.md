@@ -95,11 +95,14 @@ re-read from the cited receipt on disk, not carried from the prior SEED.
 
 ## E. ggen specific
 
+as-of 2026-12-05: E-2 re-aligned to disk; no gates run.
+
 - E-1: 2 quick-xml CVEs — upstream-blocked by process_mining; monitor
   crates.io for ≥0.38, then cargo update closes both (xc-8-cve-bump.md took
   the rest of the audit surface 18 → 2). OPEN.
 - E-2: self-host observation re-pin discipline — mechanicalize as a
-  gate/hook on every landing (currently prose-only). OPEN. Binding insight
+  gate/hook on every landing (2026-12-05: gate implemented,
+  receipts/s7-repin-gate.md; CI --check wiring remains). PARTIAL. Binding insight
   from ZB-21 (receipt zb-21-observation-drift.md landed, standing PARTIAL —
   caveat lifted): a `--check` gate must compare against the
   observation commit, not literal HEAD — C21-class out-of-subject receipt
@@ -122,7 +125,7 @@ Single-lane / larger:
 - MKT-03 residue (S): clap-noun-verb-schema-pack composition-closure repair
   lane (the one REPAIR-LANE row from zd-52).
 - MKT-04 (S): pack-side standing re-verify at the v26.11.3 tag (post-CARRY-19).
-- E-2 (M, infra): mechanicalize the self-host observation re-pin gate,
+- E-2 (M, infra, PARTIAL 2026-12-05 — CI wiring left): mechanicalize the self-host observation re-pin gate,
   binding the check to the observation commit (ZB-21 insight) rather than
   literal HEAD.
 - E-1 (S, monitor): quick-xml ≥0.38 watch.

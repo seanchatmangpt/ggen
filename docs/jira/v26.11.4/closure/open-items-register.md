@@ -1,5 +1,6 @@
 # Open-Items Register — v26.11.4 pre-drain
 
+as-of 2026-12-05 (disk re-align of OI-2, OI-6, OI-7; no gates re-run). Prior:
 as-of 2026-11-22T00:08Z (OI-15/OI-17 →CLOSED; pack emit + llm-tsx gate on
 disk). Prior: 00:06Z ALIVE mis-tag; 00:00Z OI-14/16; probe-731140 OI-11..13;
 23:56Z residual; 23:43Z mint. Vocab CLOSED/PARTIAL/OPEN. Lines <=100.
@@ -7,12 +8,12 @@ disk). Prior: 00:06Z ALIVE mis-tag; 00:00Z OI-14/16; probe-731140 OI-11..13;
 | id | title | status | owner | evidence | falsifier |
 |---|---|---|---|---|---|
 | OI-1 | ZP-16 publish automation | CLOSED | operator+lane GAP-CLOSE | /Users/sac/ggen/docs/jira/v26.11.4/receipts/zp-16-publish-automation.md; PLANS.md:13,28 (3afe33b2d+8d5ff1167): ZP-16 VERIFIED-LANDED, NO-OP retracted; live read crates/ggen-engine/Cargo.toml:118,121 pins `=26.11.4` on both edges | falsifier discharged: pre-fix-gate version derives from workspace, not a hardcoded pin — tag-push rehearsal may proceed |
-| OI-2 | ZP-24 tera whitespace census | PARTIAL | F2 lane | /Users/sac/ggen/crates/ggen-engine/tests/tera_whitespace_census.rs | dual-engine render-diff court still passing after tera 2.4.0 becomes a real ggen-engine dev-dep |
+| OI-2 | ZP-24 tera whitespace census | PARTIAL | F2 lane | /Users/sac/ggen/crates/ggen-engine/tests/tera_whitespace_census.rs | dual-engine render-diff court still passing after tera 2.4.0 becomes a real ggen-engine dev-dep; 2026-12-05: receipts/zp-24-tera-whitespace-census.md Standing: PASS (line 3) — court held at receipt time; tera 2.4.0 dev-dep leg and a same-day re-run still open |
 | OI-3 | ML-DSA-65 signer (ZP-22) | PLANNED | wave-3 | PLANS.md:135-136 (re-read as-of 2026-11-04T23:05Z): 5-phase build, wave-3 gate; PLANS.md:50 ZP-22 UNVERIFIED (no receipt); no FIPS-204 witness in v26.11.4 docs (repo grep) | no FIPS-204 witness exists in any tree; sign-loop court flipping on a faulted candidate count |
 | OI-4 | rung-7 stress/chaos (zd-79) | BLOCKED | unassigned | /Users/sac/ggen/docs/jira/v26.11.3/receipts/zb-24-final-index.md:46-48 | a zd-79 receipt file lands in docs/jira/v26.11.3/receipts/ |
 | OI-5 | Q6 closure wave | CLOSED | coordinator | cgap fbc0d9f3 + arcus 9fec512 both pushed (ls-remote verified: cgap origin/main=601e0274 contains fbc0d9f3; arcus origin/main=3904ac2 contains 9fec512); 30/30 suites + 7 Go courts GREEN; purity gate REGISTERED[13] (D-wave consolidated receipt 498d28ef8, arcus row); E-t independently verified coherent | wave-closing-receipt.md counts unfilled, or a Q6 SHA unpushed — both disproven live 2026-11-04 |
-| OI-6 | ZP-21 vs ZP-14 home dispute | OPEN | coordinator | /Users/sac/ggen/docs/jira/v26.11.4/PLANS.md:87-88 | coordinator names one home; losing plan retires its surface |
-| OI-7 | cgap workspace still 26.11.3 | CLOSED | cgap lanes | SD-4 landed: /Users/sac/cgap commit cd1d8740 `chore: workspace version 26.11.5 (SD-4) + manifest sync` (on cgap origin/main, ls-remote verified 2026-11-04); cargo metadata 26/26 members at 26.11.5 | cgap workspace version flips to 26.11.4 (SD-4 targets 26.11.5; superseded — retargeted straight to 26.11.5); falsifier disproven: Cargo.toml:51 now `version = "26.11.5"` |
+| OI-6 | ZP-21 vs ZP-14 home dispute | CLOSED | coordinator | /Users/sac/ggen/docs/jira/v26.11.4/PLANS.md:87-88; resolved: ZP-14 home wins (see 'OI-6 resolution' section); cgap receipts/zp-14-cbmqs-cli.md exists | coordinator names one home; losing plan retires its surface |
+| OI-7 | cgap workspace still 26.11.3 | CLOSED | cgap lanes | SD-4 landed: /Users/sac/cgap commit cd1d8740 `chore: workspace version 26.11.5 (SD-4) + manifest sync` (on cgap origin/main, ls-remote verified 2026-11-04); cargo metadata 26/26 members at 26.11.5 | cgap workspace version flips to 26.11.4 (SD-4 targets 26.11.5; superseded — retargeted straight to 26.11.5); falsifier disproven: Cargo.toml:51 now `version = "26.11.5"`; 2026-12-05: cgap Cargo.toml:51 now 26.11.17 (post-26.11.5 bumps) |
 | OI-8 | `_impl14` provenance | CLOSED | session ledger | reconstructed in-writing (see below); removal merged 434321b0 | `git log --diff-filter=A -- '_impl14/**' \| head` shows entry commit; lesson recorded: build artifacts must never be git-added (lane law) |
 
 ### OI-8 reconstruction (written 2026-11-04, from session ledger)

@@ -522,7 +522,11 @@ fn test_pack_validate_checks_pack() {
 // ============================================================================
 
 #[test]
-#[ignore = "No `capability` noun exists on the live CLI (not registered in crates/ggen-cli/src/cmds/mod.rs). Intent (enable capability -> atomic packs) is impossible on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_capability_enable_expands_to_atomic_packs -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional)"]
 fn test_capability_enable_expands_to_atomic_packs() {
     println!("🔍 E2E Test: Capability enable expands to atomic packs");
 
@@ -564,7 +568,11 @@ fn test_capability_enable_expands_to_atomic_packs() {
 }
 
 #[test]
-#[ignore = "No `capability` noun exists on the live CLI (crates/ggen-cli/src/cmds/mod.rs). Intent (capability enable --projection) is impossible on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_capability_enable_with_projection -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional)"]
 fn test_capability_enable_with_projection() {
     println!("🔍 E2E Test: Capability enable with projection parameter");
 
@@ -606,7 +614,11 @@ fn test_capability_enable_with_projection() {
 }
 
 #[test]
-#[ignore = "No `capability` noun exists on the live CLI (crates/ggen-cli/src/cmds/mod.rs). Intent (capability enable updates lockfile) is impossible on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_capability_enable_updates_lockfile -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional)"]
 fn test_capability_enable_updates_lockfile() {
     println!("🔍 E2E Test: Capability enable updates lockfile");
 
@@ -640,7 +652,11 @@ fn test_capability_enable_updates_lockfile() {
 }
 
 #[test]
-#[ignore = "No `capability` noun exists on the live CLI (crates/ggen-cli/src/cmds/mod.rs). Intent (capability list) is impossible on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_capability_list_shows_capabilities -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional)"]
 fn test_capability_list_shows_capabilities() {
     println!("🔍 E2E Test: Capability list works");
 
@@ -674,7 +690,11 @@ fn test_capability_list_shows_capabilities() {
 }
 
 #[test]
-#[ignore = "No `capability` noun exists on the live CLI (crates/ggen-cli/src/cmds/mod.rs). Intent (capability inspect) is impossible on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_capability_inspect_shows_details -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional)"]
 fn test_capability_inspect_shows_details() {
     println!("🔍 E2E Test: Capability inspect shows details");
 
@@ -749,7 +769,11 @@ fn test_lockfile_created_after_pack_install() {
 }
 
 #[test]
-#[ignore = "Depends on the non-existent `capability list` noun (crates/ggen-cli/src/cmds/mod.rs). `packs list` was migrated to `pack list`, but the capability step cannot run on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_lockfile_persists_across_commands -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_lockfile_persists_across_commands() {
     println!("🔍 E2E Test: Lockfile persists across commands");
 
@@ -1010,13 +1034,11 @@ fn test_receipt_verify_works() {
 }
 
 #[test]
-#[ignore = "No `receipt info` subcommand exists on the live CLI (crates/ggen-engine/src/verbs/\
-            receipt.rs registers only `history`/`verify`; confirmed live: `ggen receipt info \
-            --receipt_file X` exits 1 with `error: unrecognized subcommand 'info'`). \
-            Pack-install receipts (.ggen/receipts/pack-*.json) have no CLI-level inspection \
-            command at all -- only crate::cmds::packs_receipt::generate_pack_install_receipt \
-            (write-only) exists. Intent (inspect an arbitrary receipt file via the CLI) is \
-            impossible on the current CLI."]
+#[ignore = "premise partly rotted: `receipt info` verb now defined at \
+            crates/ggen-cli/src/cmds/receipt.rs:163-165, but crates/ggen-cli/src/cmds/mod.rs has \
+            no `mod receipt`, so live registration is UNVERIFIED; un-ignore after running \
+            `cargo test -p ggen-cli --test e2e_pack_workflow_test test_receipt_info_shows_details \
+            -- --ignored`; arg shape UNVERIFIED (info takes receipt_path)"]
 fn test_receipt_info_shows_details() {
     println!("🔍 E2E Test: Receipt info shows details");
 
@@ -1390,7 +1412,11 @@ fn test_full_workflow_install_to_receipt() {
 }
 
 #[test]
-#[ignore = "Depends on the non-existent `capability enable` noun (crates/ggen-cli/src/cmds/mod.rs). The policy step is live, but the capability step cannot run on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_full_workflow_capability_to_policy -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_full_workflow_capability_to_policy() {
     println!("🔍 E2E Test: Capability enable → policy validate workflow");
 
@@ -1430,13 +1456,12 @@ fn test_full_workflow_capability_to_policy() {
 }
 
 #[test]
-#[ignore = "Depends on the nonexistent `receipt info` subcommand (crates/ggen-engine/src/verbs/\
-            receipt.rs registers only `history`/`verify`; confirmed live: exit 1, \
-            'unrecognized subcommand 'info''). Pack-install receipts (.ggen/receipts/*.json) \
-            have no CLI-level inspection command at all. See test_receipt_info_shows_details' \
-            comment for the fuller investigation; the pack-install step earlier in this test \
-            would need `PackFixture` (see that struct's doc comment) but the workflow cannot \
-            complete regardless since the receipt-info step has no live target."]
+#[ignore = "premise partly rotted: `receipt info` verb now defined at \
+            crates/ggen-cli/src/cmds/receipt.rs:163-165, but crates/ggen-cli/src/cmds/mod.rs has \
+            no `mod receipt`, so live registration is UNVERIFIED; un-ignore after running \
+            `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_full_workflow_with_receipt_verification -- --ignored`; arg shape UNVERIFIED \
+            (info takes receipt_path)"]
 fn test_full_workflow_with_receipt_verification() {
     println!("🔍 E2E Test: Workflow with receipt verification");
 
@@ -1483,7 +1508,11 @@ fn test_full_workflow_with_receipt_verification() {
 }
 
 #[test]
-#[ignore = "Depends on the non-existent `capability enable` noun (crates/ggen-cli/src/cmds/mod.rs). `packs list`->`pack list` was migrated, but the capability step cannot run on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_concurrent_operations_with_lockfile -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_concurrent_operations_with_lockfile() {
     println!("🔍 E2E Test: Lockfile handles multiple operations");
 
@@ -1646,7 +1675,11 @@ fn test_full_workflow_multiple_packs() {
 }
 
 #[test]
-#[ignore = "Depends on the non-existent `capability enable` noun (crates/ggen-cli/src/cmds/mod.rs). `packs install`->`pack add` was migrated, but the capability step cannot run on the current CLI."]
+#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
+            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
+            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
+            test_workflow_state_consistency -- --ignored`; arg shape UNVERIFIED \
+            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_workflow_state_consistency() {
     println!("🔍 E2E Test: State consistency across workflow");
 
