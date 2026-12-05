@@ -49,6 +49,16 @@ STRUCTS = [
     ("law", "Law", REPO_ROOT / "crates/ggen-engine/src/config.rs"),
 ]
 
+# Declared mirror pairs: two differently named types that are deliberately the same schema
+# (config-side mirror of an engine-side enforcement type). A pair counts as parity ONLY if
+# their field name -> base type maps are identical; any field drift makes it a real mismatch.
+MIRROR_TYPES = [
+    (
+        ("AggregateConfig", REPO_ROOT / "crates/ggen-config/src/manifest/types.rs"),
+        ("OntologyAggregate", REPO_ROOT / "crates/ggen-engine/src/config.rs"),
+    ),
+]
+
 # Real, checked-in-history baseline: 0 real type mismatches found among
 # shared field names as of 2026-08-12. Only lower this via a conscious edit
 # when a real mismatch is fixed; a run reporting MORE than this is a hard
@@ -96,6 +106,18 @@ def base_type(ty: str) -> str:
     return m.group(1).strip() if m else ty
 
 
+def mirror_equal(ty_a: str, ty_b: str) -> bool:
+    """True when (ty_a, ty_b) is a declared mirror pair AND the two structs have identical
+    field name -> base type maps (so a drifted mirror still fails the guard)."""
+    for (name_a, path_a), (name_b, path_b) in MIRROR_TYPES:
+        if {ty_a, ty_b} != {name_a, name_b}:
+            continue
+        fa = {k: base_type(v) for k, v in extract_fields(extract_struct_body(path_a, name_a)).items()}
+        fb = {k: base_type(v) for k, v in extract_fields(extract_struct_body(path_b, name_b)).items()}
+        return fa == fb
+    return False
+
+
 def main() -> int:
     by_table: dict[str, list[tuple[str, dict[str, str]]]] = {}
     for table, struct_name, path in STRUCTS:
@@ -111,7 +133,7 @@ def main() -> int:
         shared_names = sorted(set(fields_a) & set(fields_b))
         for name in shared_names:
             ty_a, ty_b = base_type(fields_a[name]), base_type(fields_b[name])
-            if ty_a != ty_b:
+            if ty_a != ty_b and not mirror_equal(ty_a, ty_b):
                 mismatches.append(
                     f"[{table}].{name}: {label_a} has `{fields_a[name]}`, "
                     f"{label_b} has `{fields_b[name]}` (base types `{ty_a}` != `{ty_b}`)"

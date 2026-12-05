@@ -18,6 +18,10 @@ the items below, not all 57 gates in the HEAD-receipt census.
 | arcus gate-receipts | arcus working tree | python3 scripts/receipt_standing_lint.py --check | 0 | 435 files, 0 FAIL, map in sync |
 | e2e_pack_workflow_test | ggen @ 25e44465d | cargo test -p ggen-cli-lib --features integration --test e2e_pack_workflow_test | 0 | 28 passed, 0 ignored (ignores already removed by c83a59e21) |
 | S-1 publish dry-run | ggen @ 25e44465d | cargo publish --locked --dry-run --allow-dirty -p ggen-abb-sbb / ggen-scip / ggen-config | 0,0,0 | upload aborted by dry run; pins =26.11.5 equal workspace 26.11.5 |
+| guard-pack-count | ggen @ e20b70b5c | just guard-pack-count (after rf:packCount 102 -> 101) | 0 | ALIVE 101 == 101 |
+| guard-ggen-toml-schema-parity | ggen @ e20b70b5c | just guard-ggen-toml-schema-parity (mirror rule added) | 0 | 0 mismatches; mutation of OntologyAggregate.auto_regen to String flips rc=1; restored rc=0 |
+| timeout-check | ggen @ e20b70b5c | just timeout-check | 0 | verified |
+| cargo fmt --check | ggen @ e20b70b5c | cargo fmt --all --check | 1 | 0 diffs in ggen; 44 in sibling /Users/sac/wasm4pm-contracts (uncommitted new repo, not ours) |
 
 Before the fixes, arcus failed 22 of 435 (19 duplicate standing lines, 3 audit docs) and cgap 1
 of 175 (af-34-perf-audit.md); both repaired by renaming duplicate keys or inserting a standing
