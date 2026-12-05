@@ -433,159 +433,140 @@ fn looks_like_sparql_update(sparql: &str) -> bool {
 /// pattern: `BIND(expr AS ?v)` where `?v` already appears earlier in the
 /// group (or inside the BIND expression itself, before the `AS`).
 ///
-/// This is an AST-free lexical scan, not a parser: it locates each
-/// case-insensitive `BIND` keyword, walks its parenthesized expression at
-/// paren depth 1 to the `AS` keyword, extracts the target `?variable`, and
-/// refuses when that variable token occurs anywhere earlier in the query
-/// text. Per SPARQL 1.1 grammar the `AS` variable of `BIND` must be fresh
-/// in the group, so this scan is deliberately conservative in the direction
-/// of *more* refusals only when a parse would have failed anyway — it runs
-/// exclusively on the parse-failure path, never overrides a successful
-/// parse, and therefore cannot turn a valid query into an error.
+/// This is an AST-free single-pass O(n) lexical scan, not a parser: it tracks
+/// `?var`/`$var` tokens seen so far, maintains a stack of active `BIND(`
+/// frames with their paren depth, and at each `AS ?var` at the top frame's
+/// depth refuses when `?var` has already appeared earlier in the query text.
+/// Per SPARQL 1.1 grammar the `AS` variable of `BIND` must be fresh in the
+/// group, so this scan is deliberately conservative in the direction of
+/// *more* refusals only when a parse would have failed anyway — it runs
+/// exclusively on the parse-failure path, never overrides a successful parse,
+/// and therefore cannot turn a valid query into an error.
 ///
 /// Returns the typed `[FM-GRAPH-013]` error, or `None` when no rebind
 /// pattern is found (caller falls through to the generic parse error).
 fn diagnose_bind_rebind(sparql: &str) -> Option<AppError> {
-    /// Max bytes scanned per BIND for `(` and for its `AS` keyword.
-    const BIND_SCAN_WINDOW: usize = 16 * 1024;
     let bytes = sparql.as_bytes();
     let is_name_char = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c >= 0x80;
-    // ASCII lowercase preserves byte offsets; compute once (was O(n^2)).
-    let lower = sparql.to_ascii_lowercase();
-    let mut from = 0usize;
-    while let Some(rel) = lower
-        .get(from..)
-        .and_then(|s| s.find("bind"))
-        .map(|p| from + p)
-    {
-        let kw = rel;
-        // Word-boundary check: must not be part of e.g. `UNBINDD` or a name.
-        let before_ok = kw == 0 || !is_name_char(bytes[kw - 1]);
-        let after_ok = bytes.get(kw + 4).is_none_or(|&c| !is_name_char(c));
-        from = kw + 4;
-        if !before_ok || !after_ok {
-            continue;
-        }
-        // First `(` after BIND opens the expression.
-        // Both scans are bounded to BIND_SCAN_WINDOW bytes so total work is
-        // O(n * window), not O(n * binds).
-        let find_end = bytes.len().min(kw + BIND_SCAN_WINDOW);
-        let Some(open_rel) = bytes[kw..find_end].iter().position(|&c| c == b'(') else {
-            continue;
-        };
-        let open = kw + open_rel;
-        let scan_end = bytes.len().min(open + BIND_SCAN_WINDOW);
-        // Walk to the `AS` keyword at paren depth 1, tracking the offset of
-        // the deepest scan position so the target-variable freshness check
-        // covers the expression text before `AS`.
-        let mut depth: usize = 0;
-        let mut as_pos: Option<usize> = None;
-        let mut i = open;
-        while i < scan_end {
-            match bytes[i] {
-                b'(' => depth += 1,
-                b')' => {
-                    if depth == 1 {
-                        break;
-                    }
+
+    // Variables (`?name` or `$name`) seen strictly before the current byte offset.
+    let mut seen_vars: HashSet<&str> = HashSet::new();
+    // Active `BIND(` frames as `(bind_kw_offset, target_depth)`.
+    let mut bind_stack: Vec<(usize, usize)> = Vec::new();
+    // Byte offset of a `BIND` keyword awaiting its opening `(`.
+    let mut pending_bind: Option<usize> = None;
+    let mut depth: usize = 0;
+    let mut i: usize = 0;
+
+    while i < bytes.len() {
+        match bytes[i] {
+            b'#' => {
+                while i < bytes.len() && bytes[i] != b'\n' {
+                    i += 1;
+                }
+            }
+            c if c.is_ascii_whitespace() => {
+                i += 1;
+            }
+            b'(' => {
+                depth += 1;
+                if let Some(kw) = pending_bind.take() {
+                    bind_stack.push((kw, depth));
+                }
+                i += 1;
+            }
+            b')' => {
+                pending_bind = None;
+                if depth > 0 {
                     depth -= 1;
+                    while let Some(&(_, target_depth)) = bind_stack.last() {
+                        if depth < target_depth {
+                            bind_stack.pop();
+                        } else {
+                            break;
+                        }
+                    }
                 }
-                b'A' | b'a'
-                    if depth == 1
-                        && sparql[i..].len() >= 2
-                        && sparql[i + 1..].starts_with(['S', 's'])
-                        && !is_name_char(bytes[i - 1])
-                        && bytes.get(i + 2).is_none_or(|&c| !is_name_char(c)) =>
-                {
-                    as_pos = Some(i);
-                    break;
+                i += 1;
+            }
+            b'?' | b'$' => {
+                pending_bind = None;
+                let name = extract_var_name(&sparql[i + 1..]);
+                if !name.is_empty() {
+                    seen_vars.insert(name);
                 }
-                _ => {}
+                i += 1 + name.len();
             }
-            i += 1;
-        }
-        let Some(as_pos) = as_pos else { continue };
-        // Extract the target `?var` right after AS.
-        let rest = &sparql[as_pos + 2..];
-        let rest_trimmed = rest.trim_start();
-        let target_rel = rest.len() - rest_trimmed.len();
-        let target_abs = as_pos + 2 + target_rel;
-        let target_name: String = {
-            let mut cs = sparql[target_abs..].chars();
-            match cs.next() {
-                Some('?' | '$') => cs
-                    .by_ref()
-                    .take_while(|c| c.is_alphanumeric() || *c == '_')
-                    .collect(),
-                _ => continue,
+            b'B' | b'b'
+                if bytes
+                    .get(i..i + 4)
+                    .is_some_and(|w| w.eq_ignore_ascii_case(b"bind"))
+                    && (i == 0 || !is_name_char(bytes[i - 1]))
+                    && bytes.get(i + 4).is_none_or(|&c| !is_name_char(c)) =>
+            {
+                pending_bind = Some(i);
+                i += 4;
             }
-        };
-        if target_name.is_empty() {
-            continue;
-        }
-        // Freshness check: does `?target_name` occur anywhere strictly
-        // before the AS keyword (group prefix or the BIND expression)?
-        let prefix = &sparql[..as_pos];
-        if var_token_present(prefix, &target_name) {
-            let line_no = sparql[..kw].matches('\n').count() + 1;
-            let line_start = prefix_line_start(sparql, kw);
-            let line_text = sparql[line_start..].lines().next().unwrap_or("").trim();
-            return Some(AppError::fm_graph(
-                13,
-                format!(
-                    "BIND re-binds in-scope variable ?{target_name} (SPARQL 1.1 \
-                     requires a fresh variable); rename the AS target. \
-                     [at line {line_no}: {line_text}]"
-                ),
-            ));
+            b'A' | b'a'
+                if bind_stack.last().is_some_and(|&(_, td)| depth == td)
+                    && bytes.get(i + 1).is_some_and(|&c| c == b's' || c == b'S')
+                    && (i == 0 || !is_name_char(bytes[i - 1]))
+                    && bytes.get(i + 2).is_none_or(|&c| !is_name_char(c)) =>
+            {
+                pending_bind = None;
+                if let Some(target_name) = extract_as_target(&sparql[i + 2..]) {
+                    if let Some((kw, _)) = bind_stack.pop() {
+                        if seen_vars.contains(target_name) {
+                            return Some(format_bind_rebind_error(sparql, kw, target_name));
+                        }
+                    }
+                }
+                i += 2;
+            }
+            _ => {
+                pending_bind = None;
+                i += 1;
+            }
         }
     }
     None
 }
 
+/// Extract a leading variable identifier (`alphanumeric` / `_` run) from `s`.
+fn extract_var_name(s: &str) -> &str {
+    let end = s
+        .char_indices()
+        .find(|&(_, c)| !(c.is_alphanumeric() || c == '_'))
+        .map_or(s.len(), |(idx, _)| idx);
+    &s[..end]
+}
+
+/// Extract the `?var`/`$var` target immediately following an `AS` keyword.
+fn extract_as_target(after_as: &str) -> Option<&str> {
+    let rest_trimmed = after_as.trim_start();
+    let after_sigil = rest_trimmed.strip_prefix(['?', '$'])?;
+    let name = extract_var_name(after_sigil);
+    (!name.is_empty()).then_some(name)
+}
+
+/// Build the `[FM-GRAPH-013]` diagnostic for a rebind at `kw`.
+fn format_bind_rebind_error(sparql: &str, kw: usize, target_name: &str) -> AppError {
+    let line_no = sparql[..kw].matches('\n').count() + 1;
+    let line_start = prefix_line_start(sparql, kw);
+    let line_text = sparql[line_start..].lines().next().unwrap_or("").trim();
+    AppError::fm_graph(
+        13,
+        format!(
+            "BIND re-binds in-scope variable ?{target_name} (SPARQL 1.1 \
+             requires a fresh variable); rename the AS target. \
+             [at line {line_no}: {line_text}]"
+        ),
+    )
+}
+
 /// Byte offset of the start of the line containing byte offset `at`.
 fn prefix_line_start(sparql: &str, at: usize) -> usize {
     sparql[..at].rfind('\n').map_or(0, |p| p + 1)
-}
-
-/// True when the variable token `?name` (or `$name`) appears in `text` with
-/// a proper token boundary after the name characters.
-fn var_token_present(text: &str, name: &str) -> bool {
-    let needle_q = format!("?{name}");
-    let needle_d = format!("${name}");
-    let mut from = 0usize;
-    while let Some(rel) = text
-        .get(from..)
-        .and_then(|s| s.find(&needle_q))
-        .map(|p| from + p)
-    {
-        let end = rel + needle_q.len();
-        let boundary = text[end..]
-            .chars()
-            .next()
-            .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
-        if boundary {
-            return true;
-        }
-        from = rel + 1;
-    }
-    let mut from = 0usize;
-    while let Some(rel) = text
-        .get(from..)
-        .and_then(|s| s.find(&needle_d))
-        .map(|p| from + p)
-    {
-        let end = rel + needle_d.len();
-        let boundary = text[end..]
-            .chars()
-            .next()
-            .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
-        if boundary {
-            return true;
-        }
-        from = rel + 1;
-    }
-    false
 }
 
 /// Extract the source line named by a spargebra `error at L:C` message and

@@ -29,14 +29,17 @@ impl Lcg {
     fn next(&mut self) -> u64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         self.0 >> 33
     }
     fn string(&mut self, alphabet: &[u8], max_len: u64) -> String {
         let len = self.next() % (max_len + 1);
         (0..len)
-            .map(|_| alphabet[(self.next() % alphabet.len() as u64) as usize] as char)
+            .map(|_| {
+                let idx = usize::try_from(self.next() % alphabet.len() as u64).unwrap_or(0);
+                alphabet[idx] as char
+            })
             .collect()
     }
 }
