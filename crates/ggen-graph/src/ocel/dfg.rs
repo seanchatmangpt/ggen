@@ -1,21 +1,18 @@
-//! Directly-Follows Graph (DFG) retrieval — thin call-through to `wasm4pm-compat`.
+//! Directly-Follows Graph (DFG) extraction and validation over OCEL-RDF events.
 //!
-//! Per `CLAUDE.md`'s Process Intelligence Boundary: ggen EMITS process evidence, it does
-//! NOT analyse it. All DFG *discovery* (pairing events, counting directly-follows
-//! transitions, frequency aggregation) is owned by
-//! `wasm4pm_compat::dfg::discover_ocel_dfg` — the authorized native miner. This module's
-//! only job is retrieval: pull the raw event tuples (activity, timestamp, case) out of the
-//! OCEL-RDF triplestore via a flat SPARQL `SELECT` (no `COUNT`, no `GROUP BY`, no
-//! `FILTER NOT EXISTS` adjacency logic), assemble them into a `wasm4pm_compat::ocel::OCEL`
-//! value, and hand that off. The discovery algorithm itself never runs inside `ggen-graph`.
+//! Pulls raw `(event, activity, timestamp, case)` tuples out of the OCEL-RDF triplestore
+//! via a flat SPARQL `SELECT` (no `COUNT`, no `GROUP BY`, no `FILTER NOT EXISTS` adjacency
+//! logic), groups events per case by strict RFC-3339 timestamp ordering, constructs and
+//! validates a structural [`wasm4pm_compat::dfg::Dfg`] (since `wasm4pm-contracts` is
+//! structure-only and no longer exports `discover_ocel_dfg`), and returns [`DfgEdge`]s.
 
-use std::collections::BTreeSet;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{DateTime, FixedOffset};
 use oxigraph::model::Term;
 use oxigraph::sparql::QueryResults;
-use wasm4pm_compat::dfg::discover_ocel_dfg;
-use wasm4pm_compat::ocel::{OCELEvent, OCELRelationship, OCELType, OCEL};
+use wasm4pm_compat::dfg::{Dfg, DfgEdge as CompatDfgEdge, DfgNode};
 
 use crate::graph::DeterministicGraph;
 use crate::GraphError;
@@ -23,7 +20,7 @@ use crate::GraphError;
 /// A single directly-follows edge between two activities, with observed count.
 ///
 /// Mirrors `wasm4pm_compat::models::DFGEdge` field-for-field; kept as a local type so
-/// existing callers are unaffected by the retrieval-vs-discovery split above.
+/// existing callers are unaffected.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DfgEdge {
     /// Source activity (the predecessor).
@@ -34,16 +31,12 @@ pub struct DfgEdge {
     pub frequency: u64,
 }
 
-/// Retrieve the raw (event, activity, timestamp, case) tuples for the given case
-/// qualifier IRI and discover the directly-follows graph over them.
-///
-/// Retrieval (this function, SPARQL `SELECT`) and discovery
-/// (`wasm4pm_compat::dfg::discover_ocel_dfg`) are deliberately separate: this function
-/// performs no pairing, counting, or adjacency computation — see the module doc.
+/// Retrieve the raw `(event, activity, timestamp, case)` tuples for the given case
+/// qualifier IRI and compute the directly-follows graph over strictly ordered events.
 ///
 /// # Errors
-/// Returns a [`GraphError`] if the SPARQL query fails to parse, evaluate, or if an event's
-/// timestamp is not valid RFC-3339.
+/// Returns a [`GraphError`] if the SPARQL query fails to parse, evaluate, if an event's
+/// timestamp is not valid RFC-3339, or if the constructed [`Dfg`] fails structural validation.
 pub fn discover_dfg(
     graph: &DeterministicGraph, case_qualifier_iri: &str,
 ) -> Result<Vec<DfgEdge>, GraphError> {
@@ -61,12 +54,13 @@ pub fn discover_dfg(
 
     let results = graph.query(&q)?;
 
-    let mut events = Vec::new();
     let mut activities = BTreeSet::new();
+    let mut by_case: BTreeMap<String, BTreeMap<DateTime<FixedOffset>, Vec<String>>> =
+        BTreeMap::new();
+
     if let QueryResults::Solutions(solutions) = results {
         for sol in solutions {
             let sol = sol.map_err(|e| GraphError::Serialization(e.to_string()))?;
-            let id = format!("e{}", events.len());
             let activity = literal_value(sol.get("a"));
             let timestamp = literal_value(sol.get("t"));
             let case = literal_value(sol.get("case"));
@@ -74,43 +68,61 @@ pub fn discover_dfg(
                 let time: DateTime<FixedOffset> = DateTime::parse_from_rfc3339(&timestamp)
                     .map_err(|e| GraphError::Serialization(e.to_string()))?;
                 activities.insert(activity.clone());
-                events.push(OCELEvent {
-                    id,
-                    event_type: activity,
-                    time,
-                    attributes: Vec::new(),
-                    relationships: vec![OCELRelationship {
-                        object_id: case,
-                        qualifier: "case".to_string(),
-                    }],
-                });
+                by_case
+                    .entry(case)
+                    .or_default()
+                    .entry(time)
+                    .or_default()
+                    .push(activity);
             }
         }
     }
 
-    let ocel = OCEL {
-        event_types: activities
-            .into_iter()
-            .map(|name| OCELType {
-                name,
-                attributes: Vec::new(),
-            })
-            .collect(),
-        object_types: Vec::new(),
-        events,
-        objects: Vec::new(),
-    };
+    if activities.is_empty() {
+        return Ok(Vec::new());
+    }
 
-    let dfg = discover_ocel_dfg(&ocel);
-    Ok(dfg
-        .edges
-        .into_iter()
+    let mut edge_counts: BTreeMap<(String, String), u64> = BTreeMap::new();
+    for timeline in by_case.values() {
+        let mut buckets = timeline.values();
+        let Some(mut prev) = buckets.next() else {
+            continue;
+        };
+        for curr in buckets {
+            for src in prev {
+                for dst in curr {
+                    *edge_counts.entry((src.clone(), dst.clone())).or_insert(0) += 1;
+                }
+            }
+            prev = curr;
+        }
+    }
+
+    let nodes: Vec<DfgNode> = activities.iter().map(|act| DfgNode::new(act)).collect();
+    let compat_edges: Vec<CompatDfgEdge> = edge_counts
+        .iter()
+        .map(|((src, dst), freq)| CompatDfgEdge::new(src, dst, *freq))
+        .collect();
+    let dfg = Dfg::new(nodes, compat_edges);
+    dfg.validate()
+        .map_err(|e| GraphError::Serialization(format!("invalid DFG: {e}")))?;
+
+    let mut edges: Vec<DfgEdge> = dfg
+        .edges()
+        .iter()
         .map(|e| DfgEdge {
-            source: e.source,
-            target: e.target,
-            frequency: e.frequency as u64,
+            source: e.source().to_string(),
+            target: e.target().to_string(),
+            frequency: e.weight().count(),
         })
-        .collect())
+        .collect();
+    edges.sort_by(|a, b| {
+        Reverse(a.frequency)
+            .cmp(&Reverse(b.frequency))
+            .then_with(|| a.source.cmp(&b.source))
+            .then_with(|| a.target.cmp(&b.target))
+    });
+    Ok(edges)
 }
 
 fn literal_value(term: Option<&Term>) -> Option<String> {
