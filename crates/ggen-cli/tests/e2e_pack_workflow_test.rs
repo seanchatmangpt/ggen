@@ -212,10 +212,9 @@ fn verify_lockfile_structure(lockfile_path: &Path) -> Result<bool, Box<dyn std::
     let content = fs::read_to_string(lockfile_path)?;
     let json: Value = serde_json::from_str(&content)?;
 
-    // Verify required fields
-    Ok(json.get("packs").is_some()
-        && json.get("updated_at").is_some()
-        && json.get("ggen_version").is_some())
+    // Verify required deterministic fields (updated_at is opt-in / None by default)
+    Ok(json.get("packs").is_some_and(Value::is_object)
+        && json.get("ggen_version").is_some_and(Value::is_string))
 }
 
 /// Count packs in lockfile
@@ -250,8 +249,11 @@ struct PackFixture {
 
 impl PackFixture {
     fn new() -> Self {
+        let home = TempDir::new().expect("home tempdir");
+        fs::create_dir_all(home.path().join(".ggen").join("packs"))
+            .expect("create .ggen/packs in home tempdir");
         PackFixture {
-            home: TempDir::new().expect("home tempdir"),
+            home,
             registry: TempDir::new().expect("registry tempdir"),
         }
     }
@@ -406,11 +408,14 @@ fn test_pack_install_tracks_packs() {
 fn test_pack_install_returns_valid_json() {
     println!("🔍 E2E Test: Pack installation returns valid JSON");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory + hermetic PackFixture registry
     let temp_dir = TempDir::new().unwrap();
+    let fixture = PackFixture::new();
+    fixture.write_pack("surface-mcp", "1.0.0");
 
     // Act: Install a pack and capture output
-    let result = ggen()
+    let result = fixture
+        .ggen()
         .arg("pack")
         .arg("add")
         .arg("surface-mcp")
@@ -437,20 +442,21 @@ fn test_pack_install_returns_valid_json() {
 fn test_pack_install_fails_on_unknown_pack() {
     println!("🔍 E2E Test: Pack installation fails gracefully for unknown pack");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory + hermetic PackFixture (unknown pack absent)
     let temp_dir = TempDir::new().unwrap();
+    let fixture = PackFixture::new();
 
     // Act: Try to install unknown pack
-    let result = ggen()
+    let result = fixture
+        .ggen()
         .arg("pack")
         .arg("add")
         .arg("unknown-pack-xyz")
         .current_dir(&temp_dir)
         .assert();
 
-    // Assert: Command fails (non-zero exit code)
-    // Note: The actual behavior depends on implementation - it might succeed with an error message
-    result.success(); // For now, it succeeds with an error message
+    // Assert: Command fails closed (non-zero exit code)
+    result.failure();
 
     println!("✅ Test PASSED: Graceful error handling");
 }
@@ -482,56 +488,22 @@ fn test_pack_list_shows_installed_packs() {
     println!("✅ Test PASSED: Pack list works");
 }
 
-#[test]
-#[ignore = "Live `pack` noun has NO `validate` verb (only `policy validate` exists, crates/ggen-cli/src/cmds/policy.rs). Intent (validate a pack by id) is impossible on the current CLI; noun migrated packs->pack but verb has no live target."]
-fn test_pack_validate_checks_pack() {
-    println!("🔍 E2E Test: Pack validation works");
-
-    // Arrange: Create temporary directory
-    let temp_dir = TempDir::new().unwrap();
-
-    // Act: Validate a pack
-    let result = ggen()
-        .arg("pack")
-        .arg("validate")
-        .arg("--pack_id")
-        .arg("surface-mcp")
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    // Assert: Output is valid JSON
-    let output = String::from_utf8_lossy(&result.get_output().stdout);
-    let json = parse_json(&output).expect("Output should be valid JSON");
-
-    // Assert: Contains validation result
-    assert_eq!(
-        json["pack_id"], "surface-mcp",
-        "Should validate correct pack"
-    );
-    assert!(
-        json.get("is_valid").is_some(),
-        "Should have validation status"
-    );
-
-    println!("✅ Test PASSED: Pack validation works");
-}
-
 // ============================================================================
 // Test Suite 2: Capability Enable Workflow
 // ============================================================================
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_capability_enable_expands_to_atomic_packs -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional)"]
 fn test_capability_enable_expands_to_atomic_packs() {
     println!("🔍 E2E Test: Capability enable expands to atomic packs");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory with ggen.toml (`capability enable`
+    // requires a ggen project root)
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
 
     // Act: Enable a capability
     let result = ggen()
@@ -568,16 +540,17 @@ fn test_capability_enable_expands_to_atomic_packs() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_capability_enable_with_projection -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional)"]
 fn test_capability_enable_with_projection() {
     println!("🔍 E2E Test: Capability enable with projection parameter");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory with ggen.toml (`capability enable`
+    // requires a ggen project root)
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
 
     // Act: Enable capability with projection
     let result = ggen()
@@ -614,16 +587,16 @@ fn test_capability_enable_with_projection() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_capability_enable_updates_lockfile -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional)"]
 fn test_capability_enable_updates_lockfile() {
     println!("🔍 E2E Test: Capability enable updates lockfile");
 
-    // Arrange: Create temporary directory with initial lockfile
+    // Arrange: Create temporary directory with ggen.toml and initial lockfile
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
     let lockfile_path = temp_dir.path().join(".ggen/packs.lock");
     create_test_lockfile(&lockfile_path).unwrap();
 
@@ -652,11 +625,6 @@ fn test_capability_enable_updates_lockfile() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_capability_list_shows_capabilities -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional)"]
 fn test_capability_list_shows_capabilities() {
     println!("🔍 E2E Test: Capability list works");
 
@@ -690,11 +658,6 @@ fn test_capability_list_shows_capabilities() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_capability_inspect_shows_details -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional)"]
 fn test_capability_inspect_shows_details() {
     println!("🔍 E2E Test: Capability inspect shows details");
 
@@ -769,11 +732,6 @@ fn test_lockfile_created_after_pack_install() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_lockfile_persists_across_commands -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_lockfile_persists_across_commands() {
     println!("🔍 E2E Test: Lockfile persists across commands");
 
@@ -831,15 +789,17 @@ fn test_lockfile_format_is_valid() {
     let content = fs::read_to_string(&lockfile_path).expect("Failed to read lockfile");
     let json: Value = parse_json(&content).expect("Lockfile should be valid JSON");
 
-    // Assert: Contains required fields. Real schema (`ggen_marketplace::packs::lockfile::
-    // PackLockfile`) has `packs`/`updated_at`/`ggen_version` (+ an optional `profile`) --
-    // no top-level `version` field, unlike this file's synthetic `create_test_lockfile`
-    // fixture used elsewhere, which does not reflect the real writer's shape.
+    // Assert: Contains required deterministic fields. Real schema
+    // (`ggen_marketplace::packs::lockfile::PackLockfile`) always serializes
+    // `packs` and `ggen_version` (`updated_at` and `profile` are omitted when None).
     assert!(json.get("packs").is_some(), "Should have packs");
     assert!(json["packs"].is_object(), "packs should be object");
-    assert!(json.get("updated_at").is_some(), "Should have updated_at");
     assert!(
-        json.get("ggen_version").is_some(),
+        json["packs"].get("surface-mcp").is_some(),
+        "packs should include installed surface-mcp"
+    );
+    assert!(
+        json.get("ggen_version").is_some_and(Value::is_string),
         "Should have ggen_version"
     );
 
@@ -996,81 +956,6 @@ fn test_receipt_generated_after_pack_install() {
     );
 
     println!("✅ Test PASSED: Receipt generated");
-}
-
-#[test]
-#[ignore = "Live `receipt verify` (crates/ggen-engine/src/verbs/receipt.rs) takes ZERO arguments \
-            and always targets .ggen-v2/receipt.json (the SYNC receipt chain) under the \
-            resolved project root -- confirmed live: `ggen receipt verify --receipt_file X` \
-            exits 1 with `error: unexpected argument '--receipt_file' found`, no such flag \
-            exists. Pack-install receipts (.ggen/receipts/pack-*.json, generated by \
-            crate::cmds::packs_receipt::generate_pack_install_receipt) are a completely \
-            separate mechanism from the sync-receipt chain and have no CLI-level verify/inspect \
-            command at all -- only the generation side exists. Intent (verify an arbitrary \
-            receipt file passed as a CLI argument) is impossible on the current CLI. Real \
-            current coverage of the actual `ggen receipt verify` (zero-arg, sync-receipt-chain) \
-            command exists in crates/ggen-engine/tests/receipt_chain_e2e.rs."]
-fn test_receipt_verify_works() {
-    println!("🔍 E2E Test: Receipt verification works");
-
-    // Arrange: Create temporary directory
-    let temp_dir = TempDir::new().unwrap();
-    let receipt_path = temp_dir.path().join("receipt.json");
-
-    // Create test receipt
-    create_test_receipt(&receipt_path).unwrap();
-
-    // Act: Verify receipt (without public key - should show need for key)
-    ggen()
-        .arg("receipt")
-        .arg("verify")
-        .arg("--receipt_file")
-        .arg(receipt_path.to_str().unwrap())
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    println!("✅ Test PASSED: Receipt verify command works");
-}
-
-#[test]
-#[ignore = "premise partly rotted: `receipt info` verb now defined at \
-            crates/ggen-cli/src/cmds/receipt.rs:163-165, but crates/ggen-cli/src/cmds/mod.rs has \
-            no `mod receipt`, so live registration is UNVERIFIED; un-ignore after running \
-            `cargo test -p ggen-cli --test e2e_pack_workflow_test test_receipt_info_shows_details \
-            -- --ignored`; arg shape UNVERIFIED (info takes receipt_path)"]
-fn test_receipt_info_shows_details() {
-    println!("🔍 E2E Test: Receipt info shows details");
-
-    // Arrange: Create temporary directory
-    let temp_dir = TempDir::new().unwrap();
-    let receipt_path = temp_dir.path().join("receipt.json");
-
-    // Create test receipt
-    create_test_receipt(&receipt_path).unwrap();
-
-    // Act: Get receipt info
-    let result = ggen()
-        .arg("receipt")
-        .arg("info")
-        .arg("--receipt_file")
-        .arg(receipt_path.to_str().unwrap())
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    // Assert: Output is valid JSON
-    let output = String::from_utf8_lossy(&result.get_output().stdout);
-    let json = parse_json(&output).expect("Output should be valid JSON");
-
-    // Assert: Contains receipt details
-    assert!(
-        json.get("operation_id").is_some(),
-        "Should have operation_id"
-    );
-    assert!(json.get("timestamp").is_some(), "Should have timestamp");
-
-    println!("✅ Test PASSED: Receipt info works");
 }
 
 #[test]
@@ -1360,69 +1245,21 @@ fn test_policy_enforces_trust_requirements() {
 // ============================================================================
 
 #[test]
-#[ignore = "Depends on the removed `packs validate` verb (no live `pack validate`; only `policy validate`). `packs install`->`pack add` and `packs list`->`pack list` were migrated, but the validate step cannot pass on the current CLI."]
-fn test_full_workflow_install_to_receipt() {
-    println!("🔍 E2E Test: Full workflow from install to receipt");
-
-    // Arrange: Create temporary directory
-    let temp_dir = TempDir::new().unwrap();
-
-    // Step 1: Install pack
-    ggen()
-        .arg("pack")
-        .arg("add")
-        .arg("surface-mcp")
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    // Step 2: Verify .ggen directory exists
-    assert!(
-        temp_dir.path().join(".ggen").exists(),
-        ".ggen directory should exist"
-    );
-
-    // Step 3: Verify lockfile exists
-    let lockfile_path = temp_dir.path().join(".ggen/packs.lock");
-    assert!(lockfile_path.exists(), "Lockfile should exist");
-
-    // Step 4: Verify receipt exists
-    let receipts_dir = temp_dir.path().join(".ggen/receipts");
-    assert!(receipts_dir.exists(), "Receipts directory should exist");
-
-    // Step 5: List packs (verifies installation)
-    ggen()
-        .arg("pack")
-        .arg("list")
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    // Step 6: Validate pack
-    ggen()
-        .arg("pack")
-        .arg("validate")
-        .arg("--pack_id")
-        .arg("surface-mcp")
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    println!("✅ Test PASSED: Full workflow completed");
-}
-
-#[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_full_workflow_capability_to_policy -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_full_workflow_capability_to_policy() {
     println!("🔍 E2E Test: Capability enable → policy validate workflow");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory with ggen.toml and compliant pack cache
+    // for both the seeded lockfile pack and the pack enabled by `capability enable mcp`.
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
     let lockfile_path = temp_dir.path().join(".ggen/packs.lock");
+    let cache_root = TempDir::new().unwrap();
+    write_compliant_pack_cache(cache_root.path(), "surface-mcp", "1.0.0");
+    write_compliant_pack_cache(cache_root.path(), "mcp-rust", "0.0.0");
 
     // Step 1: Create initial lockfile
     create_test_lockfile(&lockfile_path).unwrap();
@@ -1443,6 +1280,7 @@ fn test_full_workflow_capability_to_policy() {
         .arg("--profile")
         .arg("enterprise-strict")
         .current_dir(&temp_dir)
+        .env("GGEN_PACK_CACHE_DIR", cache_root.path())
         .assert()
         .success();
 
@@ -1456,69 +1294,20 @@ fn test_full_workflow_capability_to_policy() {
 }
 
 #[test]
-#[ignore = "premise partly rotted: `receipt info` verb now defined at \
-            crates/ggen-cli/src/cmds/receipt.rs:163-165, but crates/ggen-cli/src/cmds/mod.rs has \
-            no `mod receipt`, so live registration is UNVERIFIED; un-ignore after running \
-            `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_full_workflow_with_receipt_verification -- --ignored`; arg shape UNVERIFIED \
-            (info takes receipt_path)"]
-fn test_full_workflow_with_receipt_verification() {
-    println!("🔍 E2E Test: Workflow with receipt verification");
-
-    // Arrange: Create temporary directory
-    let temp_dir = TempDir::new().unwrap();
-
-    // Step 1: Install pack (generates receipt)
-    ggen()
-        .arg("pack")
-        .arg("add")
-        .arg("surface-mcp")
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    // Step 2: Find receipt file
-    let receipts_dir = temp_dir.path().join(".ggen/receipts");
-    let receipt_files: Vec<_> = fs::read_dir(&receipts_dir)
-        .unwrap()
-        .filter_map(|entry| entry.ok())
-        .filter(|entry| {
-            entry
-                .path()
-                .extension()
-                .map(|ext| ext == "json")
-                .unwrap_or(false)
-        })
-        .collect();
-
-    assert!(!receipt_files.is_empty(), "Should have receipt files");
-
-    // Step 3: Get receipt info
-    let receipt_path = receipt_files[0].path();
-    ggen()
-        .arg("receipt")
-        .arg("info")
-        .arg("--receipt_file")
-        .arg(receipt_path.to_str().unwrap())
-        .current_dir(&temp_dir)
-        .assert()
-        .success();
-
-    println!("✅ Test PASSED: Receipt verification workflow");
-}
-
-#[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_concurrent_operations_with_lockfile -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_concurrent_operations_with_lockfile() {
     println!("🔍 E2E Test: Lockfile handles multiple operations");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory with ggen.toml and compliant pack cache
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
     let lockfile_path = temp_dir.path().join(".ggen/packs.lock");
+    let cache_root = TempDir::new().unwrap();
+    write_compliant_pack_cache(cache_root.path(), "surface-mcp", "1.0.0");
+    write_compliant_pack_cache(cache_root.path(), "mcp-rust", "0.0.0");
 
     // Step 1: Create initial lockfile
     create_test_lockfile(&lockfile_path).unwrap();
@@ -1547,6 +1336,7 @@ fn test_concurrent_operations_with_lockfile() {
         .arg("--profile")
         .arg("enterprise-strict")
         .current_dir(&temp_dir)
+        .env("GGEN_PACK_CACHE_DIR", cache_root.path())
         .assert()
         .success();
 
@@ -1675,20 +1465,23 @@ fn test_full_workflow_multiple_packs() {
 }
 
 #[test]
-#[ignore = "premise rotted: `capability` noun now exists at crates/ggen-cli/src/cmds/mod.rs:61-65 \
-            (verbs enable/list/inspect at crates/ggen-cli/src/cmds/capability.rs:73/137/165); \
-            un-ignore after running `cargo test -p ggen-cli --test e2e_pack_workflow_test \
-            test_workflow_state_consistency -- --ignored`; arg shape UNVERIFIED \
-            (verbs take a `surface` positional); other migrated steps (packs->pack) unchanged"]
 fn test_workflow_state_consistency() {
     println!("🔍 E2E Test: State consistency across workflow");
 
-    // Arrange: Create temporary directory
+    // Arrange: Create temporary directory with ggen.toml and hermetic PackFixture
     let temp_dir = TempDir::new().unwrap();
+    fs::write(
+        temp_dir.path().join("ggen.toml"),
+        "[project]\nname = \"test\"\n",
+    )
+    .unwrap();
     let lockfile_path = temp_dir.path().join(".ggen/packs.lock");
+    let fixture = PackFixture::new();
+    fixture.write_pack("surface-mcp", "1.0.0");
 
     // Step 1: Install pack
-    ggen()
+    fixture
+        .ggen()
         .arg("pack")
         .arg("add")
         .arg("surface-mcp")
