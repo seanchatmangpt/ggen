@@ -140,3 +140,11 @@ re-read STALE. No ALIVE standing claimed.
 Wave note (2026-11-21): Zero-HITL Mobile UI was chat-only until mint;
 landings closed the MISSING Steps 1–4 from finalize 1aa12d81. Registers
 remain the dispatch surface; no new random docs.
+
+## Gate-run update (2026-12-05, wf_85ac8741-75b follow-up)
+
+Receipt: receipts/wf1-gate-census-2026-12-05.md. S-4 zp15 court re-run 5/5 exit 0 (cgap
+5432c1a6): falsifier discharged. OI-2 tera census 3/3 exit 0: CLOSED. S-11 hook courts
+refuse all five foreign/stale/unknown/orphan/no-id cases: still PARTIAL (no _slot-map.md,
+hook not wired). S-12 lint PASS exit 0: still PARTIAL (census consumer outside repo).
+S-9, S-1, S-7 replay: not run, UNVERIFIED.
