@@ -113,7 +113,7 @@ fn stripped_signature_with_resolvable_key_is_refused() {
     );
 }
 
-/// Forge a base-rule head: chain_rule null, signature stripped, chain hash
+/// Forge a base-rule head: `chain_rule` null, signature stripped, chain hash
 /// recomputed under Base; written to both the log tail and the head so the
 /// downgrade guard (no declared rule in the log) and head-vs-log binding hold.
 fn forge_legacy_base_head(root: &Path) {
