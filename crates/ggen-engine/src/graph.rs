@@ -1450,64 +1450,64 @@ pub fn glob_matches(pattern: &str, path: &str) -> bool {
         One,
         Lit(u8),
     }
-    let p = pattern.as_bytes();
-    let t = path.as_bytes();
-    let mut toks: Vec<Tok> = Vec::with_capacity(p.len());
-    let mut i = 0;
-    while i < p.len() {
-        match p[i] {
-            b'*' if p.get(i + 1) == Some(&b'*') => {
+    let pat = pattern.as_bytes();
+    let text = path.as_bytes();
+    let mut toks: Vec<Tok> = Vec::with_capacity(pat.len());
+    let mut idx = 0;
+    while idx < pat.len() {
+        match pat[idx] {
+            b'*' if pat.get(idx + 1) == Some(&b'*') => {
                 toks.push(Tok::DStar);
-                i += 2;
+                idx += 2;
             }
             b'*' => {
                 toks.push(Tok::Star);
-                i += 1;
+                idx += 1;
             }
             b'?' => {
                 toks.push(Tok::One);
-                i += 1;
+                idx += 1;
             }
-            c => {
-                toks.push(Tok::Lit(c));
-                i += 1;
+            byte => {
+                toks.push(Tok::Lit(byte));
+                idx += 1;
             }
         }
     }
     // Token-by-token DP over text positions: O(tokens * text), no recursion.
-    let n = t.len();
-    let mut cur = vec![false; n + 1];
+    let text_len = text.len();
+    let mut cur = vec![false; text_len + 1];
     cur[0] = true;
-    let mut next = vec![false; n + 1];
+    let mut next = vec![false; text_len + 1];
     for tok in toks {
-        next.iter_mut().for_each(|b| *b = false);
+        next.fill(false);
         match tok {
-            Tok::Lit(c) => {
-                for j in 0..n {
-                    next[j + 1] = cur[j] && t[j] == c;
+            Tok::Lit(byte) => {
+                for pos in 0..text_len {
+                    next[pos + 1] = cur[pos] && text[pos] == byte;
                 }
             }
             Tok::One => {
-                for j in 0..n {
-                    next[j + 1] = cur[j] && t[j] != b'/';
+                for pos in 0..text_len {
+                    next[pos + 1] = cur[pos] && text[pos] != b'/';
                 }
             }
             Tok::DStar => {
                 next[0] = cur[0];
-                for j in 1..=n {
-                    next[j] = cur[j] || next[j - 1];
+                for pos in 1..=text_len {
+                    next[pos] = cur[pos] || next[pos - 1];
                 }
             }
             Tok::Star => {
                 next[0] = cur[0];
-                for j in 1..=n {
-                    next[j] = cur[j] || (next[j - 1] && t[j - 1] != b'/');
+                for pos in 1..=text_len {
+                    next[pos] = cur[pos] || (next[pos - 1] && text[pos - 1] != b'/');
                 }
             }
         }
         std::mem::swap(&mut cur, &mut next);
     }
-    cur[n]
+    cur[text_len]
 }
 
 /// Resolve the declared dialect for a pack ontology file through the pack's

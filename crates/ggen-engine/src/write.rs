@@ -459,6 +459,17 @@ fn apply_under_lease(
     root: &Path, rel_to: &str, frontmatter: &Frontmatter, target: &Path, previous: Option<&str>,
     new_content: &str,
 ) -> Result<()> {
+    fn publish(
+        root: &Path, rel_to: &str, frontmatter: &Frontmatter, target: &Path, new_content: &str,
+        tmp_path: &Path, lease_path: &Path,
+    ) -> Result<()> {
+        ensure_parent(target)?;
+        std::fs::write(target, new_content)?;
+        record_freeze_checksum(root, rel_to, new_content, frontmatter)?;
+        std::fs::rename(tmp_path, lease_path)?;
+        Ok(())
+    }
+
     let lease_path = lease_slot_path(root, rel_to)?;
     let prev = read_lease_baseline(&lease_path)?;
     let generation = frontmatter.receipt_generation;
@@ -508,16 +519,6 @@ fn apply_under_lease(
     // lease slot, not per directory, so removing a freshly created ancestor
     // could race a sibling writer (a/b/x vs a/b/y) between its `ensure_parent`
     // and its write. Leftover empty directories are harmless.
-    fn publish(
-        root: &Path, rel_to: &str, frontmatter: &Frontmatter, target: &Path, new_content: &str,
-        tmp_path: &Path, lease_path: &Path,
-    ) -> Result<()> {
-        ensure_parent(target)?;
-        std::fs::write(target, new_content)?;
-        record_freeze_checksum(root, rel_to, new_content, frontmatter)?;
-        std::fs::rename(tmp_path, lease_path)?;
-        Ok(())
-    }
     let attempt = publish(
         root,
         rel_to,

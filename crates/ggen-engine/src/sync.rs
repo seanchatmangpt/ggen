@@ -2289,7 +2289,7 @@ fn match_component(pat: &[char], text: &[char]) -> bool {
     cur[0] = true;
     let mut next = vec![false; n + 1];
     for &p in pat {
-        next.iter_mut().for_each(|b| *b = false);
+        next.fill(false);
         if p == '*' {
             next[0] = cur[0];
             for j in 1..=n {
@@ -2333,11 +2333,11 @@ mod glob_component_tests {
     fn match_component_agrees_with_recursive_oracle() {
         let alpha_p = ['a', 'b', '*', '?'];
         let alpha_t = ['a', 'b', 'é'];
-        let mut s: u64 = 0xC0FFEE;
+        let mut s: u64 = 0x00C0_FFEE;
         let mut next = move || {
             s = s
-                .wrapping_mul(6364136223846793005)
-                .wrapping_add(1442695040888963407);
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
             (s >> 33) as usize
         };
         for _ in 0..20_000 {
