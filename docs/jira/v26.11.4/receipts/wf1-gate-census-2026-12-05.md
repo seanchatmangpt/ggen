@@ -16,10 +16,12 @@ the items below, not all 57 gates in the HEAD-receipt census.
 | arcus gate-sleep | arcus @ 4b3eb10 | python3 scripts/sleep_gate.py | 0 | 1332 go + 217 rig, 0 unclassified |
 | cgap receipt lint | cgap working tree | python3 scripts/receipt_standing_lint.py | 0 | 175 files, 0 FAIL |
 | arcus gate-receipts | arcus working tree | python3 scripts/receipt_standing_lint.py --check | 0 | 435 files, 0 FAIL, map in sync |
+| e2e_pack_workflow_test | ggen @ 25e44465d | cargo test -p ggen-cli-lib --features integration --test e2e_pack_workflow_test | 0 | 28 passed, 0 ignored (ignores already removed by c83a59e21) |
+| S-1 publish dry-run | ggen @ 25e44465d | cargo publish --locked --dry-run --allow-dirty -p ggen-abb-sbb / ggen-scip / ggen-config | 0,0,0 | upload aborted by dry run; pins =26.11.5 equal workspace 26.11.5 |
 
 Before the fixes, arcus failed 22 of 435 (19 duplicate standing lines, 3 audit docs) and cgap 1
 of 175 (af-34-perf-audit.md); both repaired by renaming duplicate keys or inserting a standing
 quoted from the file's own value, then regenerating the standing map.
 
-Not run: S-9 invariant gates, S-1 publish rehearsal, S-7 --check replay (about 15 min),
-e2e_pack_workflow_test --ignored, full-repo just gates. Their standing is UNVERIFIED.
+Not run: S-9 invariant gates, S-7 --check replay (about 15 min), full-repo just gates;
+wave 2/3 publish dry-runs (need wave 1 on the index). Their standing is UNVERIFIED.
