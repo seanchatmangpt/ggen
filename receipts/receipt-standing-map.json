@@ -1,5 +1,85 @@
 {
   "entries": {
+    "/Users/sac/ggen/docs/jira/v26.11.18/receipts/wp9-kernel-differential.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795114939,
+        "sha256": "f68cf96e56a0434aa0a4f4767c344b55d1d1e20e903e8ad1355ef11138b8e448"
+      },
+      "standing": "VERIFIED"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/GH013-main-push-residual.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795131965,
+        "sha256": "e2e2068306268b615b70cbcf07084e80809678ae6b95f684f33200cb3b213ec0"
+      },
+      "standing": "BLOCKED"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L02-admit-refusal.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795129144,
+        "sha256": "c50e5e4c433979ae4e1e83a33468e98910591bc045c4e28d78d2dfd74b9e47ec"
+      },
+      "standing": "PASS"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L03-frontier-reconcile.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795129418,
+        "sha256": "35109153ffbe7d168833fa443cf9505ab6e649164024694d4bcf31aeb4bef164"
+      },
+      "standing": "PASS"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L06-zero-code-sjira.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795128519,
+        "sha256": "dc09a7160cb9408accadeac76bb8378b8c9e2ca40c29a917205d5940ba07d2ca"
+      },
+      "standing": "VERIFIED"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L14-mutual-admit-kernel.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795129948,
+        "sha256": "a72c484bf536092f929ebe0b1dfd063aba1444666590588fd593d3f082b9dda8"
+      },
+      "standing": "VERIFIED"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L19-projection-falsifier-flip.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795128889,
+        "sha256": "3e0994e08da523d694f30bfb663d08c47ae0c5703ab853d2bfe28e3e531d819d"
+      },
+      "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.19/receipts/L20-evidence-twin-green.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795129600,
+        "sha256": "bebe1b4a5d7b5b43dc106452a53fb24fe2da8ca58a7c387c26b74aa5f026bfd9"
+      },
+      "standing": "PASS"
+    },
     "/Users/sac/ggen/docs/jira/v26.11.3/receipts/ab-13-kernel-stress.md": {
       "annotation": "",
       "key": "Standing",
@@ -719,6 +799,16 @@
         "sha256": "f71c19dc369ace73d350d1c55c2dd53a4f3a0f309e0299d225b27a6e441956b8"
       },
       "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.3/receipts/reconcile-default-authority.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795129097,
+        "sha256": "4030876f3bb013ff09a5ee425c2b5ec37795375be4f28ccc73039022dbf3c8f8"
+      },
+      "standing": "VERIFIED"
     },
     "/Users/sac/ggen/docs/jira/v26.11.3/receipts/sa-12.md": {
       "annotation": "",
@@ -1637,6 +1727,46 @@
       "pin": {
         "mtime": 1794121176,
         "sha256": "619c94f723a2e6a769cdcb78cd89eeefabbd3b3b8ec36a1bb0be8879af0822bf"
+      },
+      "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.4/receipts/oi-11-13-probe-truth-update.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795305375,
+        "sha256": "f7124508d7df9c46554c62e8ac3c726fc3ab2a96c5aab917c739747a7d036524"
+      },
+      "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.4/receipts/oi-14-16-probe-truth-update.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795305665,
+        "sha256": "ec6ba19dd2c5a55faf81a0894e105e1f66c30f8e8229b14229e602bfeee9501c"
+      },
+      "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.4/receipts/oi-15-17-alive.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795306004,
+        "sha256": "aab5ca8c8982333dd86b7f899faf7ffa6ed85fd1e45d406c728ea5254fa64a5c"
+      },
+      "standing": "ALIVE"
+    },
+    "/Users/sac/ggen/docs/jira/v26.11.4/receipts/oi-17-figex-quarantine-alive.md": {
+      "annotation": "",
+      "key": "Standing",
+      "ok": true,
+      "pin": {
+        "mtime": 1795305570,
+        "sha256": "e2a47b0b993ea9464321e01db8b6e9f1440e28545e0aa9d814cb45f3a8d503bc"
       },
       "standing": "ALIVE"
     },

@@ -1,6 +1,6 @@
 [package]
 name = "shacl-cli"
-version.workspace = true
+version = "0.1.0"
 authors = ["ggen contributors"]
 edition = "2021"
 description = "SHACL validation, constraint enforcement, and reporting using clap-noun-verb"
@@ -8,7 +8,6 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/yourusername/shacl-cli"
 homepage = "https://github.com/yourusername/shacl-cli"
 documentation = "https://docs.rs/shacl-cli"
-readme = "README.md"
 keywords = ["shacl", "validation", "constraints", "rdf", "quality"]
 categories = ["command-line-utilities", "development-tools"]
 
@@ -24,6 +23,7 @@ html-reports = []
 visualization = []
 sparql-support = []
 performance = ["rayon"]
+cli = []
 
 [dependencies]
 # Core CLI framework
@@ -63,10 +63,9 @@ predicates = "3.1"
 [[bin]]
 name = "shacl-cli"
 path = "src/main.rs"
+required-features = ["cli"]
 
-[[bench]]
-name = "validation_benchmark"
-harness = false
+[workspace]
 
 [profile.release]
 opt-level = 3

@@ -2617,6 +2617,7 @@ dependencies = [
  "graphlaw",
  "hex",
  "insta",
+ "libc",
  "linkme",
  "notify 8.2.0",
  "notify-debouncer-full",
@@ -2666,7 +2667,7 @@ dependencies = [
  "tracing",
  "urlencoding",
  "uuid",
- "wasm4pm-compat",
+ "wasm4pm-contracts",
 ]
 
 [[package]]
@@ -2718,7 +2719,7 @@ dependencies = [
  "url",
  "uuid",
  "walkdir",
- "wasm4pm-compat",
+ "wasm4pm-contracts",
 ]
 
 [[package]]
@@ -2980,6 +2981,8 @@ dependencies = [
  "allocator-api2",
  "equivalent",
  "foldhash 0.2.0",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -8672,6 +8675,19 @@ dependencies = [
  "chrono",
  "hashbrown 0.17.1",
  "quick-xml 0.41.0",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "wasm4pm-contracts"
+version = "26.12.2"
+dependencies = [
+ "blake3",
+ "chrono",
+ "hashbrown 0.17.1",
  "rustc-hash 2.1.3",
  "serde",
  "serde_json",

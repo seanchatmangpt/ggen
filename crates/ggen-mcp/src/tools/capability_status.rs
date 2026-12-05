@@ -108,7 +108,9 @@ fn find_pack_toml(root: &std::path::Path, name: &str) -> Option<std::path::PathB
 /// other top-level tables. Read errors are treated as absent -- capability
 /// surfacing is additive and must never turn a status query into an error.
 fn parse_capabilities(path: &std::path::Path) -> Option<DeclaredCapabilities> {
-    let content = std::fs::read_to_string(path).ok()?;
+    let content =
+        crate::tools::capped_read::read_capped(path, crate::tools::capped_read::MAX_CONFIG_BYTES)
+            .ok()?;
     let value: toml::Value = star_toml::from_str(&content).ok()?;
     value
         .get("capabilities")
@@ -126,12 +128,11 @@ pub fn capability_status(
 ) -> Result<CapabilityStatusResult, McpError> {
     let root = resolve_root(&params.root)?;
     let manifest_path = root.join("ggen.toml");
-    let raw = std::fs::read_to_string(&manifest_path).map_err(|e| {
-        McpError::new(
-            ErrorCategory::NotFound,
-            format!("{} unreadable: {e}", manifest_path.display()),
-        )
-    })?;
+    let raw = crate::tools::capped_read::read_capped(
+        &manifest_path,
+        crate::tools::capped_read::MAX_CONFIG_BYTES,
+    )
+    .map_err(|e| e.into_mcp(ErrorCategory::NotFound))?;
 
     // Parse as generic TOML rather than a typed manifest: this tool must
     // work even on a project whose ggen.toml the typed parser would reject,

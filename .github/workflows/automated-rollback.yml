@@ -57,9 +57,11 @@ jobs:
         uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4.0.1
 
       - name: Configure kubeconfig (Production)
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_PROD }}
         run: |
           mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBECONFIG_PROD }}" | base64 -d > $HOME/.kube/config
+          printf '%s' "$KUBECONFIG_B64" | base64 -d > $HOME/.kube/config
           chmod 600 $HOME/.kube/config
 
       - name: Run health checks
@@ -179,8 +181,20 @@ jobs:
 
       - name: Get target release
         id: get-previous
+        env:
+          INPUT_RELEASE: ${{ github.event.inputs.release }}
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
-          TARGET="${{ github.event.inputs.release }}"
+          # Input validation (script-injection hardening): refuse before use.
+          if ! [[ "$INPUT_RELEASE" =~ ^(previous|v[0-9A-Za-z._-]+)$ ]]; then
+            echo "::error::release input is not previous or ^v[0-9A-Za-z._-]+$ -- refusing." >&2
+            exit 1
+          fi
+          case "$INPUT_ENVIRONMENT" in
+            staging|production) ;;
+            *) echo "::error::environment input must be staging or production -- refusing." >&2; exit 1 ;;
+          esac
+          TARGET="$INPUT_RELEASE"
 
           # If target is "previous", find it automatically
           if [ "$TARGET" = "previous" ]; then
@@ -250,9 +264,14 @@ jobs:
       - name: Configure kubeconfig
         env:
           KUBECONFIG_B64: ${{ github.event.inputs.environment == 'production' && secrets.KUBECONFIG_PROD || secrets.KUBECONFIG_STAGING }}
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
+          case "$INPUT_ENVIRONMENT" in
+            staging|production) ;;
+            *) echo "::error::environment input must be staging or production -- refusing." >&2; exit 1 ;;
+          esac
           mkdir -p $HOME/.kube
-          if [ "${{ github.event.inputs.environment }}" = "production" ] && [ -z "$KUBECONFIG_B64" ]; then
+          if [ "$INPUT_ENVIRONMENT" = "production" ] && [ -z "$KUBECONFIG_B64" ]; then
             echo "::error::KUBECONFIG_PROD secret is not set -- refusing to silently fall back to the staging kubeconfig for a production rollback." >&2
             exit 1
           fi
@@ -266,12 +285,15 @@ jobs:
         run: |
           helm repo update
           helm list -A
+          # `|| true` kept: informational history listing only, release may not exist yet.
           helm history tai -n production || true
 
       - name: Rollback Helm release
+        env:
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
           RELEASE="${{ needs.prepare-rollback.outputs.previous-release }}"
-          ENVIRONMENT="${{ github.event.inputs.environment }}"
+          ENVIRONMENT="$INPUT_ENVIRONMENT"
 
           echo "Rolling back to release: $RELEASE"
 
@@ -280,24 +302,30 @@ jobs:
             --namespace $ENVIRONMENT \
             --wait \
             --timeout 5m \
-            --force || true
+            --force
+          # No `|| true`: a failed helm rollback must fail the rollback job.
 
       - name: Verify rollback
+        env:
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
-          ENVIRONMENT="${{ github.event.inputs.environment }}"
+          ENVIRONMENT="$INPUT_ENVIRONMENT"
           echo "Verifying rollback in $ENVIRONMENT..."
 
           # Check deployment status
           kubectl rollout status deployment/tai-controller \
             -n $ENVIRONMENT \
-            --timeout=5m || true
+            --timeout=5m
+          # No `|| true`: a rollout that never converges must fail verification.
 
           # Get current versions
           kubectl get deployment tai-controller -n $ENVIRONMENT -o jsonpath='{.spec.template.spec.containers[0].image}'
 
       - name: Run health checks post-rollback
+        env:
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
-          ENVIRONMENT="${{ github.event.inputs.environment }}"
+          ENVIRONMENT="$INPUT_ENVIRONMENT"
           echo "Running post-rollback health checks..."
 
           # Wait for pods to be ready
@@ -315,28 +343,34 @@ jobs:
           done
 
       - name: Create incident record
+        env:
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+          FROM_RELEASE: ${{ needs.prepare-rollback.outputs.current-release }}
+          TO_RELEASE: ${{ needs.prepare-rollback.outputs.previous-release }}
+          TRIGGERED_BY: ${{ github.actor }}
+          WORKFLOW_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir -p .rollback-history
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           INCIDENT_FILE=".rollback-history/incident-$(date +%s).json"
 
-          cat > "$INCIDENT_FILE" << EOF
-          {
-            "timestamp": "$TIMESTAMP",
-            "environment": "${{ github.event.inputs.environment }}",
-            "from_release": "${{ needs.prepare-rollback.outputs.current-release }}",
-            "to_release": "${{ needs.prepare-rollback.outputs.previous-release }}",
-            "reason": "${{ github.event.inputs.reason }}",
-            "triggered_by": "${{ github.actor }}",
-            "workflow_run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          }
-          EOF
+          jq -n \
+            --arg timestamp "$TIMESTAMP" \
+            --arg environment "$INPUT_ENVIRONMENT" \
+            --arg from_release "$FROM_RELEASE" \
+            --arg to_release "$TO_RELEASE" \
+            --arg reason "$INPUT_REASON" \
+            --arg triggered_by "$TRIGGERED_BY" \
+            --arg workflow_run "$WORKFLOW_RUN" \
+            '{timestamp:$timestamp, environment:$environment, from_release:$from_release, to_release:$to_release, reason:$reason, triggered_by:$triggered_by, workflow_run:$workflow_run}' \
+            > "$INCIDENT_FILE"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$INCIDENT_FILE"
-          git commit -m "incident: Record rollback from ${{ needs.prepare-rollback.outputs.current-release }} to ${{ needs.prepare-rollback.outputs.previous-release }}" || true
-          git push || true
+          git commit -m "incident: Record rollback from ${FROM_RELEASE} to ${TO_RELEASE}"
+          git push
 
   # ============================================================================
   # STAGE 5: Post-Rollback Verification
@@ -362,9 +396,14 @@ jobs:
       - name: Configure kubeconfig
         env:
           KUBECONFIG_B64: ${{ github.event.inputs.environment == 'production' && secrets.KUBECONFIG_PROD || secrets.KUBECONFIG_STAGING }}
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
         run: |
+          case "$INPUT_ENVIRONMENT" in
+            staging|production) ;;
+            *) echo "::error::environment input must be staging or production -- refusing." >&2; exit 1 ;;
+          esac
           mkdir -p $HOME/.kube
-          if [ "${{ github.event.inputs.environment }}" = "production" ] && [ -z "$KUBECONFIG_B64" ]; then
+          if [ "$INPUT_ENVIRONMENT" = "production" ] && [ -z "$KUBECONFIG_B64" ]; then
             echo "::error::KUBECONFIG_PROD secret is not set -- refusing to silently fall back to the staging kubeconfig for a production rollback." >&2
             exit 1
           fi
@@ -383,13 +422,16 @@ jobs:
 
       - name: Rollback summary
         if: github.event_name == 'workflow_dispatch'
+        env:
+          INPUT_ENVIRONMENT: ${{ github.event.inputs.environment }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
         run: |
           echo "## Rollback Completed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Property | Value |" >> $GITHUB_STEP_SUMMARY
           echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Environment | ${{ github.event.inputs.environment }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Environment | $INPUT_ENVIRONMENT |" >> $GITHUB_STEP_SUMMARY
           echo "| From Release | ${{ needs.prepare-rollback.outputs.current-release }} |" >> $GITHUB_STEP_SUMMARY
           echo "| To Release | ${{ needs.prepare-rollback.outputs.previous-release }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Reason | ${{ github.event.inputs.reason }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Reason | $INPUT_REASON |" >> $GITHUB_STEP_SUMMARY
           echo "| Status | ${{ job.status }} |" >> $GITHUB_STEP_SUMMARY

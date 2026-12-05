@@ -10,6 +10,8 @@
 //! (case-insensitive) "generated" and "ggen", and do not contain
 //! "placeholder" (excludes the `ggen-sjira/src/generated.rs` placeholder).
 
+#![forbid(unsafe_code)]
+
 pub mod emit;
 pub mod query;
 

@@ -923,7 +923,16 @@ pub fn resolve_pack_template(uri: &str, packs: &[crate::pack::Pack]) -> Result<P
             ),
         ));
     };
-    if subpath.split('/').any(|seg| seg == "..") {
+    if subpath.starts_with('/')
+        || subpath.starts_with('\\')
+        || std::path::Path::new(subpath).is_absolute()
+    {
+        return Err(AppError::fm_tpl(
+            28,
+            format!("template URI `{uri}` has an absolute subpath; refused"),
+        ));
+    }
+    if subpath.split(['/', '\\']).any(|seg| seg == "..") {
         return Err(AppError::fm_tpl(
             28,
             format!("template URI `{uri}` contains a `..` segment; traversal refused"),

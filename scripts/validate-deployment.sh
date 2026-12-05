@@ -44,6 +44,13 @@ run_check() {
     timeout "$timeout_secs" "$check_func" 2>/dev/null || return 1
 }
 
+# Exit taxonomy: 0 pass, 1 check failed, 2 SUBJECT_MISSING, 3 internal error
+# Preflight: required tool probe up front so the refusal is immediate and explicit.
+if ! command -v cargo-audit > /dev/null 2>&1; then
+    echo -e "${RED}✗${NC} SUBJECT_MISSING: cargo-audit not installed (cargo install cargo-audit)"
+    exit 2
+fi
+
 echo -e "${BLUE}Armstrong Standards Validation${NC}"
 echo "=============================="
 echo "Production Readiness Assessment"
@@ -237,9 +244,9 @@ echo -e "${BLUE}[8/10] Security${NC}"
 
 check_dependencies() {
     cd .
-    # Check if cargo audit can run (may not have vulnerabilities)
-    cargo audit --deny warnings > /dev/null 2>&1 || true
-    return 0
+    # Return the real audit exit code (no `|| true` masking)
+    cargo audit --deny warnings > /dev/null 2>&1
+    return $?
 }
 
 check_result "Dependency audit" \

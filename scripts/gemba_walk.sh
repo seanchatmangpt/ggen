@@ -10,6 +10,8 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
+GEMBA_FAILED=0
+
 # Inspection report file
 REPORT_FILE="${CARGO_TARGET_DIR:-target}/gemba_walk_report.txt"
 mkdir -p "$(dirname "$REPORT_FILE")"
@@ -29,7 +31,9 @@ inspect_test_file() {
 
     # Check 1: Are tests close to actual usage? (not mocked away)
     echo "1. Real Implementation Usage:" | tee -a "$REPORT_FILE"
-    local mock_count=$(grep -c "mock\|Mock\|stub" "$test_file" || echo 0)
+    local mock_count
+    mock_count=$(grep -c "mock\|Mock\|stub" "$test_file" || true)
+    mock_count=${mock_count:-0}
     if [ "$mock_count" -lt 5 ]; then
         echo -e "   ${GREEN}✅ Minimal mocking ($mock_count occurrences)${NC}" | tee -a "$REPORT_FILE"
     else
@@ -39,8 +43,11 @@ inspect_test_file() {
 
     # Check 2: Can we read failure messages easily?
     echo "2. Assertion Clarity:" | tee -a "$REPORT_FILE"
-    local assert_count=$(grep -c "assert!" "$test_file" || echo 0)
-    local assert_eq_count=$(grep -c "assert_eq!" "$test_file" || echo 0)
+    local assert_count assert_eq_count
+    assert_count=$(grep -c "assert!" "$test_file" || true)
+    assert_count=${assert_count:-0}
+    assert_eq_count=$(grep -c "assert_eq!" "$test_file" || true)
+    assert_eq_count=${assert_eq_count:-0}
     if [ "$assert_eq_count" -gt "$assert_count" ]; then
         echo -e "   ${GREEN}✅ Good use of descriptive assertions${NC}" | tee -a "$REPORT_FILE"
     else
@@ -116,9 +123,13 @@ inspect_test_file() {
 
     local total_passes=$((run1_pass + run2_pass + run3_pass))
 
-    if [ "$total_passes" -eq 3 ] || [ "$total_passes" -eq 0 ]; then
+    if [ "$total_passes" -eq 3 ]; then
         echo -e "   ${GREEN}✅ Reproducible results (${total_passes}/3 passes)${NC}" | tee -a "$REPORT_FILE"
+    elif [ "$total_passes" -eq 0 ]; then
+        echo -e "   ${YELLOW}❌ Tests failed all runs (${total_passes}/3 passes)${NC}" | tee -a "$REPORT_FILE"
+        GEMBA_FAILED=$((GEMBA_FAILED + 1))
     else
+        GEMBA_FAILED=$((GEMBA_FAILED + 1))
         echo -e "   ${YELLOW}⚠️  Flaky tests detected (${total_passes}/3 passes)${NC}" | tee -a "$REPORT_FILE"
         echo "   Recommendation: Fix non-deterministic behavior" | tee -a "$REPORT_FILE"
     fi
@@ -168,7 +179,14 @@ main() {
     echo ""
 
     # Find all test files
-    for test_file in $(find "$test_dir" -name "*.rs" -type f); do
+    local test_files
+    test_files=$(find "$test_dir" -name "*.rs" -type f)
+    if [ -z "$test_files" ]; then
+        echo "Error: no .rs test files found in: $test_dir" | tee -a "$REPORT_FILE"
+        exit 1
+    fi
+
+    for test_file in $test_files; do
         inspect_test_file "$test_file"
 
         # Optional: observe actual run
@@ -186,6 +204,12 @@ main() {
     echo "Inspection complete!" | tee -a "$REPORT_FILE"
     echo "Report saved to: $REPORT_FILE" | tee -a "$REPORT_FILE"
     echo "═══════════════════════════════════════" | tee -a "$REPORT_FILE"
+
+    # Exit taxonomy: 0 pass, 1 test failure
+    if [ "$GEMBA_FAILED" -gt 0 ]; then
+        echo "❌ $GEMBA_FAILED test file(s) failed or flaky" | tee -a "$REPORT_FILE"
+        exit 1
+    fi
 }
 
 # Run main

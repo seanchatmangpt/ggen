@@ -1,0 +1,20 @@
+[project]
+name = "wasm4pm-compat-type-shapes-heuristics_net"
+version = "26.10.12"
+description = "ggen projection of the heuristics_net SHACL type-shape ontology into Rust"
+authors = ["Sean Chatman"]
+license = "MIT OR Apache-2.0"
+
+[ontology]
+source = "ggen/ontology/type-shapes/heuristics_net.ttl"
+standard_only = false
+
+[generation]
+output_dir = "."
+
+[[generation.rules]]
+name = "rust-types-heuristics_net"
+query = { file = "ggen/queries/extract-type-shapes.rq" }
+template = { file = "ggen/templates/rust-types.rs.tera" }
+output_file = "src/heuristics_net_ontology.rs"
+mode = "Overwrite"

@@ -115,10 +115,12 @@ jobs:
             #### Method 1: Direct apt install (Simplest)
 
             ```bash
-            wget https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ggen_*.deb
-            wget https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ggen_*.deb.sha256
-            sha256sum -c ggen_*.deb.sha256
-            sudo apt install ./ggen_*.deb
+            TAG=${{ github.ref_name }}
+            DEB="ggen_${TAG#v}_amd64.deb"
+            wget "https://github.com/${{ github.repository }}/releases/download/${TAG}/${DEB}"
+            wget "https://github.com/${{ github.repository }}/releases/download/${TAG}/${DEB}.sha256"
+            sha256sum -c "${DEB}.sha256"
+            sudo apt install "./${DEB}"
             ggen --help
             ```
 

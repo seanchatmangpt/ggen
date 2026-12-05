@@ -49,7 +49,6 @@ jobs:
           echo "head=$EVENT_HEAD" >> "$GITHUB_OUTPUT"
       - name: Manufacture exact-head receipt and routing
         id: admit
-        continue-on-error: true
         shell: bash
         run: |
           python3 scripts/ci/fast_admission.py \

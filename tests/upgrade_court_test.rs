@@ -781,9 +781,7 @@ fn assert_stdout_empty(out: &RunOutcome, ctx: &str) {
     );
 }
 
-/// Pass fixtures clear every viewport: product (full court: bounds + overlap
-/// + metrics + WCAG spacing), pass (overflow path, empty meta), undersize
-/// (soft flag only). Exit 0, `ok: fixture=<name>` on stderr, stdout clean.
+/// Pass fixtures clear every viewport: product (full court: bounds + overlap + metrics + WCAG spacing), pass (overflow path, empty meta), undersize (soft flag only). Exit 0, `ok: fixture=<name>` on stderr, stdout clean.
 #[test]
 fn layout_preflight_pass_fixtures_clear_every_viewport() {
     for fixture in ["product", "pass", "undersize"] {

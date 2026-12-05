@@ -115,12 +115,11 @@ impl ExternalRegistryFetcher for CratesIoFetcher {
             )));
         }
 
-        let bytes = response
-            .bytes()
-            .await
-            .map_err(|e| Error::Other(format!("Failed to read artifact bytes: {e}")))?;
-
-        Ok(bytes.to_vec())
+        crate::marketplace::install::read_body_capped(
+            response,
+            crate::marketplace::install::MAX_PACK_BYTES,
+        )
+        .await
     }
 
     fn registry_prefix(&self) -> &str {
@@ -321,12 +320,11 @@ impl ExternalRegistryFetcher for NpmFetcher {
             .await
             .map_err(|e| Error::Other(format!("Failed to download artifact from npm: {e}")))?;
 
-        let bytes = response
-            .bytes()
-            .await
-            .map_err(|e| Error::Other(format!("Failed to read artifact bytes: {e}")))?;
-
-        Ok(bytes.to_vec())
+        crate::marketplace::install::read_body_capped(
+            response,
+            crate::marketplace::install::MAX_PACK_BYTES,
+        )
+        .await
     }
 
     fn registry_prefix(&self) -> &str {
@@ -471,12 +469,11 @@ impl ExternalRegistryFetcher for PyPiFetcher {
             .await
             .map_err(|e| Error::Other(format!("Failed to download artifact from PyPi: {e}")))?;
 
-        let bytes = response
-            .bytes()
-            .await
-            .map_err(|e| Error::Other(format!("Failed to read artifact bytes: {e}")))?;
-
-        Ok(bytes.to_vec())
+        crate::marketplace::install::read_body_capped(
+            response,
+            crate::marketplace::install::MAX_PACK_BYTES,
+        )
+        .await
     }
 
     fn registry_prefix(&self) -> &str {

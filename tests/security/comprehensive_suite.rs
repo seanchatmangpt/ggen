@@ -284,6 +284,7 @@ mod owasp_top_10 {
         let session_id = session.id.clone();
 
         // Act: Wait beyond timeout
+        // SLEEP-CLASS: SCHEDULING — modelled interval (session timeout; tokio test-util not enabled)
         tokio::time::sleep(Duration::from_secs(31)).await;
 
         // Act: Try to use expired session
@@ -446,6 +447,7 @@ mod load_tests {
                     error_count += 1;
                 }
             }
+            // SLEEP-CLASS: SCHEDULING — modelled interval (1 req/s pacing; tokio test-util not enabled)
             tokio::time::sleep(Duration::from_secs(1)).await;
         }
 

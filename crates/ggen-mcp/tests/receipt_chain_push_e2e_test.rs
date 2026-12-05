@@ -23,7 +23,11 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::Duration;
 
+#[path = "common_wait.rs"]
+mod common_wait;
+
 use common::write_frontmatter_project;
+use common_wait::{touch_until, try_frame_matching, WAIT_DEADLINE};
 use serde_json::{json, Value};
 use tempfile::TempDir;
 
@@ -127,21 +131,15 @@ impl McpClient {
     /// `ggen-sync-refusal://` push from the sibling dry-run check, none of
     /// which this fixture intentionally triggers but none of which rule
     /// this test out either).
-    fn wait_for_chain_refusal_update(&self) -> Value {
-        loop {
-            let frame = self.rx.recv_timeout(READ_TIMEOUT).expect(
-                "timed out waiting for a ggen-sync-refusal://...#chain resources/updated push",
-            );
-            if frame.get("id").is_none()
+    fn poll_chain_refusal_update(&self) -> Option<Value> {
+        try_frame_matching(&self.rx, |frame| {
+            frame.get("id").is_none()
                 && frame.get("method").and_then(Value::as_str)
                     == Some("notifications/resources/updated")
                 && frame["params"]["uri"]
                     .as_str()
                     .is_some_and(|u| u.starts_with("ggen-sync-refusal://") && u.ends_with("#chain"))
-            {
-                return frame;
-            }
-        }
+        })
     }
 
     fn read_resource(&mut self, uri: &str) -> Value {
@@ -177,11 +175,6 @@ fn corrupted_receipt_chain_triggers_a_real_chain_refusal_push() {
     let mut c = McpClient::spawn(tmp);
     let init = c.initialize();
     assert_eq!(init["result"]["serverInfo"]["name"], "ggen-mcp");
-
-    // Give both watchers time to finish real OS-level watch registration
-    // (synchronous inside `start_stdio`, before `initialize` can even be
-    // answered, but the syscalls are worth a grace period).
-    thread::sleep(Duration::from_millis(300));
 
     // Real prior sync: dry-run for a real graph_hash, then a real
     // `ggen_write_apply` producing a real, signed `.ggen-v2/receipt.json`.
@@ -247,9 +240,18 @@ fn corrupted_receipt_chain_triggers_a_real_chain_refusal_push() {
     // real Modify event regardless of content equality.
     let tmpl_path = c.tmp.path().join("templates/names.tmpl");
     let tmpl_content = std::fs::read_to_string(&tmpl_path).expect("read template");
-    std::fs::write(&tmpl_path, tmpl_content).expect("re-write template to trigger the watcher");
-
-    let notification = c.wait_for_chain_refusal_update();
+    // Retouch (past the 2s sync debounce) until the push is observed, so any
+    // watch-registration race is covered without a fixed grace sleep.
+    let notification = touch_until(
+        WAIT_DEADLINE,
+        Duration::from_secs(3),
+        |_| {
+            std::fs::write(&tmpl_path, &tmpl_content)
+                .expect("re-write template to trigger the watcher");
+        },
+        || c.poll_chain_refusal_update(),
+    )
+    .expect("no ggen-sync-refusal://...#chain push within the deadline");
     let uri = notification["params"]["uri"]
         .as_str()
         .expect("notification carries a uri")

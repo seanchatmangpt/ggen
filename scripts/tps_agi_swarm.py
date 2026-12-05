@@ -2,6 +2,7 @@
 import subprocess
 import json
 import os
+import re
 import time
 import concurrent.futures
 from pathlib import Path
@@ -39,8 +40,14 @@ TASKS_PER_AGENT = 13    # 80 * 13 = 1040 tasks (The 1000x scale)
 
 GGEN_BIN = "./target/release/ggen"
 
-def run_command(cmd, shell=True):
-    result = subprocess.run(cmd, shell=shell, capture_output=True, text=True)
+TID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+
+
+def run_command(cmd):
+    """Run an argv list (never a shell string)."""
+    if not isinstance(cmd, (list, tuple)):
+        raise TypeError("run_command requires an argv list")
+    result = subprocess.run(list(cmd), shell=False, capture_output=True, text=True)
     if result.returncode != 0:
         return f"Error: {result.stderr}"
     
@@ -62,15 +69,18 @@ def launch_agent(avatar, agent_id):
     results = []
     for task_title in tasks:
         # Create
-        create_cmd = f"{GGEN_BIN} a2a create --title \"{avatar}_{task_title}\""
+        create_cmd = [GGEN_BIN, "a2a", "create", "--title", f"{avatar}_{task_title}"]
         out = run_command(create_cmd)
         try:
             task_data = json.loads(out)
-            tid = task_data["id"]
+            tid = str(task_data["id"])
+            if not TID_RE.match(tid):
+                print(f"[Swarm] REFUSED: task id failed validation: {tid[:40]!r}")
+                continue
             # Execute
-            run_command(f"{GGEN_BIN} a2a execute --id {tid}")
+            run_command([GGEN_BIN, "a2a", "execute", "--id", tid])
             # Status
-            status_out = run_command(f"{GGEN_BIN} a2a status --id {tid}")
+            status_out = run_command([GGEN_BIN, "a2a", "status", "--id", tid])
             results.append(json.loads(status_out))
         except Exception as e:
             pass
@@ -86,7 +96,7 @@ def main():
 
     # 1. Prune
     print("[Swarm] Eliminating Muda of Inventory (Pruning)...")
-    run_command(f"{GGEN_BIN} a2a prune")
+    run_command([GGEN_BIN, "a2a", "prune"])
     
     start_time = time.time()
     
@@ -112,7 +122,7 @@ def main():
     
     # 2. Verify at scale
     print("[Swarm] Verifying Manufacturing Proof...")
-    verify_out = run_command(f"{GGEN_BIN} a2a verify")
+    verify_out = run_command([GGEN_BIN, "a2a", "verify"])
     
     # Save Swarm Receipt
     receipt = {

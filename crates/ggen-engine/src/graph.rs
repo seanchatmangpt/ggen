@@ -418,12 +418,14 @@ const LIKELY_UPDATE_KEYWORDS: &[&str] = &[
 fn looks_like_sparql_update(sparql: &str) -> bool {
     let trimmed = sparql.trim_start();
     LIKELY_UPDATE_KEYWORDS.iter().any(|kw| {
-        trimmed.len() >= kw.len()
-            && trimmed[..kw.len()].eq_ignore_ascii_case(kw)
-            && trimmed[kw.len()..]
-                .chars()
-                .next()
-                .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+        trimmed
+            .get(..kw.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(kw))
+            && trimmed.get(kw.len()..).is_some_and(|rest| {
+                rest.chars()
+                    .next()
+                    .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+            })
     })
 }
 
@@ -444,12 +446,16 @@ fn looks_like_sparql_update(sparql: &str) -> bool {
 /// Returns the typed `[FM-GRAPH-013]` error, or `None` when no rebind
 /// pattern is found (caller falls through to the generic parse error).
 fn diagnose_bind_rebind(sparql: &str) -> Option<AppError> {
+    /// Max bytes scanned per BIND for `(` and for its `AS` keyword.
+    const BIND_SCAN_WINDOW: usize = 16 * 1024;
     let bytes = sparql.as_bytes();
     let is_name_char = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c >= 0x80;
+    // ASCII lowercase preserves byte offsets; compute once (was O(n^2)).
+    let lower = sparql.to_ascii_lowercase();
     let mut from = 0usize;
-    while let Some(rel) = sparql[from..]
-        .to_ascii_lowercase()
-        .find("bind")
+    while let Some(rel) = lower
+        .get(from..)
+        .and_then(|s| s.find("bind"))
         .map(|p| from + p)
     {
         let kw = rel;
@@ -461,17 +467,21 @@ fn diagnose_bind_rebind(sparql: &str) -> Option<AppError> {
             continue;
         }
         // First `(` after BIND opens the expression.
-        let Some(open_rel) = sparql[kw..].find('(') else {
+        // Both scans are bounded to BIND_SCAN_WINDOW bytes so total work is
+        // O(n * window), not O(n * binds).
+        let find_end = bytes.len().min(kw + BIND_SCAN_WINDOW);
+        let Some(open_rel) = bytes[kw..find_end].iter().position(|&c| c == b'(') else {
             continue;
         };
         let open = kw + open_rel;
+        let scan_end = bytes.len().min(open + BIND_SCAN_WINDOW);
         // Walk to the `AS` keyword at paren depth 1, tracking the offset of
         // the deepest scan position so the target-variable freshness check
         // covers the expression text before `AS`.
         let mut depth: usize = 0;
         let mut as_pos: Option<usize> = None;
         let mut i = open;
-        while i < bytes.len() {
+        while i < scan_end {
             match bytes[i] {
                 b'(' => depth += 1,
                 b')' => {
@@ -544,7 +554,11 @@ fn var_token_present(text: &str, name: &str) -> bool {
     let needle_q = format!("?{name}");
     let needle_d = format!("${name}");
     let mut from = 0usize;
-    while let Some(rel) = text[from..].find(&needle_q).map(|p| from + p) {
+    while let Some(rel) = text
+        .get(from..)
+        .and_then(|s| s.find(&needle_q))
+        .map(|p| from + p)
+    {
         let end = rel + needle_q.len();
         let boundary = text[end..]
             .chars()
@@ -556,7 +570,11 @@ fn var_token_present(text: &str, name: &str) -> bool {
         from = rel + 1;
     }
     let mut from = 0usize;
-    while let Some(rel) = text[from..].find(&needle_d).map(|p| from + p) {
+    while let Some(rel) = text
+        .get(from..)
+        .and_then(|s| s.find(&needle_d))
+        .map(|p| from + p)
+    {
         let end = rel + needle_d.len();
         let boundary = text[end..]
             .chars()
@@ -1425,23 +1443,71 @@ pub fn dialect_for_path(path: &std::path::Path) -> Result<&'static str> {
 /// matches one non-`/` character. Everything else is literal.
 #[must_use]
 pub fn glob_matches(pattern: &str, path: &str) -> bool {
-    fn go(p: &[u8], t: &[u8]) -> bool {
-        match p.first() {
-            None => t.is_empty(),
-            Some(b'*') => {
-                let rest = &p[1..];
-                if rest.first() == Some(&b'*') {
-                    let rest2 = &rest[1..];
-                    go(rest2, t) || (!t.is_empty() && go(p, &t[1..]))
-                } else {
-                    go(rest, t) || (!t.is_empty() && t[0] != b'/' && go(p, &t[1..]))
-                }
+    #[derive(Clone, Copy)]
+    enum Tok {
+        Star,
+        DStar,
+        One,
+        Lit(u8),
+    }
+    let p = pattern.as_bytes();
+    let t = path.as_bytes();
+    let mut toks: Vec<Tok> = Vec::with_capacity(p.len());
+    let mut i = 0;
+    while i < p.len() {
+        match p[i] {
+            b'*' if p.get(i + 1) == Some(&b'*') => {
+                toks.push(Tok::DStar);
+                i += 2;
             }
-            Some(b'?') => !t.is_empty() && t[0] != b'/' && go(&p[1..], &t[1..]),
-            Some(&c) => !t.is_empty() && t[0] == c && go(&p[1..], &t[1..]),
+            b'*' => {
+                toks.push(Tok::Star);
+                i += 1;
+            }
+            b'?' => {
+                toks.push(Tok::One);
+                i += 1;
+            }
+            c => {
+                toks.push(Tok::Lit(c));
+                i += 1;
+            }
         }
     }
-    go(pattern.as_bytes(), path.as_bytes())
+    // Token-by-token DP over text positions: O(tokens * text), no recursion.
+    let n = t.len();
+    let mut cur = vec![false; n + 1];
+    cur[0] = true;
+    let mut next = vec![false; n + 1];
+    for tok in toks {
+        next.iter_mut().for_each(|b| *b = false);
+        match tok {
+            Tok::Lit(c) => {
+                for j in 0..n {
+                    next[j + 1] = cur[j] && t[j] == c;
+                }
+            }
+            Tok::One => {
+                for j in 0..n {
+                    next[j + 1] = cur[j] && t[j] != b'/';
+                }
+            }
+            Tok::DStar => {
+                next[0] = cur[0];
+                for j in 1..=n {
+                    next[j] = cur[j] || next[j - 1];
+                }
+            }
+            Tok::Star => {
+                next[0] = cur[0];
+                for j in 1..=n {
+                    next[j] = cur[j] || (next[j - 1] && t[j - 1] != b'/');
+                }
+            }
+        }
+        std::mem::swap(&mut cur, &mut next);
+    }
+    cur[n]
 }
 
 /// Resolve the declared dialect for a pack ontology file through the pack's

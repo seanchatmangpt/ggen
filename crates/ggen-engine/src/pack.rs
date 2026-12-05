@@ -737,7 +737,15 @@ const GIT_PIN_FILE: &str = ".ggen-git-pin";
 fn resolve_git_pack_dir(
     name: &str, git: &str, version: &str, config_root: &Path, allow_network: bool,
 ) -> Result<PathBuf> {
-    let cache_dir = config_root.join(".ggen-v2/git-packs").join(name);
+    validate_git_pack_name(name)?;
+    let packs_root = config_root.join(".ggen-v2/git-packs");
+    let cache_dir = packs_root.join(name);
+    if cache_dir.parent() != Some(packs_root.as_path()) {
+        return Err(AppError::fm_pack(
+            10,
+            format!("pack `{name}`: git cache path escapes `.ggen-v2/git-packs`"),
+        ));
+    }
     let pin_path = cache_dir.join(GIT_PIN_FILE);
     if let Ok(pinned) = std::fs::read_to_string(&pin_path) {
         if pinned.trim() == version {
@@ -797,6 +805,7 @@ const GIT_ENV_LEAK_VARS: &[&str] = &[
 /// module goes through this, never a bare `Command::new("git")`.
 fn git_command() -> Command {
     let mut command = Command::new("git");
+    command.env("GIT_ALLOW_PROTOCOL", "file:git:http:https:ssh");
     for var in GIT_ENV_LEAK_VARS {
         command.env_remove(var);
     }
@@ -810,6 +819,15 @@ fn git_command() -> Command {
 fn clone_and_pin_git_pack(
     name: &str, git: &str, version: &str, cache_dir: &Path, pin_path: &Path,
 ) -> Result<()> {
+    validate_git_pack_name(name)?;
+    for (what, value) in [("git url", git), ("version", version)] {
+        if value.is_empty() || value.starts_with('-') {
+            return Err(AppError::fm_pack(
+                10,
+                format!("pack `{name}`: {what} `{value}` must be non-empty and not start with `-`"),
+            ));
+        }
+    }
     // Cache miss (absent, corrupt, or version changed): wipe and re-clone.
     if cache_dir.exists() {
         std::fs::remove_dir_all(cache_dir).map_err(|e| {
@@ -842,6 +860,7 @@ fn clone_and_pin_git_pack(
         .args([
             "clone",
             "--quiet",
+            "--",
             git,
             cache_dir.to_str().unwrap_or_default(),
         ])
@@ -866,13 +885,16 @@ fn clone_and_pin_git_pack(
         ));
     }
 
+    let commit = resolve_commit(name, cache_dir, version)?;
     let checkout = git_command()
         .args([
             "-C",
             cache_dir.to_str().unwrap_or_default(),
             "checkout",
             "--quiet",
-            version,
+            "--detach",
+            &commit,
+            "--",
         ])
         .output()
         .map_err(|e| {
@@ -899,6 +921,64 @@ fn clone_and_pin_git_pack(
         )
     })?;
     Ok(())
+}
+
+/// Git pack names become a directory under `git-packs/`: only
+/// `[A-Za-z0-9._-]+`, and never `.` or `..`.
+fn validate_git_pack_name(name: &str) -> Result<()> {
+    let ok = !name.is_empty()
+        && name != "."
+        && name != ".."
+        && !name.starts_with('-')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'));
+    if ok {
+        Ok(())
+    } else {
+        Err(AppError::fm_pack(
+            10,
+            format!("pack `{name}`: git pack name must match [A-Za-z0-9._-]+ and not be `.`/`..`"),
+        ))
+    }
+}
+
+/// Resolve `version` to a commit sha inside the clone without letting it be
+/// parsed as an option (`--end-of-options`); falls back to `origin/<version>`
+/// so remote-only branches keep working.
+fn resolve_commit(name: &str, cache_dir: &Path, version: &str) -> Result<String> {
+    let dir = cache_dir.to_str().unwrap_or_default();
+    let mut last_err = String::new();
+    for candidate in [version.to_string(), format!("origin/{version}")] {
+        let spec = format!("{candidate}^{{commit}}");
+        let out = git_command()
+            .args([
+                "-C",
+                dir,
+                "rev-parse",
+                "--verify",
+                "--end-of-options",
+                &spec,
+            ])
+            .output()
+            .map_err(|e| {
+                AppError::fm_pack(
+                    11,
+                    format!("pack `{name}`: `git rev-parse {version}` not runnable: {e}"),
+                )
+            })?;
+        if out.status.success() {
+            return Ok(String::from_utf8_lossy(&out.stdout).trim().to_string());
+        }
+        last_err = String::from_utf8_lossy(&out.stderr).into_owned();
+    }
+    Err(AppError::fm_pack(
+        11,
+        format!(
+            "pack `{name}`: `git checkout {version}` failed: {last_err}\
+             Remediation: verify `version` names an existing tag, branch, or commit."
+        ),
+    ))
 }
 
 /// Resolve one already-on-disk pack directory (a `PackRef::Path` target or a
@@ -1665,6 +1745,48 @@ mod tests {
         let msg = err.to_string();
         assert!(msg.contains("FM-PACK-011"), "{msg}");
         assert!(msg.contains("checkout"), "{msg}");
+    }
+
+    #[test]
+    fn resolve_git_pack_dir_refuses_unsafe_names_and_touches_nothing() {
+        let scratch = TempDir::new().expect("tempdir");
+        let source = scratch.path().join("source");
+        scratch_git_source(&source);
+        let url = source.to_str().expect("utf8 path");
+        let config_root = TempDir::new().expect("tempdir");
+        let victim = config_root.path().join("victim");
+        std::fs::create_dir_all(&victim).expect("mkdir victim");
+        std::fs::write(victim.join("keep.txt"), "x").expect("write");
+
+        for bad in ["../../victim", "..", ".", "", "a/b", "a b", "-x"] {
+            let err = resolve_git_pack_dir(bad, url, "v1", config_root.path(), true)
+                .expect_err("unsafe name must refuse");
+            assert!(err.to_string().contains("FM-PACK-010"), "{bad}: {err}");
+        }
+        assert!(victim.join("keep.txt").is_file());
+        assert!(!config_root.path().join(".ggen-v2/git-packs").exists());
+    }
+
+    #[test]
+    fn resolve_git_pack_dir_refuses_dash_prefixed_url_and_version() {
+        let scratch = TempDir::new().expect("tempdir");
+        let source = scratch.path().join("source");
+        scratch_git_source(&source);
+        let url = source.to_str().expect("utf8 path");
+        let config_root = TempDir::new().expect("tempdir");
+
+        let err = resolve_git_pack_dir(
+            "widget",
+            "--upload-pack=touch /tmp/pwned",
+            "v1",
+            config_root.path(),
+            true,
+        )
+        .expect_err("dash url must refuse");
+        assert!(err.to_string().contains("FM-PACK-010"), "{err}");
+        let err = resolve_git_pack_dir("widget", url, "--orphan", config_root.path(), true)
+            .expect_err("dash version must refuse");
+        assert!(err.to_string().contains("FM-PACK-010"), "{err}");
     }
 
     /// Regression test for the red-team finding (F1, contract-drift,

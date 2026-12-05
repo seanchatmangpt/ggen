@@ -9,6 +9,7 @@
 // - panic: test assertions and unreachable code paths in tests
 // - unwrap_err: test error-path assertions
 // - into_iter: single-item iteration patterns
+#![forbid(unsafe_code)]
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 pub mod agent;

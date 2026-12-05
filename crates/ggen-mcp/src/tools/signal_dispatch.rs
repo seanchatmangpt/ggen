@@ -51,12 +51,11 @@ pub fn route_signal(signal_code: &str, root: &Path) -> Result<DispatchRoute, Mcp
     if !facts_path.is_file() {
         return Ok(DispatchRoute::Attended);
     }
-    let ttl = std::fs::read_to_string(&facts_path).map_err(|e| {
-        McpError::new(
-            crate::error::ErrorCategory::GraphLoadError,
-            format!("{} unreadable: {e}", facts_path.display()),
-        )
-    })?;
+    let ttl = crate::tools::capped_read::read_capped(
+        &facts_path,
+        crate::tools::capped_read::MAX_SIGNAL_BYTES,
+    )
+    .map_err(|e| e.into_mcp(crate::error::ErrorCategory::GraphLoadError))?;
     let graph = DeterministicGraph::new().map_err(|e| {
         McpError::new(
             crate::error::ErrorCategory::GraphLoadError,

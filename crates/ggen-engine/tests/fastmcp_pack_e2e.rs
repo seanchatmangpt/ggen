@@ -9,6 +9,8 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "common_python.rs"]
+mod common_python;
 mod support;
 
 use std::path::{Path, PathBuf};
@@ -23,6 +25,9 @@ fn packs_dir() -> PathBuf {
 
 #[test]
 fn fastmcp_pack_generates_valid_python_and_is_idempotent() {
+    if !common_python::require_python3() {
+        return;
+    }
     let (_dir, project) = scaffold_pack(&packs_dir().join("fastmcp-pack"));
 
     sync(

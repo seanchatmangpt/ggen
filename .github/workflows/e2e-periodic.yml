@@ -12,6 +12,9 @@ on:
       - 'crates/ggen-lsp/tests/oracle_tape_generator.rs'
       - '.github/workflows/e2e-periodic.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: e2e-periodic-${{ github.ref }}
   cancel-in-progress: true

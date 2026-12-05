@@ -241,16 +241,20 @@ pub fn write_apply(params: &WriteApplyParams) -> Result<WriteApplyResult, McpErr
         .iter()
         .map(|rel| {
             let abs = root.join(rel);
-            match std::fs::read(&abs) {
-                Ok(bytes) => WrittenFile {
+            match crate::tools::capped_read::read_capped(
+                &abs,
+                crate::tools::capped_read::MAX_TTL_BYTES,
+            ) {
+                Ok(text) => WrittenFile {
                     path: rel.display().to_string(),
-                    blake3: Some(blake3::hash(&bytes).to_hex().to_string()),
+                    blake3: Some(blake3::hash(text.as_bytes()).to_hex().to_string()),
                     verification_error: None,
                 },
                 Err(e) => WrittenFile {
                     path: rel.display().to_string(),
                     blake3: None,
                     verification_error: Some(e.to_string()),
+                    // read_capped refuses non-UTF-8 as Unreadable: reported, not hashed.
                 },
             }
         })

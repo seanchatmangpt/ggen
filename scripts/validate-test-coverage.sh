@@ -102,6 +102,11 @@ if [ $TOTAL_MODULES -gt 0 ]; then
     echo ""
 fi
 
+if [ "$TOTAL_MODULES" -le 0 ]; then
+    echo "❌ No modules found under crates/$CRATE/src (vacuous)"
+    exit 1
+fi
+
 # Determine status
 if [ $MISSING_UNIT_TESTS -eq 0 ] && [ $COVERED_MODULES -eq $TOTAL_MODULES ]; then
     echo "✅ All modules have complete test coverage"
@@ -111,7 +116,7 @@ elif [ $MISSING_UNIT_TESTS -eq 0 ]; then
     echo ""
     echo "Generate missing integration tests with:"
     echo "  ./scripts/generate-test-skeleton.sh <module> $CRATE"
-    exit 0
+    exit 1
 else
     echo "❌ $MISSING_UNIT_TESTS modules missing unit tests"
     echo ""

@@ -18,7 +18,3 @@
 //! - **Phase 2**: Resource management (prevent memory/file leaks)
 //! - **Phase 3**: Concurrency (thread-safety guarantees)
 
-pub mod error_paths;
-pub mod boundaries;
-pub mod resources;
-pub mod concurrency;

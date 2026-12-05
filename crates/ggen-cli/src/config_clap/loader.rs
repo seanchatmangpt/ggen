@@ -37,52 +37,50 @@ pub fn load_ggen_config<P: AsRef<Path>>(path: P) -> Result<GgenConfig> {
 /// Replaces ${VAR} and $VAR patterns with environment variable values
 #[must_use]
 pub fn expand_env_vars(input: &str) -> String {
-    let mut result = input.to_string();
-
-    // Replace ${VAR} patterns
-    let mut last_pos = 0;
-    while let Some(start) = result[last_pos..].find("${") {
-        let start = last_pos + start;
-        if let Some(end) = result[start..].find('}') {
-            let var_name = &result[start + 2..start + end];
-            if let Ok(value) = std::env::var(var_name) {
-                result.replace_range(start..start + end + 1, &value);
-                // Continue searching from after the replacement
-                last_pos = start + value.len();
-            } else {
-                // Variable not found - skip past this pattern to avoid infinite loop
-                last_pos = start + end + 1;
-            }
-        } else {
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        // Copy the literal run up to the next '$' ('$' is ASCII, so `next` is a char boundary).
+        let next = input[i..].find('$').map_or(input.len(), |k| i + k);
+        out.push_str(&input[i..next]);
+        i = next;
+        if i >= input.len() {
             break;
         }
-    }
-
-    // Replace $VAR patterns (simple word characters only)
-    let mut chars: Vec<char> = result.chars().collect();
-    let mut i = 0;
-    while i < chars.len() {
-        if chars[i] == '$' && i + 1 < chars.len() && chars[i + 1].is_alphabetic() {
-            let start = i;
-            i += 1;
-            while i < chars.len() && (chars[i].is_alphanumeric() || chars[i] == '_') {
-                i += 1;
+        let after = &input[i + 1..];
+        if let Some(braced) = after.strip_prefix('{') {
+            match braced.find('}') {
+                Some(end) => {
+                    let name = &braced[..end];
+                    let token_len = end + 3; // "${" + name + "}"
+                    match std::env::var(name) {
+                        Ok(value) => out.push_str(&value),
+                        Err(_) => out.push_str(&input[i..i + token_len]),
+                    }
+                    i += token_len;
+                }
+                None => {
+                    out.push_str(&input[i..]);
+                    break;
+                }
             }
-            let var_name: String = chars[start + 1..i].iter().collect();
-            if let Ok(value) = std::env::var(&var_name) {
-                result.replace_range(start..start + var_name.len() + 1, &value);
-                chars = result.chars().collect();
-                i = start + value.len();
-            } else {
-                // Variable not found - skip past this pattern to avoid infinite loop
-                i = start + var_name.len() + 1;
+        } else if after.chars().next().is_some_and(char::is_alphabetic) {
+            let len = after
+                .char_indices()
+                .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
+                .map_or(after.len(), |(k, _)| k);
+            let name = &after[..len];
+            match std::env::var(name) {
+                Ok(value) => out.push_str(&value),
+                Err(_) => out.push_str(&input[i..i + 1 + len]),
             }
+            i += 1 + len;
         } else {
+            out.push('$');
             i += 1;
         }
     }
-
-    result
+    out
 }
 
 #[cfg(test)]
@@ -113,6 +111,19 @@ mod tests {
                 Some(v) => env::set_var(self.key, v),
             }
         }
+    }
+
+    #[test]
+    #[serial(TEST_VAR)]
+    fn test_expand_env_vars_non_ascii_prefix() {
+        let _g = EnvVarGuard::set("HOME_X", "/h");
+        assert_eq!(expand_env_vars("é$HOME_X"), "é/h");
+        assert_eq!(expand_env_vars("日本${HOME_X}é"), "日本/hé");
+        assert_eq!(
+            expand_env_vars("é$NO_SUCH_VAR_W240 ü"),
+            "é$NO_SUCH_VAR_W240 ü"
+        );
+        assert_eq!(expand_env_vars("é${unterminated"), "é${unterminated");
     }
 
     #[test]

@@ -13,6 +13,7 @@
 //! alloc-only — no OS `std` required for layout compute.
 
 #![no_std]
+#![forbid(unsafe_code)]
 
 extern crate alloc;
 

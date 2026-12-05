@@ -294,13 +294,17 @@ fn is_identity_construct(query: &str) -> bool {
 
     // 2) CONSTRUCT { PATTERN } WHERE { PATTERN }
     if let (Some(s1), Some(e1)) = (upper.find('{'), upper.find('}')) {
-        let block1 = upper[s1 + 1..e1].trim();
-        if let Some(after_block1) = upper[e1 + 1..].find("WHERE") {
-            let remainder = &upper[e1 + 1 + after_block1 + 5..];
-            if let (Some(s2), Some(e2)) = (remainder.find('{'), remainder.find('}')) {
-                let block2 = remainder[s2 + 1..e2].trim();
-                if !block1.is_empty() && block1 == block2 {
-                    return true;
+        if let Some(block1) = upper.get(s1 + 1..e1).filter(|_| s1 < e1).map(str::trim) {
+            if let Some(after_block1) = upper[e1 + 1..].find("WHERE") {
+                let remainder = &upper[e1 + 1 + after_block1 + 5..];
+                if let (Some(s2), Some(e2)) = (remainder.find('{'), remainder.find('}')) {
+                    if let Some(block2) =
+                        remainder.get(s2 + 1..e2).filter(|_| s2 < e2).map(str::trim)
+                    {
+                        if !block1.is_empty() && block1 == block2 {
+                            return true;
+                        }
+                    }
                 }
             }
         }

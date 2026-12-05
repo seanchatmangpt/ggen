@@ -6,6 +6,9 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "common_python.rs"]
+mod common_python;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -28,6 +31,9 @@ fn execute(script: &str) -> Output {
 
 #[test]
 fn exact_repository_inventory_manufactures_partial_alive_evidence() {
+    if !common_python::require_python3() {
+        return;
+    }
     let inventory_output = execute("scripts/ci/verify-g0-workflow-inventory.py");
     assert!(
         inventory_output.status.success(),
@@ -83,6 +89,9 @@ fn exact_repository_inventory_manufactures_partial_alive_evidence() {
 
 #[test]
 fn omission_and_duplicate_ownership_are_refused_by_execution() {
+    if !common_python::require_python3() {
+        return;
+    }
     let output = execute("scripts/ci/test-g0-workflow-inventory.py");
     assert!(
         output.status.success(),

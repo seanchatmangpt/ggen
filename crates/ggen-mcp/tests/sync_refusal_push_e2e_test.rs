@@ -15,6 +15,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::Duration;
 
+#[path = "common_wait.rs"]
+mod common_wait;
+
+use common_wait::{touch_until, try_frame_matching, WAIT_DEADLINE};
 use serde_json::{json, Value};
 use tempfile::TempDir;
 
@@ -111,22 +115,15 @@ impl McpClient {
     /// Ignores every other frame in between (e.g. late responses, or the
     /// lint watcher's own `ggen-diagnostic://` pushes, which this fixture
     /// does not intentionally trigger but does not rule out either).
-    fn wait_for_sync_refusal_update(&self) -> Value {
-        loop {
-            let frame = self
-                .rx
-                .recv_timeout(READ_TIMEOUT)
-                .expect("timed out waiting for a ggen-sync-refusal:// resources/updated push");
-            if frame.get("id").is_none()
+    fn poll_sync_refusal_update(&self) -> Option<Value> {
+        try_frame_matching(&self.rx, |frame| {
+            frame.get("id").is_none()
                 && frame.get("method").and_then(Value::as_str)
                     == Some("notifications/resources/updated")
                 && frame["params"]["uri"]
                     .as_str()
                     .is_some_and(|u| u.starts_with("ggen-sync-refusal://"))
-            {
-                return frame;
-            }
-        }
+        })
     }
 
     fn read_resource(&mut self, uri: &str) -> Value {
@@ -246,23 +243,29 @@ dir = "templates"
     let init = c.initialize();
     assert_eq!(init["result"]["serverInfo"]["name"], "ggen-mcp");
 
-    // Give both watchers time to finish real OS-level watch registration
-    // (synchronous inside `start_stdio`, before `initialize` can even be
-    // answered, but the syscalls are worth a grace period).
-    thread::sleep(Duration::from_millis(300));
-
     // The real trigger: write an unlicensed Dog into `beta`'s ontology --
     // a genuine cross-pack gate violation (the gate lives in `alpha`, the
     // violating fact lands in `beta`; `sync()`'s pack gates run against the
     // UNION graph, so this is a real cross-pack refusal, not a same-pack
-    // one).
-    std::fs::write(
-        c.tmp.path().join("packs/beta/ontology.ttl"),
-        "@prefix ex: <http://example.org/> .\nex:whiskers a ex:Cat .\nex:rex a ex:Dog .\n",
+    // one). Retouch (past the 2s sync debounce) until the push is observed,
+    // covering any watch-registration race without a fixed grace sleep.
+    let beta_ontology = c.tmp.path().join("packs/beta/ontology.ttl");
+    let notification = touch_until(
+        WAIT_DEADLINE,
+        Duration::from_secs(3),
+        |attempt| {
+            let pad = "\n".repeat(attempt as usize);
+            std::fs::write(
+                &beta_ontology,
+                format!(
+                    "@prefix ex: <http://example.org/> .\nex:whiskers a ex:Cat .\nex:rex a ex:Dog .\n{pad}"
+                ),
+            )
+            .expect("write cross-pack violation");
+        },
+        || c.poll_sync_refusal_update(),
     )
-    .expect("write cross-pack violation");
-
-    let notification = c.wait_for_sync_refusal_update();
+    .expect("no ggen-sync-refusal:// push within the deadline");
     let uri = notification["params"]["uri"]
         .as_str()
         .expect("notification carries a uri")

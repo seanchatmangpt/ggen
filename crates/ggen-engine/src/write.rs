@@ -98,6 +98,9 @@ pub fn plan_write(
         ));
     }
     let target = resolve_target(root, rel_to)?;
+    // V2611-3748: serialize the whole read-decide-write-record critical
+    // section per target. Held until this function returns.
+    let _lease_lock = acquire_lease_lock(root, rel_to)?;
     let exists = target.exists();
     let existing = if exists {
         Some(std::fs::read_to_string(&target)?)
@@ -163,10 +166,7 @@ pub fn plan_write(
 
     match existing {
         None => {
-            ensure_parent(&target)?;
-            std::fs::write(&target, rendered_body)?;
-            record_freeze_checksum(root, rel_to, rendered_body, frontmatter)?;
-            record_lease_generation(root, rel_to, frontmatter.receipt_generation)?;
+            apply_under_lease(root, rel_to, frontmatter, &target, None, rendered_body)?;
             Ok(WriteOutcome::Written)
         }
         // Content-equality is checked BEFORE the `force` arm (2026-08-03,
@@ -193,9 +193,14 @@ pub fn plan_write(
         )),
         Some(ref content) if frontmatter.force => {
             maybe_backup(&target, content, frontmatter)?;
-            std::fs::write(&target, rendered_body)?;
-            record_freeze_checksum(root, rel_to, rendered_body, frontmatter)?;
-            record_lease_generation(root, rel_to, frontmatter.receipt_generation)?;
+            apply_under_lease(
+                root,
+                rel_to,
+                frontmatter,
+                &target,
+                Some(content),
+                rendered_body,
+            )?;
             Ok(WriteOutcome::Written)
         }
         Some(_) => Err(AppError::fm_write(
@@ -238,9 +243,8 @@ fn write_injected(
         ));
     }
     maybe_backup(target, content, frontmatter)?;
-    std::fs::write(target, &injected)?;
-    record_freeze_checksum(root, rel_to, &injected, frontmatter)?;
-    record_lease_generation(root, rel_to, frontmatter.receipt_generation)?;
+    // The caller (`plan_write`) already holds the lease lock; do not re-acquire.
+    apply_under_lease(root, rel_to, frontmatter, target, Some(content), &injected)?;
     Ok(WriteOutcome::Injected)
 }
 
@@ -355,7 +359,206 @@ fn lease_slot_path(root: &Path, rel_to: &str) -> Result<PathBuf> {
 /// Propagates [`read_lease_baseline`]'s fail-closed `FM-WRITE-012` on any
 /// corrupt/unreadable slot.
 pub(crate) fn lease_baseline_for(root: &Path, rel_to: &str) -> Result<u64> {
-    read_lease_baseline(&lease_slot_path(root, rel_to)?)
+    let slot = read_lease_baseline(&lease_slot_path(root, rel_to)?)?;
+    Ok(slot.max(receipt_log_floor(root)?))
+}
+
+/// Last completed run's generation from the receipt log (0 when absent).
+/// A deleted lease directory therefore cannot reset the baseline below the
+/// log's own record (V2611-3748). Reads the whole log per call.
+fn receipt_log_floor(root: &Path) -> Result<u64> {
+    Ok(crate::sync::read_receipt_log_generation(root)?.unwrap_or(0))
+}
+
+/// Per-target exclusive advisory lock on `<lease dir>/<hex>.lock`. Released
+/// when dropped (closing the descriptor drops the flock).
+#[derive(Debug)]
+struct LeaseLock {
+    _file: std::fs::File,
+}
+
+/// Deadline for acquiring a lease lock before failing closed.
+#[cfg(unix)]
+const LEASE_LOCK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+#[cfg(unix)]
+#[allow(unsafe_code)]
+fn acquire_lease_lock(root: &Path, rel_to: &str) -> Result<LeaseLock> {
+    use std::os::unix::io::AsRawFd;
+
+    let slot = lease_slot_path(root, rel_to)?;
+    let lock_path = PathBuf::from(format!("{}.lock", slot.display()));
+    if let Some(parent) = lock_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&lock_path)?;
+    let deadline = std::time::Instant::now() + LEASE_LOCK_TIMEOUT;
+    loop {
+        // SAFETY: `file` owns a valid open descriptor for the whole call.
+        let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+        if rc == 0 {
+            return Ok(LeaseLock { _file: file });
+        }
+        let error = std::io::Error::last_os_error();
+        if error.kind() == std::io::ErrorKind::Interrupted {
+            continue;
+        }
+        match error.kind() {
+            std::io::ErrorKind::WouldBlock => {
+                if std::time::Instant::now() >= deadline {
+                    return Err(AppError::fm_write(
+                        12,
+                        format!(
+                            "REFUSED_STALE_LEASE: lease lock `{}` for `{rel_to}` not acquired \
+                             within {}s (held by another writer). Remediation: retry once the \
+                             other sync finishes.",
+                            lock_path.display(),
+                            LEASE_LOCK_TIMEOUT.as_secs()
+                        ),
+                    ));
+                }
+                // SLEEP-CLASS: POLL-STEP
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            _ => {
+                return Err(AppError::fm_write(
+                    12,
+                    format!(
+                        "REFUSED_STALE_LEASE: lease lock `{}` flock failed: {error}",
+                        lock_path.display()
+                    ),
+                ))
+            }
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn acquire_lease_lock(root: &Path, rel_to: &str) -> Result<LeaseLock> {
+    let slot = lease_slot_path(root, rel_to)?;
+    if let Some(parent) = slot.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(format!("{}.lock", slot.display()))?;
+    Ok(LeaseLock { _file: file })
+}
+
+/// Write `new_content` to `target`, record the freeze checksum, and publish
+/// the next lease slot by rename. Caller holds the lease lock. Any failure
+/// restores the target (and checksum slot) to its prior state and removes the
+/// staged slot temp, so a failed write never leaves lease state ahead of disk.
+fn apply_under_lease(
+    root: &Path, rel_to: &str, frontmatter: &Frontmatter, target: &Path, previous: Option<&str>,
+    new_content: &str,
+) -> Result<()> {
+    let lease_path = lease_slot_path(root, rel_to)?;
+    let prev = read_lease_baseline(&lease_path)?;
+    let generation = frontmatter.receipt_generation;
+    let floor = if generation > 0 {
+        receipt_log_floor(root)?
+    } else {
+        0
+    };
+    let bumped = prev.checked_add(1).ok_or_else(|| {
+        AppError::fm_write(
+            12,
+            format!(
+                "REFUSED_STALE_LEASE: lease generation for `{rel_to}` would overflow u64. \
+                 Remediation: reset the lease directory after a full re-admission."
+            ),
+        )
+    })?;
+    let next = bumped.max(generation).max(floor);
+
+    if let Some(parent) = lease_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    // All fallible path resolution for the checksum snapshot happens BEFORE
+    // any filesystem mutation (tmp slot, parents, target). Only the Checksum
+    // policy touches a checksum slot: `record_freeze_checksum` returns early
+    // (writes nothing) for every other policy, so no snapshot is needed then.
+    let checksum_snapshot = if frontmatter.freeze_policy == Some(FreezePolicy::Checksum) {
+        let slots_dir = freeze_slots_dir(frontmatter)?;
+        let path = freeze_checksum_path(root, slots_dir, rel_to)?;
+        let old = std::fs::read(&path).ok();
+        Some((path, old))
+    } else {
+        None
+    };
+
+    let tmp_path = PathBuf::from(format!(
+        "{}.tmp.{}",
+        lease_path.display(),
+        std::process::id()
+    ));
+    // Unconditional cleanup: Drop removes the staged tmp slot on every exit
+    // path (after a successful rename the file is gone and removal is a no-op).
+    let _tmp_guard = TmpSlotGuard(tmp_path.clone());
+    std::fs::write(&tmp_path, format!("{next}\n"))?;
+
+    // Rollback never removes parent directories: writers are serialised per
+    // lease slot, not per directory, so removing a freshly created ancestor
+    // could race a sibling writer (a/b/x vs a/b/y) between its `ensure_parent`
+    // and its write. Leftover empty directories are harmless.
+    fn publish(
+        root: &Path, rel_to: &str, frontmatter: &Frontmatter, target: &Path, new_content: &str,
+        tmp_path: &Path, lease_path: &Path,
+    ) -> Result<()> {
+        ensure_parent(target)?;
+        std::fs::write(target, new_content)?;
+        record_freeze_checksum(root, rel_to, new_content, frontmatter)?;
+        std::fs::rename(tmp_path, lease_path)?;
+        Ok(())
+    }
+    let attempt = publish(
+        root,
+        rel_to,
+        frontmatter,
+        target,
+        new_content,
+        &tmp_path,
+        &lease_path,
+    );
+
+    if let Err(error) = attempt {
+        match previous {
+            Some(content) => {
+                let _ = std::fs::write(target, content);
+            }
+            None => {
+                let _ = std::fs::remove_file(target);
+            }
+        }
+        if let Some((path, old)) = checksum_snapshot {
+            match old {
+                Some(bytes) => {
+                    let _ = std::fs::write(&path, bytes);
+                }
+                None => {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+        }
+        return Err(error);
+    }
+    Ok(())
+}
+
+/// Removes the staged lease slot temp file when dropped.
+struct TmpSlotGuard(PathBuf);
+
+impl Drop for TmpSlotGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
 }
 
 fn read_lease_baseline(lease_path: &Path) -> Result<u64> {
@@ -394,7 +597,8 @@ fn read_lease_baseline(lease_path: &Path) -> Result<u64> {
 /// path. The unchanged-content skip and freeze checks both admit on byte
 /// equality, which a replayed receipt trivially satisfies. The lease gate
 /// instead compares EPOCHS: every successful `Written`/`Injected` bumps the
-/// persisted baseline to `prev + 1`, so a replayed old receipt
+/// persisted baseline to `max(prev + 1, receipt_generation, receipt-log floor)`,
+/// so a replayed old receipt
 /// (`receipt_generation <= baseline`) is refused with `FM-WRITE-012` /
 /// `REFUSED_STALE_LEASE` even when its rendered content is byte-identical to
 /// what is on disk.
@@ -405,7 +609,13 @@ fn read_lease_baseline(lease_path: &Path) -> Result<u64> {
 /// is by definition pre-rotation and is refused.
 fn check_lease_generation(root: &Path, rel_to: &str, receipt_generation: u64) -> Result<()> {
     let lease_path = lease_slot_path(root, rel_to)?;
-    let baseline = read_lease_baseline(&lease_path)?;
+    let slot_baseline = read_lease_baseline(&lease_path)?;
+    // Log floor only engages for pipeline-stamped (non-zero) generations.
+    let baseline = if receipt_generation > 0 {
+        slot_baseline.max(receipt_log_floor(root)?)
+    } else {
+        slot_baseline
+    };
     if baseline > 0 && receipt_generation <= baseline {
         return Err(AppError::fm_write(
             12,
@@ -418,31 +628,6 @@ fn check_lease_generation(root: &Path, rel_to: &str, receipt_generation: u64) ->
             ),
         ));
     }
-    Ok(())
-}
-
-/// After a successful `Written`/`Injected`, bump the persisted lease baseline
-/// to `prev + 1` so the next request must carry at least that generation.
-/// Missing slot (baseline 0) migrates to generation 1. A corrupt/unreadable
-/// slot discovered here also fails closed (`FM-WRITE-012`) — the write has
-/// already landed, but the run must not report success while the lease state
-/// is unknown; the caller surfaces the error in the stage-failure receipt.
-fn record_lease_generation(root: &Path, rel_to: &str, _receipt_generation: u64) -> Result<()> {
-    let lease_path = lease_slot_path(root, rel_to)?;
-    let prev = read_lease_baseline(&lease_path)?;
-    let next = prev.checked_add(1).ok_or_else(|| {
-        AppError::fm_write(
-            12,
-            format!(
-                "REFUSED_STALE_LEASE: lease generation for `{rel_to}` would overflow u64. \
-                     Remediation: reset the lease directory after a full re-admission."
-            ),
-        )
-    })?;
-    if let Some(parent) = lease_path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(&lease_path, format!("{next}\n"))?;
     Ok(())
 }
 

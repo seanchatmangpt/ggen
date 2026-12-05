@@ -55,12 +55,11 @@ pub struct ConfigClassifyResult {
 pub fn config_classify(params: &ConfigClassifyParams) -> Result<ConfigClassifyResult, McpError> {
     let root = resolve_root(&params.root)?;
     let manifest_path = root.join("ggen.toml");
-    let raw = std::fs::read_to_string(&manifest_path).map_err(|e| {
-        McpError::new(
-            ErrorCategory::NotFound,
-            format!("{} unreadable: {e}", manifest_path.display()),
-        )
-    })?;
+    let raw = crate::tools::capped_read::read_capped(
+        &manifest_path,
+        crate::tools::capped_read::MAX_CONFIG_BYTES,
+    )
+    .map_err(|e| e.into_mcp(ErrorCategory::NotFound))?;
 
     let classification = ggen_config::classify_ggen_toml(&raw);
     let code = classification.code().to_string();

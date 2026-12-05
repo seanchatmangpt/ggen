@@ -56,8 +56,8 @@ else
       error "RDF ontology validation failed (riot)"
     fi
   else
-    warn "No RDF validator found (rapper/riot), skipping syntax validation"
-    success "Ontology file exists"
+    echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite rapper (raptor2-utils) or riot (Apache Jena); RDF syntax validation did not run${NC}" >&2
+    exit 3
   fi
 
   # Check required ontology elements
@@ -140,7 +140,8 @@ if command -v cargo-clippy &> /dev/null || cargo clippy --version &> /dev/null; 
     success "Clippy checks passed"
   fi
 else
-  warn "cargo-clippy not installed, skipping lints"
+  echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite cargo-clippy (rustup component add clippy); lint validation did not run${NC}" >&2
+  exit 3
 fi
 
 # Validation 6: Cargo Format Check
@@ -152,7 +153,8 @@ if cargo fmt --version &> /dev/null; then
     warn "Code needs formatting (run: cargo fmt)"
   fi
 else
-  warn "rustfmt not installed, skipping format check"
+  echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite rustfmt (rustup component add rustfmt); format validation did not run${NC}" >&2
+  exit 3
 fi
 
 # Validation 7: 43 Workflow Patterns
@@ -191,7 +193,8 @@ if command -v cargo-audit &> /dev/null; then
     warn "cargo-audit found potential issues"
   fi
 else
-  warn "cargo-audit not installed, skipping security check"
+  echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite cargo-audit (cargo install cargo-audit); security validation did not run${NC}" >&2
+  exit 3
 fi
 
 # Summary

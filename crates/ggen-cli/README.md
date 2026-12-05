@@ -51,13 +51,13 @@ Git hooks are installed automatically unless `--skip-hooks` is passed.
 Edit `schema/domain.ttl` with your domain model, then run:
 
 ```bash
-ggen sync
+ggen sync run
 ```
 
 For a dry run (preview changes without writing):
 
 ```bash
-ggen sync --dry-run true
+ggen sync run --dry-run
 ```
 
 ---
@@ -89,66 +89,41 @@ If a project is already initialized (any of `ggen.toml`, `Makefile`, `schema/dom
 
 ### `ggen sync`
 
-Execute the full code synchronization pipeline from a `ggen.toml` manifest. This is the primary working command — it replaces the former `ggen generate`, `ggen validate`, and `ggen template` commands.
+Execute the code synchronization pipeline for the project's `ggen.toml` (routed to `ggen-engine`, `crates/ggen-engine/src/verbs/sync.rs`).
 
 ```
-ggen sync [OPTIONS]
+ggen sync run [--dry-run] [--watch] [--consumer-mode] [--skip-ea-admission]
 
-OPTIONS:
-  --manifest <PATH>      Path to ggen.toml (default: ./ggen.toml)
-  --output-dir <PATH>    Override output directory from manifest
-  --dry-run <bool>       Preview changes without writing files
-  --force                Overwrite existing files (use with --audit)
-  --audit                Write a detailed audit trail to .ggen/audit/
-  --rule <NAME>          Execute only the named generation rule
-  --verbose              Show detailed execution logs
-  --watch                Continuous file monitoring and auto-regeneration
-  --validate-only        Run SHACL/SPARQL validation without generating files
-  --format <FORMAT>      Output format: text (default) or json
-  --timeout <MS>         Maximum execution time in milliseconds (default: 30000)
-  --stage <STAGE>        Run a specific pipeline stage only: mu1|mu2|mu3|mu4|mu5 (or Unicode: mu1-mu5)
-  --ontology <PATH>      Override ontology path from manifest
-  --queries <DIR>        Directory of .rq SPARQL files; bypasses ggen.toml entirely
-  --language <LANG>      Target language when using --queries: rust|go|typescript|python|elixir|auto
-  --profile <PROFILE>    Enforcement profile: enterprise-strict, permissive, etc.
-  --locked               Require exact lockfile match; hard-fails if .ggen/packs.lock is absent or mismatched
+FLAGS:
+  --dry-run             Resolve and render without writing; output reports `planned_writes`
+  --watch               Re-run the pipeline when watched files change
+  --consumer-mode       Suppress installer emission of outputs derived from fixtureOnly specs
+  --skip-ea-admission   Skip the Stage 2c EA (ABB/SBB) admission gate
 ```
 
-The pipeline (mu1-mu5):
+These four flags are the complete sync surface. There is no `--manifest`, `--output-dir`, `--force`, `--audit`, `--rule`, `--stage`, or `--locked`.
 
-| Stage | Name | Description |
-|-------|------|-------------|
-| mu1 | CONSTRUCT | Normalize the RDF ontology; expand with inference rules |
-| mu2 | SELECT | Run SPARQL SELECT queries to extract bindings |
-| mu3 | Tera | Render Tera templates with extracted bindings |
-| mu4 | Canonicalize | Format and validate generated code |
-| mu5 | Receipt | Emit a signed BLAKE3+Ed25519 receipt to `.ggen/receipts/` |
+The pipeline (`crates/ggen-engine/src/sync.rs`):
 
-Every successful non-dry-run sync writes two receipt files:
-- `.ggen/receipts/sync-<YYYYMMDD-HHMMSS>.json` — timestamped archive
-- `.ggen/receipts/latest.json` — always the most recent receipt
+| Stage | Description |
+|-------|-------------|
+| Load | Load `ggen.toml` and the ontology |
+| Extract | Run template `construct:` / `when:` / `sparql:` queries to extract bindings |
+| Validate | Validate extracted data |
+| Generate | Render Tera templates with extracted bindings |
+| Emit | Write outputs and the chained BLAKE3 receipt |
 
-Dry runs never write a receipt (no artifact, no receipt — contract drift prevention).
-
-Flag precedence:
-- `--validate-only` overrides `--force`
-- `--dry-run` prevents all file writes; `--force` has no effect alongside it
-- `--stage` limits execution to a single pipeline stage
+A successful non-dry-run sync writes the receipt to `.ggen-v2/receipt.json` and appends to `.ggen-v2/receipt-log.jsonl`. Dry runs write no files.
 
 ### `ggen doctor`
 
-Health checks for the workspace.
+Environment health check (routed to `ggen-engine`, `crates/ggen-engine/src/verbs/doctor.rs`).
 
 ```
-ggen doctor run     # Full check: ggen.toml, binary version, Rust toolchain
-ggen doctor check   # Quick check: ggen.toml presence only
+ggen doctor run
 ```
 
-`doctor run` verifies:
-- `ggen.toml` present in working directory
-- `Cargo.toml` present (Rust workspace detection)
-- `.specify/` directory present (RDF specs)
-- Rust toolchain and Cargo available
+`doctor run` checks lockfile/pack drift, orphaned generated artifacts, and receipt-vs-disk staleness. It is the only doctor verb; there is no `doctor check`.
 
 ### `ggen pack`
 
@@ -165,7 +140,7 @@ ggen pack doctor                        # Health check on installed packs
 
 Pack names must contain only alphanumeric characters, hyphens, or underscores.
 
-The lockfile at `.ggen/packs.lock` tracks every installed pack with its version and digest. `ggen sync --locked` hard-fails if the lockfile is absent or if any digest does not match the installed pack.
+The lockfile at `.ggen/packs.lock` tracks every installed pack with its version and digest. `ggen doctor run` reports lockfile/pack drift.
 
 A provenance receipt is emitted after every successful `pack add`. The pack install receipt path is printed in the output.
 
@@ -175,16 +150,14 @@ The pack cache directory is resolved from (in order):
 
 ### `ggen receipt`
 
-Inspect and verify cryptographic receipts emitted by sync and pack operations.
+Inspect and verify sync receipts (routed to `ggen-engine`, `crates/ggen-engine/src/verbs/receipt.rs`).
 
 ```
-ggen receipt verify <RECEIPT_PATH> [--public-key <KEY_PATH>]
-ggen receipt info <RECEIPT_PATH>
+ggen receipt history    # Verify the full chain in .ggen-v2/receipt-log.jsonl
+ggen receipt verify     # Recompute and verify the BLAKE3 chain hash of .ggen-v2/receipt.json
 ```
 
-`verify` checks the Ed25519 signature. It falls back to `.ggen/keys/public.pem` if `--public-key` is not supplied. Returns `is_valid: true` only when the signature is valid; an empty or missing signature always returns `is_valid: false`.
-
-`info` prints receipt fields (operation ID, timestamp, input and output hash counts, chain position) without verifying the signature.
+Neither verb takes arguments: `verify` always reads `.ggen-v2/receipt.json` under the resolved project root. There is no `receipt info` verb.
 
 ### `ggen graph`
 
@@ -253,8 +226,8 @@ The following nouns exist in the source tree but are off by default (gated behin
 | `ggen a2a` | `experimental` | Archived; code preserved, not provably complete |
 | `ggen framework` | `experimental` | Archived |
 | `ggen mcp` | `experimental` | Archived; prefer `ggen lsp serve --protocol mcp` |
-| `ggen sigma` | `experimental` | Archived |
-| `ggen wizard` | `experimental` | Archived |
+
+`ggen wizard` is not feature-gated: it is registered unconditionally in `crates/ggen-cli/src/cmds/mod.rs`. There is no `sigma` module.
 
 ---
 
@@ -312,7 +285,7 @@ Each rule drives one pass through the mu1-mu5 pipeline:
 
 ```toml
 [[generation.rules]]
-name        = "structs"             # rule name; use with ggen sync --rule structs
+name        = "structs"             # rule name
 
 # query: inline SPARQL or external file
 query       = { inline = "SELECT ..." }
@@ -414,9 +387,9 @@ mode        = "Overwrite"
 **Step 5 — Run sync**
 
 ```bash
-ggen sync --dry-run     # preview
-ggen sync               # write files and emit receipt
-ggen receipt verify .ggen/receipts/latest.json
+ggen sync run --dry-run   # preview
+ggen sync run             # write files and emit receipt
+ggen receipt verify       # verify .ggen-v2/receipt.json
 ```
 
 [output depends on your ggen.toml and ontology]
@@ -442,22 +415,19 @@ All other errors (config, network, external service, command routing) use exit c
 ### Common problems
 
 **`ggen.toml not found`**
-Run `ggen init` in your project root, or pass `--manifest <path>` to point at the correct file.
+Run `ggen init` in your project root.
 
 **`Pack 'X' not found in local registry`**
 The pack TOML (`marketplace/packs/<name>.toml`) does not exist. Check the pack name and ensure the marketplace directory is present.
 
-**`ggen sync --locked` fails with digest mismatch**
+**Pack lockfile digest mismatch**
 The pack was updated or removed after `ggen pack add`. Re-run `ggen pack add <name>` to refresh the lockfile, or restore the exact pack version.
 
 **`No packs installed: .ggen/packs.lock not found`**
 The lockfile does not exist. Run `ggen pack add <name>` to install at least one pack, which creates the lockfile.
 
-**`Public key required`** (on `ggen receipt verify`)
-Pass `--public-key .ggen/keys/verifying.key`, or ensure `.ggen/keys/public.pem` exists. The verifying key is written to `.ggen/keys/verifying.key` on first sync.
-
 **Sync produces no output files**
-Check that your `[[generation.rules]]` section is present and that the SPARQL query returns at least one row. Use `ggen sync --validate-only` to check SHACL without generating, and `ggen graph query <SPARQL>` to test queries interactively.
+Check that your `[[generation.rules]]` section is present and that the SPARQL query returns at least one row. Use `ggen graph validate` to check SHACL without generating, and `ggen graph query <SPARQL>` to test queries interactively.
 
 **Template variable not found** (GGEN-TPL-001 diagnostic)
 A `{{ var }}` expression in a Tera template refers to a variable that the SPARQL SELECT does not produce. Check that every template variable appears in the query `SELECT` clause.
@@ -501,18 +471,13 @@ just check && just lint && just test && just slo-check
 
 ## Cryptographic Receipts
 
-Every `ggen sync` (non-dry-run) emits a signed receipt. Receipts provide provenance: they bind all inputs (manifest, ontology, templates, queries, installed packs) and all outputs (generated files) to a single Ed25519 signature.
-
-Receipt location: `.ggen/receipts/latest.json` and `.ggen/receipts/sync-<YYYYMMDD-HHMMSS>.json`.
-
-Signing key: `.ggen/keys/signing.key` (hex-encoded 32-byte Ed25519 scalar). Generated on first sync; never overwritten.
-
-Verifying key: `.ggen/keys/verifying.key`.
+Every `ggen sync run` (non-dry-run) emits a BLAKE3-chained receipt at `.ggen-v2/receipt.json`, with the chain log in `.ggen-v2/receipt-log.jsonl`.
 
 To verify:
 
 ```bash
-ggen receipt verify .ggen/receipts/latest.json --public-key .ggen/keys/verifying.key
+ggen receipt verify    # current receipt
+ggen receipt history   # full chain
 ```
 
 Receipts are chained: each receipt records a hash of the previous receipt, forming an append-only audit log.

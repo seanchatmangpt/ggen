@@ -1,4 +1,5 @@
 pub mod capability_status;
+pub mod capped_read;
 pub mod check_project;
 pub mod config_classify;
 pub mod frontmatter_lint;

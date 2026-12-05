@@ -10,6 +10,9 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 # Updates release notes and pushes a changelog commit; do not interrupt.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

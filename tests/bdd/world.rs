@@ -33,10 +33,6 @@ pub struct GgenWorld {
 
     /// Registry URL override for testing
     pub registry_url: Option<String>,
-
-    /// Mock server for registry testing (kept alive for test duration)
-    #[allow(dead_code)]
-    pub mock_server: Option<mockito::Server>,
 }
 
 impl GgenWorld {

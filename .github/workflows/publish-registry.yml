@@ -79,7 +79,7 @@ jobs:
 
       - name: Install mdbook
         run: |
-          cargo install mdbook --no-default-features --features search
+          cargo install mdbook --version 0.4.40 --locked --no-default-features --features search
 
       - name: Validate registry index
         run: |

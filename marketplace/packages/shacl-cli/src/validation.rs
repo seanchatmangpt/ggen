@@ -127,8 +127,8 @@ pub fn continuous_validate(
     println!();
 
     // Simulate watching
-    println!("[{}] Initial validation: {} passed", chrono::Local::now().format("%H:%M:%S"), "✓".green());
-    println!("[{}] Watching for changes...", chrono::Local::now().format("%H:%M:%S"));
+    println!("Initial validation: {} passed", "✓".green());
+    println!("Watching for changes...");
 
     Ok(())
 }

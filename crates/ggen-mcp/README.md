@@ -89,7 +89,7 @@ cargo run --release -p ggen-mcp    # stdio, no arguments needed
 Wired into this repo's `.mcp.json` as `ggen-mcp`.
 
 ```bash
-cargo test -p ggen-mcp             # 65 tests (verified 2026-08-03; recount if this drifts)
+cargo test -p ggen-mcp
 ```
 
 Tests are Chicago TDD throughout: real `TempDir`, real `ggen.toml`, real
