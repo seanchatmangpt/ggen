@@ -1,0 +1,355 @@
+---
+name: "Form Component with Validation"
+description: "Form component with v-model, validation, and state management"
+category: "component"
+tags: ["vue3", "form", "validation", "v-model", "composition-api"]
+archetypes: ["form", "input-handler", "validated"]
+complexity: "high"
+dependencies: ["vue", "zod"]
+---
+<template>
+  <form
+    class="{{ kebab_case name }}"
+    data-testid="{{ kebab_case name }}"
+    @submit.prevent="handleSubmit"
+    novalidate
+  >
+    <fieldset :disabled="isSubmitting" class="{{ kebab_case name }}__fieldset">
+      <legend class="sr-only">{{ formTitle }}</legend>
+
+      {% for field in fields -%}
+      <div class="{{ kebab_case name }}__field">
+        <label :for="`{{ field.name }}-input`" class="{{ kebab_case name }}__label">
+          {{ field.label }}
+          {% if field.required %}<span class="required">*</span>{% endif %}
+        </label>
+
+        {% if field.type == 'text' or field.type == 'email' or field.type == 'password' -%}
+        <input
+          :id="`{{ field.name }}-input`"
+          v-model="formData.{{ field.name }}"
+          type="{{ field.type }}"
+          class="{{ kebab_case name }}__input"
+          :class="{ 'has-error': errors.{{ field.name }} }"
+          :placeholder="{{ field.placeholder | default(value='Enter ' ~ field.label | lower) }}"
+          :aria-invalid="!!errors.{{ field.name }}"
+          :aria-describedby="errors.{{ field.name }} ? `{{ field.name }}-error` : undefined"
+          @blur="validateField('{{ field.name }}')"
+        />
+        {% elif field.type == 'textarea' -%}
+        <textarea
+          :id="`{{ field.name }}-input`"
+          v-model="formData.{{ field.name }}"
+          class="{{ kebab_case name }}__textarea"
+          :class="{ 'has-error': errors.{{ field.name }} }"
+          :rows="{{ field.rows | default(value=4) }}"
+          :placeholder="{{ field.placeholder | default(value='Enter ' ~ field.label | lower) }}"
+          :aria-invalid="!!errors.{{ field.name }}"
+          :aria-describedby="errors.{{ field.name }} ? `{{ field.name }}-error` : undefined"
+          @blur="validateField('{{ field.name }}')"
+        />
+        {% elif field.type == 'select' -%}
+        <select
+          :id="`{{ field.name }}-input`"
+          v-model="formData.{{ field.name }}"
+          class="{{ kebab_case name }}__select"
+          :class="{ 'has-error': errors.{{ field.name }} }"
+          :aria-invalid="!!errors.{{ field.name }}"
+          :aria-describedby="errors.{{ field.name }} ? `{{ field.name }}-error` : undefined"
+          @blur="validateField('{{ field.name }}')"
+        >
+          <option value="">Select {{ field.label }}</option>
+          {% for option in field.options -%}
+          <option value="{{ option.value }}">{{ option.label }}</option>
+          {% endfor -%}
+        </select>
+        {% elif field.type == 'checkbox' -%}
+        <input
+          :id="`{{ field.name }}-input`"
+          v-model="formData.{{ field.name }}"
+          type="checkbox"
+          class="{{ kebab_case name }}__checkbox"
+          :aria-invalid="!!errors.{{ field.name }}"
+          :aria-describedby="errors.{{ field.name }} ? `{{ field.name }}-error` : undefined"
+        />
+        {% endif -%}
+
+        <p
+          v-if="errors.{{ field.name }}"
+          :id="`{{ field.name }}-error`"
+          class="{{ kebab_case name }}__error"
+          role="alert"
+        >
+          {{ "{{" }} errors.{{ field.name }} {{ "}}" }}
+        </p>
+      </div>
+
+      {% endfor -%}
+
+      <div class="{{ kebab_case name }}__actions">
+        {% if has_cancel -%}
+        <button
+          type="button"
+          class="{{ kebab_case name }}__button {{ kebab_case name }}__button--secondary"
+          @click="handleCancel"
+        >
+          {{ cancel_text | default(value='Cancel') }}
+        </button>
+        {% endif -%}
+        <button
+          type="submit"
+          class="{{ kebab_case name }}__button {{ kebab_case name }}__button--primary"
+          :disabled="!isValid || isSubmitting"
+        >
+          {{ "{{" }} isSubmitting ? '{{ submitting_text | default(value='Submitting...') }}' : '{{ submit_text | default(value='Submit') }}' {{ "}}" }}
+        </button>
+      </div>
+
+      {% if has_form_error -%}
+      <div
+        v-if="formError"
+        class="{{ kebab_case name }}__form-error"
+        role="alert"
+      >
+        {{ "{{" }} formError {{ "}}" }}
+      </div>
+      {% endif -%}
+    </fieldset>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue'
+import { z } from 'zod'
+
+/**
+ * {{ name }} - {{ description | default(value='A validated form component') }}
+ */
+
+// Validation schema
+const schema = z.object({
+  {% for field in fields -%}
+  {{ field.name }}: z.{{ field.validation_type | default(value='string()') }}{% if field.validation_rules %}{{ field.validation_rules }}{% endif %}{% if not field.required %}.optional(){% endif %},
+  {% endfor -%}
+})
+
+export type FormData = z.infer<typeof schema>
+
+interface Props {
+  formTitle?: string
+  initialData?: Partial<FormData>
+}
+
+interface Emits {
+  (e: 'submit', data: FormData): void
+  (e: 'cancel'): void
+  (e: 'change', data: Partial<FormData>): void
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  formTitle: '{{ default_form_title | default(value='Form') }}',
+  initialData: () => ({}),
+})
+
+const emit = defineEmits<Emits>()
+
+// Form state
+const formData = ref<Partial<FormData>>({
+  {% for field in fields -%}
+  {{ field.name }}: props.initialData.{{ field.name }} ?? {{ field.default_value | default(value="''") }},
+  {% endfor -%}
+})
+
+const errors = ref<Partial<Record<keyof FormData, string>>>({})
+const isSubmitting = ref(false)
+const formError = ref<string>('')
+
+// Computed
+const isValid = computed(() => {
+  return Object.keys(errors.value).length === 0 &&
+    {% for field in fields -%}
+    {% if field.required -%}
+    formData.value.{{ field.name }} !== '' &&
+    {% endif -%}
+    {% endfor -%}
+    true
+})
+
+// Methods
+const validateField = (fieldName: keyof FormData) => {
+  try {
+    const fieldSchema = schema.shape[fieldName]
+    fieldSchema.parse(formData.value[fieldName])
+    delete errors.value[fieldName]
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      errors.value[fieldName] = error.errors[0].message
+    }
+  }
+}
+
+const validateForm = (): boolean => {
+  try {
+    schema.parse(formData.value)
+    errors.value = {}
+    formError.value = ''
+    return true
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      errors.value = error.errors.reduce((acc, err) => {
+        const field = err.path[0] as keyof FormData
+        acc[field] = err.message
+        return acc
+      }, {} as Record<keyof FormData, string>)
+    }
+    return false
+  }
+}
+
+const handleSubmit = async () => {
+  if (!validateForm()) return
+
+  isSubmitting.value = true
+  formError.value = ''
+
+  try {
+    const validData = schema.parse(formData.value) as FormData
+    emit('submit', validData)
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : 'Submission failed'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const handleCancel = () => {
+  emit('cancel')
+  resetForm()
+}
+
+const resetForm = () => {
+  formData.value = {
+    {% for field in fields -%}
+    {{ field.name }}: {{ field.default_value | default(value="''") }},
+    {% endfor -%}
+  }
+  errors.value = {}
+  formError.value = ''
+}
+
+// Watch for changes
+watch(formData, (newData) => {
+  emit('change', newData)
+}, { deep: true })
+</script>
+
+<style scoped>
+.{{ kebab_case name }} {
+  width: 100%;
+  max-width: 600px;
+}
+
+.{{ kebab_case name }}__fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.{{ kebab_case name }}__field {
+  margin-bottom: 1.5rem;
+}
+
+.{{ kebab_case name }}__label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--color-text-primary, #111827);
+}
+
+.required {
+  color: var(--color-error, #dc2626);
+}
+
+.{{ kebab_case name }}__input,
+.{{ kebab_case name }}__textarea,
+.{{ kebab_case name }}__select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  transition: border-color 0.2s;
+}
+
+.{{ kebab_case name }}__input:focus,
+.{{ kebab_case name }}__textarea:focus,
+.{{ kebab_case name }}__select:focus {
+  outline: none;
+  border-color: var(--color-primary, #3b82f6);
+  box-shadow: 0 0 0 3px var(--color-primary-light, rgba(59, 130, 246, 0.1));
+}
+
+.{{ kebab_case name }}__input.has-error,
+.{{ kebab_case name }}__textarea.has-error,
+.{{ kebab_case name }}__select.has-error {
+  border-color: var(--color-error, #dc2626);
+}
+
+.{{ kebab_case name }}__error,
+.{{ kebab_case name }}__form-error {
+  margin-top: 0.5rem;
+  color: var(--color-error, #dc2626);
+  font-size: 0.875rem;
+}
+
+.{{ kebab_case name }}__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.{{ kebab_case name }}__button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.{{ kebab_case name }}__button--primary {
+  background: var(--color-primary, #3b82f6);
+  color: white;
+}
+
+.{{ kebab_case name }}__button--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover, #2563eb);
+}
+
+.{{ kebab_case name }}__button--primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.{{ kebab_case name }}__button--secondary {
+  background: var(--color-secondary, #6b7280);
+  color: white;
+}
+
+.{{ kebab_case name }}__button--secondary:hover {
+  background: var(--color-secondary-hover, #4b5563);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>

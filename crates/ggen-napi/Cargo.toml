@@ -1,0 +1,43 @@
+[package]
+name = "ggen-napi"
+version = "1.2.0"
+authors = ["Sean Chatman <sean@chatmangpt.com>"]
+edition = "2021"
+license = "MIT"
+description = "Node.js FFI bindings for ggen using napi-rs"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# NAPI bindings
+napi = { version = "3.0.0", default-features = false, features = ["napi9", "async", "tokio_rt"] }
+napi-derive = "3.0.0"
+
+# Ggen core dependencies
+ggen-core = { path = "../../ggen-core", version = "1.2.0" }
+ggen-ai = { path = "../../ggen-ai", version = "1.2.0" }
+
+# Async runtime
+tokio = { workspace = true, features = ["full"] }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Utilities
+tracing = { workspace = true }
+
+[build-dependencies]
+napi-build = "2.1.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "z"     # Optimize for size
+strip = true        # Strip symbols
+panic = "abort"     # Smaller binary size

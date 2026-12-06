@@ -1,0 +1,163 @@
+---
+name: "Vue 3 Composable"
+description: "Reusable composition function with TypeScript"
+category: "composable"
+tags: ["vue3", "composition-api", "typescript", "reusable"]
+archetypes: ["composition", "logic-reuse"]
+complexity: "medium"
+dependencies: ["vue", "@vueuse/core"]
+---
+import { ref, computed, watch, onMounted, onUnmounted{% if has_provide %}, provide, inject{% endif %} } from 'vue'
+{% if uses_vueuse -%}
+{% for import_item in vueuse_imports -%}
+import { {{ import_item }} } from '@vueuse/core'
+{% endfor -%}
+{% endif -%}
+
+/**
+ * {{ composable_name }} - {{ description | default(value='A reusable composition function') }}
+ *
+ * Features:
+ * {% for feature in features -%}
+ * - {{ feature }}
+ * {% endfor -%}
+ *
+ * @example
+ * ```ts
+ * const { {{ return_values | join(', ') }} } = {{ composable_name }}({{ example_params | default(value='') }})
+ * ```
+ */
+
+{% if has_types -%}
+// Type definitions
+{% for type in types -%}
+export interface {{ type.name }} {
+  {% for field in type.fields -%}
+  {{ field.name }}{% if field.optional %}?{% endif %}: {{ field.type }}
+  {% endfor -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_provide -%}
+// Injection keys
+export const {{ upper_snake_case composable_name }}_KEY = Symbol('{{ composable_name }}')
+
+{% endif -%}
+export function {{ composable_name }}({{ params | default(value='') }}) {
+  // Reactive state
+  {% for state_item in state -%}
+  const {{ state_item.name }} = ref<{{ state_item.type }}>({{ state_item.initial_value }})
+  {% endfor -%}
+
+  {% if has_computed -%}
+  // Computed properties
+  {% for computed_prop in computed_props -%}
+  const {{ computed_prop.name }} = computed(() => {
+    {% if computed_prop.implementation -%}
+    {{ computed_prop.implementation }}
+    {% else -%}
+    return {{ computed_prop.expression }}
+    {% endif -%}
+  })
+
+  {% endfor -%}
+  {% endif -%}
+
+  {% if has_methods -%}
+  // Methods
+  {% for method in methods -%}
+  {% if method.async -%}
+  const {{ method.name }} = async ({{ method.params | default(value='') }}) => {
+    {% if method.implementation -%}
+    {{ method.implementation }}
+    {% else -%}
+    // {{ method.description | default(value='Method implementation') }}
+    {% for statement in method.statements -%}
+    {{ statement }}
+    {% endfor -%}
+    {% endif -%}
+  }
+  {% else -%}
+  const {{ method.name }} = ({{ method.params | default(value='') }}) => {
+    {% if method.implementation -%}
+    {{ method.implementation }}
+    {% else -%}
+    // {{ method.description | default(value='Method implementation') }}
+    {% for statement in method.statements -%}
+    {{ statement }}
+    {% endfor -%}
+    {% endif -%}
+  }
+  {% endif -%}
+
+  {% endfor -%}
+  {% endif -%}
+
+  {% if has_watchers -%}
+  // Watchers
+  {% for watcher in watchers -%}
+  watch({{ watcher.source }}, (newValue, oldValue) => {
+    // {{ watcher.description | default(value='Watcher implementation') }}
+    {% if watcher.implementation -%}
+    {{ watcher.implementation }}
+    {% else -%}
+    console.log('{{ watcher.source }} changed:', { oldValue, newValue })
+    {% endif -%}
+  }{% if watcher.options %}, {{ watcher.options }}{% endif %})
+
+  {% endfor -%}
+  {% endif -%}
+
+  {% if has_lifecycle -%}
+  // Lifecycle hooks
+  onMounted(() => {
+    // {{ on_mounted_description | default(value='Component mounted') }}
+    {% if on_mounted_implementation -%}
+    {{ on_mounted_implementation }}
+    {% else -%}
+    console.log('{{ composable_name }} mounted')
+    {% endif -%}
+  })
+
+  onUnmounted(() => {
+    // {{ on_unmounted_description | default(value='Component unmounted') }}
+    {% if on_unmounted_implementation -%}
+    {{ on_unmounted_implementation }}
+    {% else -%}
+    console.log('{{ composable_name }} unmounted')
+    {% endif -%}
+  })
+  {% endif -%}
+
+  {% if has_provide -%}
+  // Provide/Inject
+  provide({{ upper_snake_case composable_name }}_KEY, {
+    {% for provided_item in provided_items -%}
+    {{ provided_item }},
+    {% endfor -%}
+  })
+  {% endif -%}
+
+  {% if has_return -%}
+  return {
+    {% for return_item in return_items -%}
+    {{ return_item }},
+    {% endfor -%}
+  }
+  {% endif -%}
+}
+
+{% if has_inject_composable -%}
+// Helper composable for consuming provided values
+export function use{{ pascal_case composable_name }}Inject() {
+  const injected = inject({{ upper_snake_case composable_name }}_KEY)
+
+  if (!injected) {
+    throw new Error('{{ composable_name }} must be provided before using inject')
+  }
+
+  return injected
+}
+{% endif -%}

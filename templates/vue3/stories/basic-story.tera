@@ -1,0 +1,209 @@
+---
+name: "Basic Storybook Story"
+description: "Storybook story with controls, actions, and documentation"
+category: "story"
+tags: ["storybook", "vue3", "controls", "docs"]
+archetypes: ["documentation", "interactive-demo"]
+complexity: "low"
+dependencies: ["@storybook/vue3", "@storybook/test"]
+---
+import type { Meta, StoryObj } from '@storybook/vue3'
+import { fn } from '@storybook/test'
+{% if component_path -%}
+import {{ component_name }} from '{{ component_path }}'
+{% else -%}
+import {{ component_name }} from '../components/{{ component_name }}.vue'
+{% endif -%}
+
+/**
+ * {{ component_name }} Stories
+ *
+ * {{ description | default(value='Interactive documentation and testing for ' ~ component_name) }}
+ */
+const meta: Meta<typeof {{ component_name }}> = {
+  title: '{{ story_category | default(value='Components') }}/{{ component_name }}',
+  component: {{ component_name }},
+  tags: ['autodocs'{% if has_a11y %}, 'a11y'{% endif %}{% if has_performance %}, 'performance'{% endif %}],
+  parameters: {
+    layout: '{{ layout | default(value='centered') }}',
+    docs: {
+      description: {
+        component: `
+{{ doc_description | default(value='A reusable Vue 3 component with modern best practices.') }}
+
+**Features:**
+{% for feature in features -%}
+- {{ feature }}
+{% endfor -%}
+
+**Usage:**
+\`\`\`vue
+<{{ component_name }}
+  {% for prop in sample_props -%}
+  {{ prop.name }}="{{ prop.value }}"
+  {% endfor -%}
+/>
+\`\`\`
+        `.trim(),
+      },
+    },
+    {% if has_a11y -%}
+    a11y: {
+      config: {
+        rules: [
+          { id: 'color-contrast', enabled: true },
+          { id: 'keyboard-navigation', enabled: true },
+        ],
+      },
+    },
+    {% endif -%}
+  },
+  argTypes: {
+    {% for arg in arg_types -%}
+    {{ arg.name }}: {
+      control: '{{ arg.control | default(value='text') }}',
+      description: '{{ arg.description }}',
+      table: {
+        category: '{{ arg.category | default(value='Props') }}',
+        {% if arg.default -%}
+        defaultValue: { summary: '{{ arg.default }}' },
+        {% endif -%}
+        {% if arg.type -%}
+        type: { summary: '{{ arg.type }}' },
+        {% endif -%}
+      },
+    },
+    {% endfor -%}
+  },
+  args: {
+    {% for event in events -%}
+    on{{ event | capitalize }}: fn(),
+    {% endfor -%}
+  },
+}
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+/**
+ * Default story showing the component in its standard state
+ */
+export const Default: Story = {
+  args: {
+    {% for arg in default_args -%}
+    {{ arg.name }}: {{ arg.value }},
+    {% endfor -%}
+  },
+  {% if has_play_function -%}
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    // Wait for component to render
+    await canvas.findByTestId('{{ kebab_case component_name }}')
+
+    // Test interactions
+    const element = canvas.getByTestId('{{ kebab_case component_name }}')
+    expect(element).toBeInTheDocument()
+  },
+  {% endif -%}
+}
+
+{% if has_variants -%}
+/**
+ * Variant stories
+ */
+{% for variant in variants -%}
+export const {{ variant.name }}: Story = {
+  name: '{{ variant.display_name | default(value=variant.name) }}',
+  args: {
+    {% for arg in variant.args -%}
+    {{ arg.name }}: {{ arg.value }},
+    {% endfor -%}
+  },
+  {% if variant.parameters -%}
+  parameters: {
+    {% for param_key, param_value in variant.parameters -%}
+    {{ param_key }}: {{ param_value }},
+    {% endfor -%}
+  },
+  {% endif -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_loading_state -%}
+/**
+ * Loading state
+ */
+export const Loading: Story = {
+  args: {
+    ...Default.args,
+    isLoading: true,
+    loadingMessage: 'Loading {{ component_name }}...',
+  },
+}
+{% endif -%}
+
+{% if has_error_state -%}
+/**
+ * Error state
+ */
+export const WithError: Story = {
+  args: {
+    ...Default.args,
+    error: 'Failed to load {{ component_name }}',
+  },
+}
+{% endif -%}
+
+{% if has_mobile_viewport -%}
+/**
+ * Mobile responsive view
+ */
+export const MobileView: Story = {
+  parameters: {
+    viewport: {
+      defaultViewport: 'mobile1',
+    },
+  },
+  args: {
+    ...Default.args,
+  },
+}
+{% endif -%}
+
+{% if has_interactions -%}
+/**
+ * Interactive story with user interactions
+ */
+export const Interactive: Story = {
+  args: {
+    ...Default.args,
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+
+    await step('Component renders correctly', async () => {
+      const component = await canvas.findByTestId('{{ kebab_case component_name }}')
+      expect(component).toBeInTheDocument()
+    })
+
+    {% if has_button_interaction -%}
+    await step('User can click button', async () => {
+      const button = canvas.getByRole('button')
+      await userEvent.click(button)
+      // Add assertions
+    })
+    {% endif -%}
+
+    {% if has_input_interaction -%}
+    await step('User can type in input', async () => {
+      const input = canvas.getByRole('textbox')
+      await userEvent.type(input, 'Test input')
+      expect(input).toHaveValue('Test input')
+    })
+    {% endif -%}
+  },
+}
+{% endif -%}

@@ -1,0 +1,166 @@
+---
+name: "TypeScript Type Definitions"
+description: "Type-safe interfaces and types for Vue 3 applications"
+category: "types"
+tags: ["typescript", "types", "interfaces", "type-safety"]
+archetypes: ["type-definitions", "contracts"]
+complexity: "low"
+dependencies: []
+---
+/**
+ * {{ module_name }} Type Definitions
+ *
+ * {{ description | default(value='Type definitions for application domain models') }}
+ */
+
+{% if has_enums -%}
+// Enums
+{% for enum_def in enums -%}
+/**
+ * {{ enum_def.description | default(value=enum_def.name ~ ' enumeration') }}
+ */
+export enum {{ enum_def.name }} {
+  {% for member in enum_def.members -%}
+  {{ member.name }} = '{{ member.value }}'{% if not loop.last %},{% endif %}
+  {% endfor -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_constants -%}
+// Constants
+{% for constant in constants -%}
+export const {{ constant.name }}: {{ constant.type }} = {{ constant.value }}
+{% endfor -%}
+
+{% endif -%}
+
+{% if has_types -%}
+// Type Aliases
+{% for type_def in type_defs -%}
+/**
+ * {{ type_def.description | default(value=type_def.name ~ ' type') }}
+ */
+export type {{ type_def.name }} = {{ type_def.definition }}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_interfaces -%}
+// Interfaces
+{% for interface in interfaces -%}
+/**
+ * {{ interface.description | default(value=interface.name ~ ' interface') }}
+ {% if interface.example -%}
+ *
+ * @example
+ * ```ts
+ * {{ interface.example }}
+ * ```
+ {% endif -%}
+ */
+export interface {{ interface.name }}{% if interface.extends %} extends {{ interface.extends }}{% endif %} {
+  {% for field in interface.fields -%}
+  /**
+   * {{ field.description | default(value='Field: ' ~ field.name) }}
+   {% if field.example -%}
+   * @example {{ field.example }}
+   {% endif -%}
+   */
+  {{ field.name }}{% if field.optional %}?{% endif %}: {{ field.type }}
+  {% endfor -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_utility_types -%}
+// Utility Types
+{% for utility in utility_types -%}
+/**
+ * {{ utility.description }}
+ */
+export type {{ utility.name }}<T{% if utility.generics %}, {{ utility.generics }}{% endif %}> = {{ utility.definition }}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_guards -%}
+// Type Guards
+{% for guard in type_guards -%}
+/**
+ * {{ guard.description | default(value='Type guard for ' ~ guard.type) }}
+ */
+export function is{{ guard.type }}(value: unknown): value is {{ guard.type }} {
+  {% if guard.implementation -%}
+  {{ guard.implementation }}
+  {% else -%}
+  return typeof value === 'object' && value !== null && '{{ guard.key }}' in value
+  {% endif -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_validators -%}
+// Validators
+{% for validator in validators -%}
+/**
+ * {{ validator.description | default(value='Validates ' ~ validator.type) }}
+ */
+export function validate{{ validator.type }}(value: unknown): {{ validator.type }} | null {
+  {% if validator.implementation -%}
+  {{ validator.implementation }}
+  {% else -%}
+  if (is{{ validator.type }}(value)) {
+    return value
+  }
+  return null
+  {% endif -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_factories -%}
+// Factory Functions
+{% for factory in factories -%}
+/**
+ * {{ factory.description | default(value='Creates a new ' ~ factory.type ~ ' instance') }}
+ */
+export function create{{ factory.type }}({{ factory.params | default(value='data: Partial<' ~ factory.type ~ '>') }}): {{ factory.type }} {
+  {% if factory.implementation -%}
+  {{ factory.implementation }}
+  {% else -%}
+  return {
+    {% for field in factory.fields -%}
+    {{ field.name }}: data.{{ field.name }} ?? {{ field.default }},
+    {% endfor -%}
+  }
+  {% endif -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+{% if has_mappers -%}
+// Mappers / Transformers
+{% for mapper in mappers -%}
+/**
+ * {{ mapper.description | default(value='Maps ' ~ mapper.from ~ ' to ' ~ mapper.to) }}
+ */
+export function map{{ mapper.from }}To{{ mapper.to }}(value: {{ mapper.from }}): {{ mapper.to }} {
+  {% if mapper.implementation -%}
+  {{ mapper.implementation }}
+  {% else -%}
+  return {
+    {% for mapping in mapper.mappings -%}
+    {{ mapping.to }}: value.{{ mapping.from }},
+    {% endfor -%}
+  }
+  {% endif -%}
+}
+
+{% endfor -%}
+{% endif -%}

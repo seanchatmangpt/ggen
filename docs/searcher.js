@@ -13,7 +13,7 @@ window.search = window.search || {};
         return;
     }
 
-    // eslint-disable-next-line max-len
+     
     // IE 11 Compatibility from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith
     if (!String.prototype.startsWith) {
         String.prototype.startsWith = function(search, pos) {

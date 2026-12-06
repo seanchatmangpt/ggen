@@ -1,0 +1,193 @@
+---
+name: "Basic Vue 3 Component"
+description: "Simple Vue 3 component with Composition API, TypeScript, and props"
+category: "component"
+tags: ["vue3", "composition-api", "typescript", "basic"]
+archetypes: ["presentational", "stateless"]
+complexity: "low"
+dependencies: ["vue"]
+---
+<template>
+  <div class="{{ kebab_case name }}" data-testid="{{ kebab_case name }}">
+    {% if has_header -%}
+    <div class="{{ kebab_case name }}__header">
+      <h2>{{ "{{" }} {{ title_prop | default(value='title') }} {{ "}}" }}</h2>
+    </div>
+    {% endif -%}
+
+    <div class="{{ kebab_case name }}__content">
+      {% if has_slot -%}
+      <slot>Default content goes here</slot>
+      {% else -%}
+      <p>{{ "{{" }} {{ content_prop | default(value='content') }} {{ "}}" }}</p>
+      {% endif -%}
+    </div>
+
+    {% if has_footer -%}
+    <div class="{{ kebab_case name }}__footer">
+      <slot name="footer">
+        <button
+          class="{{ kebab_case name }}__button"
+          @click="handleAction"
+        >
+          {{ "{{" }} {{ button_text | default(value='buttonText') }} {{ "}}" }}
+        </button>
+      </slot>
+    </div>
+    {% endif -%}
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+
+/**
+ * {{ name }} - {{ description | default(value='A reusable Vue 3 component') }}
+ *
+ * @example
+ * ```vue
+ * <{{ name }}
+ *   {{ title_prop | default(value='title') }}="Example Title"
+ *   {{ content_prop | default(value='content') }}="Example content"
+ *   @action="handleAction"
+ * />
+ * ```
+ */
+interface Props {
+  {% if has_header -%}
+  /** {{ title_prop | default(value='Title') }} text to display */
+  {{ title_prop | default(value='title') }}?: string
+  {% endif -%}
+  {% if not has_slot -%}
+  /** {{ content_prop | default(value='Content') }} to display */
+  {{ content_prop | default(value='content') }}?: string
+  {% endif -%}
+  {% if has_footer -%}
+  /** Button text */
+  {{ button_text | default(value='buttonText') }}?: string
+  {% endif -%}
+  {% for prop in props -%}
+  /** {{ prop.description }} */
+  {{ prop.name }}{% if prop.optional %}?{% endif %}: {{ prop.type }}
+  {% endfor -%}
+}
+
+interface Emits {
+  {% if has_footer -%}
+  /** Emitted when action button is clicked */
+  (e: 'action'): void
+  {% endif -%}
+  {% for emit in emits -%}
+  /** {{ emit.description }} */
+  (e: '{{ emit.name }}'{% if emit.payload %}, payload: {{ emit.payload }}{% endif %}): void
+  {% endfor -%}
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  {% if has_header -%}
+  {{ title_prop | default(value='title') }}: '{{ default_title | default(value='Default Title') }}',
+  {% endif -%}
+  {% if not has_slot -%}
+  {{ content_prop | default(value='content') }}: '{{ default_content | default(value='Default content') }}',
+  {% endif -%}
+  {% if has_footer -%}
+  {{ button_text | default(value='buttonText') }}: '{{ default_button_text | default(value='Click me') }}',
+  {% endif -%}
+  {% for prop in props -%}
+  {% if prop.default -%}
+  {{ prop.name }}: {{ prop.default }},
+  {% endif -%}
+  {% endfor -%}
+})
+
+const emit = defineEmits<Emits>()
+
+{% if has_computed -%}
+// Computed properties
+{% for computed_prop in computed_props -%}
+const {{ computed_prop.name }} = computed(() => {
+  // {{ computed_prop.description | default(value='Computed value') }}
+  return {{ computed_prop.expression | default(value='props.' ~ computed_prop.name) }}
+})
+{% endfor -%}
+{% endif -%}
+
+{% if has_footer or emits -%}
+// Methods
+{% endif -%}
+{% if has_footer -%}
+const handleAction = () => {
+  emit('action')
+}
+{% endif -%}
+{% for method in methods -%}
+
+const {{ method.name }} = ({{ method.params | default(value='') }}) => {
+  // {{ method.description | default(value='Method implementation') }}
+  {% if method.emits -%}
+  emit('{{ method.emits }}')
+  {% endif -%}
+}
+{% endfor -%}
+</script>
+
+<style scoped>
+.{{ kebab_case name }} {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  {% if has_border -%}
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.5rem;
+  {% endif -%}
+}
+
+{% if has_header -%}
+.{{ kebab_case name }}__header {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.{{ kebab_case name }}__header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+}
+{% endif -%}
+
+.{{ kebab_case name }}__content {
+  flex: 1;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+{% if has_footer -%}
+.{{ kebab_case name }}__footer {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.{{ kebab_case name }}__button {
+  padding: 0.5rem 1rem;
+  background: var(--color-primary, #3b82f6);
+  color: white;
+  border: none;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.{{ kebab_case name }}__button:hover {
+  background: var(--color-primary-hover, #2563eb);
+}
+
+.{{ kebab_case name }}__button:focus {
+  outline: 2px solid var(--color-primary, #3b82f6);
+  outline-offset: 2px;
+}
+{% endif -%}
+</style>

@@ -1,0 +1,214 @@
+---
+name: "Playwright E2E Test"
+description: "End-to-end Playwright test for Storybook stories"
+category: "test"
+tags: ["playwright", "e2e", "storybook", "testing"]
+archetypes: ["integration-test", "e2e-test"]
+complexity: "medium"
+dependencies: ["@playwright/test"]
+---
+import { test, expect } from '@playwright/test'
+
+/**
+ * {{ test_name }} - {{ description | default(value='End-to-end tests for ' ~ component_name) }}
+ *
+ * Tests the component in real browser environments through Storybook
+ */
+test.describe('{{ component_name }}', () => {
+  const baseURL = '{{ base_url | default(value='http://localhost:6009') }}'
+  const storyPath = '{{ story_path | default(value='iframe.html?id=' ~ story_id) }}'
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${baseURL}/${storyPath}`)
+    {% if wait_for_element -%}
+    await page.waitForSelector('[data-testid="{{ kebab_case component_name }}"]')
+    {% endif -%}
+  })
+
+  {% if has_smoke_tests -%}
+  test.describe('Smoke Tests', () => {
+    test('should render component without errors', async ({ page }) => {
+      const component = await page.locator('[data-testid="{{ kebab_case component_name }}"]')
+      await expect(component).toBeVisible()
+    })
+
+    test('should have no console errors', async ({ page }) => {
+      const errors: string[] = []
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          errors.push(msg.text())
+        }
+      })
+
+      await page.waitForTimeout(1000)
+      expect(errors).toHaveLength(0)
+    })
+
+    {% if has_screenshot -%}
+    test('should match visual snapshot', async ({ page }) => {
+      await expect(page).toHaveScreenshot('{{ kebab_case component_name }}-default.png')
+    })
+    {% endif -%}
+  })
+  {% endif -%}
+
+  {% if has_interaction_tests -%}
+  test.describe('Interaction Tests', () => {
+    {% for interaction in interactions -%}
+    test('{{ interaction.description }}', async ({ page }) => {
+      {% if interaction.steps -%}
+      {% for step in interaction.steps -%}
+      // {{ step.description }}
+      {% if step.action == 'click' -%}
+      await page.click('{{ step.selector }}')
+      {% elif step.action == 'fill' -%}
+      await page.fill('{{ step.selector }}', '{{ step.value }}')
+      {% elif step.action == 'select' -%}
+      await page.selectOption('{{ step.selector }}', '{{ step.value }}')
+      {% elif step.action == 'hover' -%}
+      await page.hover('{{ step.selector }}')
+      {% elif step.action == 'press' -%}
+      await page.press('{{ step.selector }}', '{{ step.key }}')
+      {% elif step.action == 'wait' -%}
+      await page.waitForTimeout({{ step.duration }})
+      {% elif step.action == 'waitForSelector' -%}
+      await page.waitForSelector('{{ step.selector }}')
+      {% elif step.custom_action -%}
+      {{ step.custom_action }}
+      {% endif -%}
+
+      {% if step.assertion -%}
+      // Assertion
+      {{ step.assertion }}
+      {% endif -%}
+      {% endfor -%}
+      {% else -%}
+      // {{ interaction.implementation }}
+      {% endif -%}
+    })
+
+    {% endfor -%}
+  })
+  {% endif -%}
+
+  {% if has_accessibility_tests -%}
+  test.describe('Accessibility Tests', () => {
+    test('should have proper ARIA attributes', async ({ page }) => {
+      const component = await page.locator('[data-testid="{{ kebab_case component_name }}"]')
+
+      // Check role
+      {% if expected_role -%}
+      await expect(component).toHaveAttribute('role', '{{ expected_role }}')
+      {% endif -%}
+
+      // Check aria-label
+      {% if expected_aria_label -%}
+      await expect(component).toHaveAttribute('aria-label')
+      {% endif -%}
+    })
+
+    test('should be keyboard navigable', async ({ page }) => {
+      // Tab to component
+      await page.keyboard.press('Tab')
+
+      {% if keyboard_actions -%}
+      {% for action in keyboard_actions -%}
+      // {{ action.description }}
+      await page.keyboard.press('{{ action.key }}')
+      {% if action.assertion -%}
+      {{ action.assertion }}
+      {% endif -%}
+      {% endfor -%}
+      {% endif -%}
+    })
+
+    test('should have proper focus management', async ({ page }) => {
+      const focusableElements = await page.locator('[tabindex="0"], button, input, select, textarea')
+      const count = await focusableElements.count()
+
+      expect(count).toBeGreaterThan(0)
+
+      // Verify focus visible
+      await page.keyboard.press('Tab')
+      const focused = await page.locator(':focus')
+      await expect(focused).toBeVisible()
+    })
+  })
+  {% endif -%}
+
+  {% if has_responsive_tests -%}
+  test.describe('Responsive Design Tests', () => {
+    const viewports = [
+      { name: 'Mobile', width: 375, height: 667 },
+      { name: 'Tablet', width: 768, height: 1024 },
+      { name: 'Desktop', width: 1920, height: 1080 },
+    ]
+
+    for (const viewport of viewports) {
+      test(`should render correctly on ${viewport.name}`, async ({ page }) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+
+        const component = await page.locator('[data-testid="{{ kebab_case component_name }}"]')
+        await expect(component).toBeVisible()
+
+        {% if has_screenshot -%}
+        await expect(page).toHaveScreenshot(`{{ kebab_case component_name }}-${viewport.name.toLowerCase()}.png`)
+        {% endif -%}
+      })
+    }
+  })
+  {% endif -%}
+
+  {% if has_state_tests -%}
+  test.describe('State Management Tests', () => {
+    {% for state_test in state_tests -%}
+    test('{{ state_test.description }}', async ({ page }) => {
+      {% if state_test.setup -%}
+      // Setup
+      {{ state_test.setup }}
+      {% endif -%}
+
+      {% if state_test.actions -%}
+      // Actions
+      {% for action in state_test.actions -%}
+      {{ action }}
+      {% endfor -%}
+      {% endif -%}
+
+      {% if state_test.assertions -%}
+      // Assertions
+      {% for assertion in state_test.assertions -%}
+      {{ assertion }}
+      {% endfor -%}
+      {% endif -%}
+    })
+
+    {% endfor -%}
+  })
+  {% endif -%}
+
+  {% if has_performance_tests -%}
+  test.describe('Performance Tests', () => {
+    test('should load within acceptable time', async ({ page }) => {
+      const startTime = Date.now()
+      await page.goto(`${baseURL}/${storyPath}`)
+      await page.waitForSelector('[data-testid="{{ kebab_case component_name }}"]')
+      const loadTime = Date.now() - startTime
+
+      expect(loadTime).toBeLessThan({{ max_load_time | default(value=3000) }})
+    })
+
+    test('should have acceptable rendering performance', async ({ page }) => {
+      const metrics = await page.evaluate(() => {
+        const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+        return {
+          domContentLoaded: navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart,
+          loadComplete: navigation.loadEventEnd - navigation.loadEventStart,
+        }
+      })
+
+      expect(metrics.domContentLoaded).toBeLessThan({{ max_dom_content_loaded | default(value=1000) }})
+    })
+  })
+  {% endif -%}
+})

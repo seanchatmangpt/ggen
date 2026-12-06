@@ -1,0 +1,430 @@
+---
+name: "Interactive Vue 3 Component"
+description: "Interactive component with state management, events, and accessibility"
+category: "component"
+tags: ["vue3", "composition-api", "typescript", "interactive", "a11y"]
+archetypes: ["interactive", "stateful", "accessible"]
+complexity: "medium"
+dependencies: ["vue", "@vueuse/core"]
+---
+<template>
+  <div
+    class="{{ kebab_case name }}"
+    data-testid="{{ kebab_case name }}"
+    role="{{ role | default(value='region') }}"
+    :aria-label="ariaLabel"
+    :aria-busy="isLoading"
+  >
+    <!-- Loading State -->
+    <div
+      v-if="isLoading"
+      class="{{ kebab_case name }}__loading"
+      role="status"
+      aria-label="Loading {{ name }}"
+    >
+      <div class="spinner" aria-hidden="true" />
+      <p>{{ loadingMessage }}</p>
+    </div>
+
+    <!-- Error State -->
+    <div
+      v-else-if="error"
+      class="{{ kebab_case name }}__error"
+      role="alert"
+      aria-label="Error in {{ name }}"
+    >
+      <div class="error-icon" aria-hidden="true">⚠️</div>
+      <p>{{ "{{" }} error {{ "}}" }}</p>
+      <button
+        class="{{ kebab_case name }}__retry-button"
+        @click="handleRetry"
+        aria-label="Retry loading"
+      >
+        Retry
+      </button>
+    </div>
+
+    <!-- Success State / Main Content -->
+    <div
+      v-else
+      class="{{ kebab_case name }}__content"
+      @click="handleClick"
+      @keydown="handleKeyDown"
+      tabindex="0"
+    >
+      {% if has_header -%}
+      <header class="{{ kebab_case name }}__header">
+        <h2 id="{{ kebab_case name }}-title">{{ "{{" }} title {{ "}}" }}</h2>
+        {% if has_actions -%}
+        <div class="{{ kebab_case name }}__actions">
+          <button
+            v-for="action in actions"
+            :key="action.id"
+            class="{{ kebab_case name }}__action-button"
+            @click.stop="handleAction(action)"
+            :aria-label="action.label"
+          >
+            {{ "{{" }} action.label {{ "}}" }}
+          </button>
+        </div>
+        {% endif -%}
+      </header>
+      {% endif -%}
+
+      <div class="{{ kebab_case name }}__body">
+        <slot :state="state" :toggle="toggleState" :reset="resetState">
+          <p>{{ "{{" }} content {{ "}}" }}</p>
+        </slot>
+      </div>
+
+      {% if has_interactive_elements -%}
+      <div class="{{ kebab_case name }}__interactive">
+        <button
+          class="{{ kebab_case name }}__toggle"
+          @click="toggleState"
+          :aria-pressed="state.isActive"
+          aria-label="Toggle {{ name }} state"
+        >
+          {{ "{{" }} state.isActive ? 'Deactivate' : 'Activate' {{ "}}" }}
+        </button>
+      </div>
+      {% endif -%}
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+{% if has_vueuse -%}
+import { useToggle, useEventListener } from '@vueuse/core'
+{% endif -%}
+
+/**
+ * {{ name }} - {{ description | default(value='An interactive Vue 3 component') }}
+ *
+ * Features:
+ * - State management with reactive refs
+ * - Event handling and keyboard navigation
+ * - Loading and error states
+ * - Full accessibility support
+ * - Scoped slots for customization
+ */
+interface Props {
+  {% if has_header -%}
+  /** Title text */
+  title?: string
+  {% endif -%}
+  /** Main content */
+  content?: string
+  /** ARIA label for accessibility */
+  ariaLabel?: string
+  /** Loading state message */
+  loadingMessage?: string
+  /** Initial loading state */
+  initialLoading?: boolean
+  {% if has_actions -%}
+  /** Action buttons configuration */
+  actions?: Action[]
+  {% endif -%}
+}
+
+{% if has_actions -%}
+interface Action {
+  id: string
+  label: string
+  handler?: () => void
+}
+{% endif -%}
+
+interface Emits {
+  /** Emitted when component is clicked */
+  (e: 'click', event: MouseEvent): void
+  /** Emitted when state changes */
+  (e: 'stateChange', state: ComponentState): void
+  /** Emitted when action is triggered */
+  (e: 'action', action: string): void
+  /** Emitted on errors */
+  (e: 'error', error: Error): void
+  /** Emitted on retry */
+  (e: 'retry'): void
+}
+
+interface ComponentState {
+  isActive: boolean
+  count: number
+  lastUpdated: Date | null
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  {% if has_header -%}
+  title: '{{ default_title | default(value='Interactive Component') }}',
+  {% endif -%}
+  content: '{{ default_content | default(value='Click to interact') }}',
+  ariaLabel: '{{ name }} interactive component',
+  loadingMessage: 'Loading...',
+  initialLoading: false,
+  {% if has_actions -%}
+  actions: () => [],
+  {% endif -%}
+})
+
+const emit = defineEmits<Emits>()
+
+// Component state
+const state = ref<ComponentState>({
+  isActive: false,
+  count: 0,
+  lastUpdated: null,
+})
+
+const isLoading = ref(props.initialLoading)
+const error = ref<string>('')
+
+// Computed properties
+const stateLabel = computed(() =>
+  state.value.isActive ? 'Active' : 'Inactive'
+)
+
+// Methods
+const toggleState = () => {
+  state.value.isActive = !state.value.isActive
+  state.value.count++
+  state.value.lastUpdated = new Date()
+  emit('stateChange', state.value)
+}
+
+const resetState = () => {
+  state.value = {
+    isActive: false,
+    count: 0,
+    lastUpdated: null,
+  }
+  emit('stateChange', state.value)
+}
+
+const handleClick = (event: MouseEvent) => {
+  emit('click', event)
+}
+
+const handleKeyDown = (event: KeyboardEvent) => {
+  switch (event.key) {
+    case 'Enter':
+    case ' ':
+      event.preventDefault()
+      toggleState()
+      break
+    case 'Escape':
+      event.preventDefault()
+      resetState()
+      break
+  }
+}
+
+{% if has_actions -%}
+const handleAction = (action: Action) => {
+  if (action.handler) {
+    action.handler()
+  }
+  emit('action', action.id)
+}
+{% endif -%}
+
+const handleRetry = () => {
+  error.value = ''
+  isLoading.value = true
+  emit('retry')
+
+  // Simulate retry
+  setTimeout(() => {
+    isLoading.value = false
+  }, 1000)
+}
+
+// Lifecycle hooks
+onMounted(() => {
+  // Initialize component
+  console.log('{{ name }} mounted')
+})
+
+onUnmounted(() => {
+  // Cleanup
+  console.log('{{ name }} unmounted')
+})
+
+// Watchers
+watch(() => state.value.isActive, (newValue, oldValue) => {
+  console.log(`State changed from ${oldValue} to ${newValue}`)
+})
+</script>
+
+<style scoped>
+.{{ kebab_case name }} {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.5rem;
+  background: var(--color-background, #ffffff);
+  transition: all 0.3s ease;
+}
+
+.{{ kebab_case name }}:focus-within {
+  outline: 2px solid var(--color-primary, #3b82f6);
+  outline-offset: 2px;
+}
+
+/* Loading state */
+.{{ kebab_case name }}__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--color-border, #e5e7eb);
+  border-top-color: var(--color-primary, #3b82f6);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error state */
+.{{ kebab_case name }}__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: var(--color-error-background, #fef2f2);
+  border: 1px solid var(--color-error-border, #fecaca);
+  border-radius: 0.5rem;
+  color: var(--color-error-text, #dc2626);
+}
+
+.error-icon {
+  font-size: 2rem;
+}
+
+.{{ kebab_case name }}__retry-button {
+  padding: 0.5rem 1rem;
+  background: var(--color-error-text, #dc2626);
+  color: white;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.{{ kebab_case name }}__retry-button:hover {
+  background: var(--color-error-hover, #b91c1c);
+}
+
+/* Header */
+{% if has_header -%}
+.{{ kebab_case name }}__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.{{ kebab_case name }}__header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+}
+
+{% if has_actions -%}
+.{{ kebab_case name }}__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.{{ kebab_case name }}__action-button {
+  padding: 0.375rem 0.75rem;
+  background: var(--color-secondary, #6b7280);
+  color: white;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background 0.2s;
+}
+
+.{{ kebab_case name }}__action-button:hover {
+  background: var(--color-secondary-hover, #4b5563);
+}
+{% endif -%}
+{% endif -%}
+
+/* Body */
+.{{ kebab_case name }}__body {
+  flex: 1;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+/* Interactive elements */
+{% if has_interactive_elements -%}
+.{{ kebab_case name }}__interactive {
+  display: flex;
+  justify-content: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+}
+
+.{{ kebab_case name }}__toggle {
+  padding: 0.75rem 1.5rem;
+  background: var(--color-primary, #3b82f6);
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.{{ kebab_case name }}__toggle:hover {
+  background: var(--color-primary-hover, #2563eb);
+  transform: translateY(-1px);
+}
+
+.{{ kebab_case name }}__toggle:active {
+  transform: translateY(0);
+}
+
+.{{ kebab_case name }}__toggle[aria-pressed="true"] {
+  background: var(--color-success, #10b981);
+}
+{% endif -%}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .{{ kebab_case name }},
+  .spinner,
+  .{{ kebab_case name }}__toggle {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .{{ kebab_case name }} {
+    border-width: 2px;
+  }
+}
+</style>

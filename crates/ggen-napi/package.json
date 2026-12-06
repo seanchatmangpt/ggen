@@ -1,0 +1,46 @@
+{
+  "name": "@ggen/napi",
+  "version": "1.2.0",
+  "description": "Native Node.js bindings for ggen (Graph-aware code GENerator)",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "napi": {
+    "name": "ggen-napi",
+    "triples": {
+      "defaults": true,
+      "additional": [
+        "x86_64-unknown-linux-musl",
+        "aarch64-unknown-linux-musl",
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
+      ]
+    }
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4"
+  },
+  "engines": {
+    "node": ">= 18"
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build:debug": "napi build --platform",
+    "prepublishOnly": "napi prepublish -t npm",
+    "test": "vitest",
+    "version": "napi version"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seanchatmangpt/ggen.git"
+  },
+  "keywords": [
+    "ggen",
+    "code-generation",
+    "rdf",
+    "templates",
+    "napi",
+    "native-addon"
+  ]
+}

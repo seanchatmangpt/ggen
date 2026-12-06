@@ -1,0 +1,443 @@
+---
+name: "Data Table Component"
+description: "Sortable, filterable data table with pagination"
+category: "component"
+tags: ["vue3", "table", "data-grid", "sorting", "pagination"]
+archetypes: ["data-display", "interactive-table"]
+complexity: "high"
+dependencies: ["vue"]
+---
+<template>
+  <div class="{{ kebab_case name }}" data-testid="{{ kebab_case name }}">
+    <!-- Header with search and filters -->
+    <div class="{{ kebab_case name }}__header">
+      {% if has_search -%}
+      <div class="{{ kebab_case name }}__search">
+        <input
+          v-model="searchQuery"
+          type="search"
+          placeholder="{{ search_placeholder | default(value='Search...') }}"
+          class="{{ kebab_case name }}__search-input"
+          aria-label="Search table"
+        />
+      </div>
+      {% endif -%}
+
+      {% if has_actions -%}
+      <div class="{{ kebab_case name }}__actions">
+        <slot name="actions" :selected="selectedRows">
+          <button
+            v-if="selectedRows.length > 0"
+            class="{{ kebab_case name }}__action-button"
+            @click="$emit('bulkAction', selectedRows)"
+          >
+            Actions ({{ "{{" }} selectedRows.length {{ "}}" }})
+          </button>
+        </slot>
+      </div>
+      {% endif -%}
+    </div>
+
+    <!-- Table -->
+    <div class="{{ kebab_case name }}__table-wrapper">
+      <table class="{{ kebab_case name }}__table" role="grid">
+        <thead>
+          <tr>
+            {% if has_selection -%}
+            <th class="{{ kebab_case name }}__cell {{ kebab_case name }}__cell--checkbox">
+              <input
+                type="checkbox"
+                :checked="allSelected"
+                :indeterminate="someSelected"
+                @change="toggleSelectAll"
+                aria-label="Select all rows"
+              />
+            </th>
+            {% endif -%}
+
+            <th
+              v-for="column in columns"
+              :key="column.key"
+              class="{{ kebab_case name }}__cell {{ kebab_case name }}__cell--header"
+              :class="{ 'is-sortable': column.sortable }"
+              @click="column.sortable && handleSort(column.key)"
+            >
+              <div class="{{ kebab_case name }}__cell-content">
+                {{ "{{" }} column.label {{ "}}" }}
+                <span
+                  v-if="column.sortable && sortBy === column.key"
+                  class="{{ kebab_case name }}__sort-indicator"
+                  :aria-label="`Sorted ${sortOrder}`"
+                >
+                  {{ "{{" }} sortOrder === 'asc' ? '↑' : '↓' {{ "}}" }}
+                </span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            v-for="(row, rowIndex) in paginatedData"
+            :key="row.{{ row_key | default(value='id') }}"
+            class="{{ kebab_case name }}__row"
+            :class="{ 'is-selected': isRowSelected(row) }"
+            @click="$emit('rowClick', row)"
+          >
+            {% if has_selection -%}
+            <td class="{{ kebab_case name }}__cell {{ kebab_case name }}__cell--checkbox">
+              <input
+                type="checkbox"
+                :checked="isRowSelected(row)"
+                @change="toggleRowSelection(row)"
+                @click.stop
+                :aria-label="`Select row ${rowIndex + 1}`"
+              />
+            </td>
+            {% endif -%}
+
+            <td
+              v-for="column in columns"
+              :key="column.key"
+              class="{{ kebab_case name }}__cell"
+            >
+              <slot
+                :name="`cell-${column.key}`"
+                :row="row"
+                :value="row[column.key]"
+                :column="column"
+              >
+                {{ "{{" }} formatCellValue(row[column.key], column) {{ "}}" }}
+              </slot>
+            </td>
+          </tr>
+
+          <tr v-if="paginatedData.length === 0" class="{{ kebab_case name }}__empty">
+            <td :colspan="columns.length + ({{ has_selection }} ? 1 : 0)">
+              <slot name="empty">
+                <p>{{ empty_message | default(value='No data available') }}</p>
+              </slot>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if has_pagination -%}
+    <div class="{{ kebab_case name }}__pagination">
+      <div class="{{ kebab_case name }}__pagination-info">
+        Showing {{ "{{" }} startIndex {{ "}}" }} to {{ "{{" }} endIndex {{ "}}" }} of {{ "{{" }} filteredData.length {{ "}}" }} entries
+      </div>
+
+      <div class="{{ kebab_case name }}__pagination-controls">
+        <button
+          class="{{ kebab_case name }}__pagination-button"
+          :disabled="currentPage === 1"
+          @click="goToPage(currentPage - 1)"
+          aria-label="Previous page"
+        >
+          Previous
+        </button>
+
+        <button
+          v-for="page in visiblePages"
+          :key="page"
+          class="{{ kebab_case name }}__pagination-button"
+          :class="{ 'is-active': page === currentPage }"
+          @click="goToPage(page)"
+          :aria-label="`Go to page ${page}`"
+          :aria-current="page === currentPage ? 'page' : undefined"
+        >
+          {{ "{{" }} page {{ "}}" }}
+        </button>
+
+        <button
+          class="{{ kebab_case name }}__pagination-button"
+          :disabled="currentPage === totalPages"
+          @click="goToPage(currentPage + 1)"
+          aria-label="Next page"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+    {% endif -%}
+  </div>
+</template>
+
+<script setup lang="ts" generic="T extends Record<string, any>">
+import { ref, computed } from 'vue'
+
+interface Column {
+  key: string
+  label: string
+  sortable?: boolean
+  format?: (value: any) => string
+}
+
+interface Props {
+  data: T[]
+  columns: Column[]
+  pageSize?: number
+  rowKey?: keyof T
+  emptyMessage?: string
+}
+
+interface Emits {
+  (e: 'rowClick', row: T): void
+  (e: 'bulkAction', rows: T[]): void
+  (e: 'selectionChange', rows: T[]): void
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  pageSize: {{ page_size | default(value=10) }},
+  rowKey: '{{ row_key | default(value='id') }}' as any,
+  emptyMessage: '{{ empty_message | default(value='No data available') }}',
+})
+
+const emit = defineEmits<Emits>()
+
+// State
+const searchQuery = ref('')
+const sortBy = ref<string>('')
+const sortOrder = ref<'asc' | 'desc'>('asc')
+const currentPage = ref(1)
+const selectedRows = ref<T[]>([])
+
+// Computed - Filtering
+const filteredData = computed(() => {
+  if (!searchQuery.value) return props.data
+
+  const query = searchQuery.value.toLowerCase()
+  return props.data.filter((row) =>
+    props.columns.some((col) => {
+      const value = row[col.key]
+      return String(value).toLowerCase().includes(query)
+    })
+  )
+})
+
+// Computed - Sorting
+const sortedData = computed(() => {
+  if (!sortBy.value) return filteredData.value
+
+  const sorted = [...filteredData.value].sort((a, b) => {
+    const aVal = a[sortBy.value]
+    const bVal = b[sortBy.value]
+
+    if (aVal === bVal) return 0
+
+    const comparison = aVal < bVal ? -1 : 1
+    return sortOrder.value === 'asc' ? comparison : -comparison
+  })
+
+  return sorted
+})
+
+// Computed - Pagination
+const totalPages = computed(() =>
+  Math.ceil(sortedData.value.length / props.pageSize)
+)
+
+const paginatedData = computed(() => {
+  const start = (currentPage.value - 1) * props.pageSize
+  const end = start + props.pageSize
+  return sortedData.value.slice(start, end)
+})
+
+const startIndex = computed(() =>
+  (currentPage.value - 1) * props.pageSize + 1
+)
+
+const endIndex = computed(() =>
+  Math.min(currentPage.value * props.pageSize, filteredData.value.length)
+)
+
+const visiblePages = computed(() => {
+  const pages: number[] = []
+  const maxVisible = 5
+  let start = Math.max(1, currentPage.value - Math.floor(maxVisible / 2))
+  let end = Math.min(totalPages.value, start + maxVisible - 1)
+
+  if (end - start + 1 < maxVisible) {
+    start = Math.max(1, end - maxVisible + 1)
+  }
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+
+  return pages
+})
+
+// Selection
+const allSelected = computed(() =>
+  paginatedData.value.length > 0 &&
+  paginatedData.value.every((row) => isRowSelected(row))
+)
+
+const someSelected = computed(() =>
+  !allSelected.value &&
+  paginatedData.value.some((row) => isRowSelected(row))
+)
+
+// Methods
+const handleSort = (key: string) => {
+  if (sortBy.value === key) {
+    sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    sortBy.value = key
+    sortOrder.value = 'asc'
+  }
+  currentPage.value = 1
+}
+
+const goToPage = (page: number) => {
+  if (page >= 1 && page <= totalPages.value) {
+    currentPage.value = page
+  }
+}
+
+const isRowSelected = (row: T): boolean => {
+  return selectedRows.value.some(
+    (selected) => selected[props.rowKey] === row[props.rowKey]
+  )
+}
+
+const toggleRowSelection = (row: T) => {
+  const index = selectedRows.value.findIndex(
+    (selected) => selected[props.rowKey] === row[props.rowKey]
+  )
+
+  if (index >= 0) {
+    selectedRows.value.splice(index, 1)
+  } else {
+    selectedRows.value.push(row)
+  }
+
+  emit('selectionChange', selectedRows.value)
+}
+
+const toggleSelectAll = () => {
+  if (allSelected.value) {
+    selectedRows.value = selectedRows.value.filter(
+      (row) => !paginatedData.value.some(
+        (pageRow) => pageRow[props.rowKey] === row[props.rowKey]
+      )
+    )
+  } else {
+    const newSelections = paginatedData.value.filter(
+      (row) => !isRowSelected(row)
+    )
+    selectedRows.value.push(...newSelections)
+  }
+
+  emit('selectionChange', selectedRows.value)
+}
+
+const formatCellValue = (value: any, column: Column): string => {
+  if (column.format) {
+    return column.format(value)
+  }
+  return String(value ?? '')
+}
+</script>
+
+<style scoped>
+/* Modern data table styles */
+.{{ kebab_case name }} {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.{{ kebab_case name }}__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.{{ kebab_case name }}__search-input {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 0.375rem;
+  min-width: 250px;
+}
+
+.{{ kebab_case name }}__table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.5rem;
+}
+
+.{{ kebab_case name }}__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.{{ kebab_case name }}__cell {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.{{ kebab_case name }}__cell--header {
+  background: var(--color-background-secondary, #f9fafb);
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+}
+
+.{{ kebab_case name }}__cell--header.is-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.{{ kebab_case name }}__cell--header.is-sortable:hover {
+  background: var(--color-background-hover, #f3f4f6);
+}
+
+.{{ kebab_case name }}__row:hover {
+  background: var(--color-background-hover, #f9fafb);
+}
+
+.{{ kebab_case name }}__row.is-selected {
+  background: var(--color-primary-light, #eff6ff);
+}
+
+.{{ kebab_case name }}__pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.{{ kebab_case name }}__pagination-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.{{ kebab_case name }}__pagination-button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border, #d1d5db);
+  background: white;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.{{ kebab_case name }}__pagination-button:hover:not(:disabled) {
+  background: var(--color-background-hover, #f9fafb);
+}
+
+.{{ kebab_case name }}__pagination-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.{{ kebab_case name }}__pagination-button.is-active {
+  background: var(--color-primary, #3b82f6);
+  color: white;
+  border-color: var(--color-primary, #3b82f6);
+}
+</style>

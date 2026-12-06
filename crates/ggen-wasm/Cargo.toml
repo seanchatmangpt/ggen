@@ -1,0 +1,71 @@
+[package]
+name = "ggen-wasm"
+version = "1.2.0"
+authors = ["Sean Chatman <sean@chatmangpt.com>"]
+edition = "2021"
+description = "WebAssembly bindings for ggen graph-aware code generation"
+license = "MIT"
+repository = "https://github.com/seanchatmangpt/ggen"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+console_error_panic_hook = "0.1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde-wasm-bindgen = "0.6"
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+ggen-core = { path = "../../ggen-core", version = "1.2.0", default-features = false }
+ggen-utils = { path = "../../utils", version = "1.2.0", default-features = false }
+tera = { workspace = true }
+
+# Web-sys features for browser APIs
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "console",
+  "Window",
+  "Document",
+  "Storage",
+  "ReadableStream",
+]
+
+# Lightweight RDF/SPARQL for WASM
+[dependencies.oxigraph]
+version = "0.5"
+default-features = false
+features = ["sophia"]
+
+# WASM-compatible random number generation
+[dependencies.getrandom]
+version = "0.2"
+features = ["js"]
+
+# Async runtime for WASM
+[dependencies.wee_alloc]
+version = "0.4"
+optional = true
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
+
+[features]
+default = ["console_error_panic_hook"]
+wee_alloc = ["dep:wee_alloc"]
+
+[profile.release]
+opt-level = "s"  # Optimize for size (critical for WASM)
+lto = true       # Link-time optimization
+codegen-units = 1  # Single codegen unit for better optimization
+strip = true     # Strip debug symbols
+panic = "abort"  # Smaller binary size
+
+# WASM-specific optimizations
+[profile.release.package."*"]
+opt-level = "s"
+strip = true

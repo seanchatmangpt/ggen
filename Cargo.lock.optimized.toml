@@ -1,0 +1,51 @@
+# Performance Optimization Configuration for Cargo.lock
+# This file documents recommended Cargo.lock optimizations
+
+[profile.release-optimized]
+inherits = "release"
+opt-level = 3              # Maximum optimization
+lto = "fat"                # Full LTO for maximum performance
+codegen-units = 1          # Single codegen unit for best optimization
+strip = "symbols"          # Strip all symbols
+panic = "abort"            # Smaller binary, faster panic
+overflow-checks = false    # Disable overflow checks in release
+
+[profile.wasm-optimized]
+inherits = "release"
+opt-level = "z"            # Optimize for size
+lto = "fat"                # Full LTO
+codegen-units = 1          # Single codegen unit
+strip = "symbols"          # Strip symbols
+panic = "abort"            # Smaller WASM binary
+
+# Build cache configuration
+[build]
+incremental = true
+target-dir = "target"
+rustflags = [
+  "-C", "target-cpu=native",        # Optimize for current CPU
+  "-C", "embed-bitcode=yes",        # Enable LTO
+]
+
+# Dependency optimization hints
+# Consider using these crate features for better performance:
+# - serde: "rc" for reference counting
+# - tokio: "rt-multi-thread" for parallel async
+# - rayon: for data parallelism
+# - dashmap: for concurrent hash maps
+# - parking_lot: faster mutexes than std
+
+# WASM-specific optimizations
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Size optimizations for WASM
+# Target: <1MB gzipped
+# - Use wee_alloc for smaller allocator
+# - Enable wasm-opt in build pipeline
+# - Tree shake unused code with cargo-tree
+# - Use wasm-pack with --target web

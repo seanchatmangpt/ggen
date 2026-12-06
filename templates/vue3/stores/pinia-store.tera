@@ -1,0 +1,205 @@
+---
+name: "Pinia Store"
+description: "Type-safe Pinia store with Composition API"
+category: "store"
+tags: ["pinia", "state-management", "typescript", "composition-api"]
+archetypes: ["global-state", "reactive-store"]
+complexity: "medium"
+dependencies: ["pinia"]
+---
+import { defineStore } from 'pinia'
+import { ref, computed{% if has_watchers %}, watch{% endif %} } from 'vue'
+
+/**
+ * {{ store_name }} - {{ description | default(value='Global state management store') }}
+ *
+ * Features:
+ * - Type-safe state and actions
+ * - Computed getters with caching
+ * - Async actions with loading states
+ * - Persistence support
+ * - Developer tools integration
+ */
+
+{% if has_types -%}
+// Type definitions
+{% for type in types -%}
+export interface {{ type.name }} {
+  {% for field in type.fields -%}
+  /** {{ field.description }} */
+  {{ field.name }}{% if field.optional %}?{% endif %}: {{ field.type }}
+  {% endfor -%}
+}
+
+{% endfor -%}
+{% endif -%}
+
+export const use{{ pascal_case store_name }}Store = defineStore('{{ kebab_case store_name }}', () => {
+  // State
+  {% for state_item in state -%}
+  const {{ state_item.name }} = ref<{{ state_item.type }}>({{ state_item.initial_value }})
+  {% endfor -%}
+
+  {% if has_loading -%}
+  const isLoading = ref(false)
+  {% endif -%}
+  {% if has_error -%}
+  const error = ref<string | null>(null)
+  {% endif -%}
+
+  // Getters (computed properties)
+  {% for getter in getters -%}
+  const {{ getter.name }} = computed(() => {
+    {% if getter.implementation -%}
+    {{ getter.implementation }}
+    {% else -%}
+    return {{ getter.expression }}
+    {% endif -%}
+  })
+
+  {% endfor -%}
+
+  // Actions
+  {% for action in actions -%}
+  {% if action.async -%}
+  const {{ action.name }} = async ({{ action.params | default(value='') }}) => {
+    {% if has_loading -%}
+    isLoading.value = true
+    {% endif -%}
+    {% if has_error -%}
+    error.value = null
+    {% endif -%}
+
+    try {
+      {% if action.implementation -%}
+      {{ action.implementation }}
+      {% else -%}
+      // {{ action.description | default(value='Action implementation') }}
+      {% for statement in action.statements -%}
+      {{ statement }}
+      {% endfor -%}
+      {% endif -%}
+    } catch (err) {
+      {% if has_error -%}
+      error.value = err instanceof Error ? err.message : 'An error occurred'
+      {% endif -%}
+      console.error('{{ action.name }} error:', err)
+      throw err
+    } finally {
+      {% if has_loading -%}
+      isLoading.value = false
+      {% endif -%}
+    }
+  }
+  {% else -%}
+  const {{ action.name }} = ({{ action.params | default(value='') }}) => {
+    {% if action.implementation -%}
+    {{ action.implementation }}
+    {% else -%}
+    // {{ action.description | default(value='Action implementation') }}
+    {% for statement in action.statements -%}
+    {{ statement }}
+    {% endfor -%}
+    {% endif -%}
+  }
+  {% endif -%}
+
+  {% endfor -%}
+
+  {% if has_reset -%}
+  // Reset store to initial state
+  const $reset = () => {
+    {% for state_item in state -%}
+    {{ state_item.name }}.value = {{ state_item.initial_value }}
+    {% endfor -%}
+    {% if has_loading -%}
+    isLoading.value = false
+    {% endif -%}
+    {% if has_error -%}
+    error.value = null
+    {% endif -%}
+  }
+  {% endif -%}
+
+  {% if has_watchers -%}
+  // Watchers
+  {% for watcher in watchers -%}
+  watch({{ watcher.source }}, (newValue, oldValue) => {
+    // {{ watcher.description | default(value='Watcher implementation') }}
+    {% if watcher.implementation -%}
+    {{ watcher.implementation }}
+    {% else -%}
+    console.log('{{ watcher.source }} changed:', { oldValue, newValue })
+    {% endif -%}
+  }{% if watcher.options %}, {{ watcher.options }}{% endif %})
+
+  {% endfor -%}
+  {% endif -%}
+
+  {% if has_hydration -%}
+  // Hydration from localStorage
+  const hydrate = () => {
+    const stored = localStorage.getItem('{{ kebab_case store_name }}-store')
+    if (stored) {
+      try {
+        const data = JSON.parse(stored)
+        {% for state_item in state -%}
+        if (data.{{ state_item.name }} !== undefined) {
+          {{ state_item.name }}.value = data.{{ state_item.name }}
+        }
+        {% endfor -%}
+      } catch (err) {
+        console.error('Failed to hydrate store:', err)
+      }
+    }
+  }
+
+  // Persist to localStorage
+  const persist = () => {
+    const data = {
+      {% for state_item in state -%}
+      {{ state_item.name }}: {{ state_item.name }}.value,
+      {% endfor -%}
+    }
+    localStorage.setItem('{{ kebab_case store_name }}-store', JSON.stringify(data))
+  }
+
+  // Auto-persist on state changes
+  {% for state_item in state -%}
+  watch({{ state_item.name }}, persist)
+  {% endfor -%}
+
+  // Hydrate on initialization
+  hydrate()
+  {% endif -%}
+
+  return {
+    // State
+    {% for state_item in state -%}
+    {{ state_item.name }},
+    {% endfor -%}
+    {% if has_loading -%}
+    isLoading,
+    {% endif -%}
+    {% if has_error -%}
+    error,
+    {% endif -%}
+
+    // Getters
+    {% for getter in getters -%}
+    {{ getter.name }},
+    {% endfor -%}
+
+    // Actions
+    {% for action in actions -%}
+    {{ action.name }},
+    {% endfor -%}
+    {% if has_reset -%}
+    $reset,
+    {% endif -%}
+    {% if has_hydration -%}
+    hydrate,
+    persist,
+    {% endif -%}
+  }
+})

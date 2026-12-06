@@ -1,0 +1,166 @@
+{
+  "name": "ggen Vue 3 Template Library",
+  "version": "1.0.0",
+  "description": "Comprehensive Vue 3 + TypeScript + Storybook template library with WORKFLOW THEORY CALCULUS patterns",
+  "templateEngine": "tera",
+  "categories": {
+    "components": {
+      "description": "Vue 3 component templates with Composition API",
+      "templates": [
+        {
+          "id": "basic-component",
+          "name": "Basic Vue 3 Component",
+          "file": "vue3/components/basic-component.tera",
+          "complexity": "low",
+          "tags": ["vue3", "composition-api", "typescript", "basic"],
+          "archetypes": ["presentational", "stateless"]
+        },
+        {
+          "id": "interactive-component",
+          "name": "Interactive Vue 3 Component",
+          "file": "vue3/components/interactive-component.tera",
+          "complexity": "medium",
+          "tags": ["vue3", "composition-api", "typescript", "interactive", "a11y"],
+          "archetypes": ["interactive", "stateful", "accessible"]
+        },
+        {
+          "id": "form-component",
+          "name": "Form Component with Validation",
+          "file": "vue3/components/form-component.tera",
+          "complexity": "high",
+          "tags": ["vue3", "form", "validation", "v-model", "zod"],
+          "archetypes": ["form", "input-handler", "validated"]
+        },
+        {
+          "id": "data-table",
+          "name": "Data Table Component",
+          "file": "vue3/components/data-table.tera",
+          "complexity": "high",
+          "tags": ["vue3", "table", "data-grid", "sorting", "pagination"],
+          "archetypes": ["data-display", "interactive-table"]
+        }
+      ]
+    },
+    "stories": {
+      "description": "Storybook story templates with controls and interactions",
+      "templates": [
+        {
+          "id": "basic-story",
+          "name": "Basic Storybook Story",
+          "file": "vue3/stories/basic-story.tera",
+          "complexity": "low",
+          "tags": ["storybook", "vue3", "controls", "docs"],
+          "archetypes": ["documentation", "interactive-demo"]
+        }
+      ]
+    },
+    "tests": {
+      "description": "Test templates for Vitest and Playwright",
+      "templates": [
+        {
+          "id": "vitest-component",
+          "name": "Vitest Component Test",
+          "file": "vue3/tests/vitest-component.tera",
+          "complexity": "medium",
+          "tags": ["vitest", "vue3", "test-utils", "unit-test"],
+          "archetypes": ["test", "quality-assurance"]
+        },
+        {
+          "id": "playwright-e2e",
+          "name": "Playwright E2E Test",
+          "file": "vue3/tests/playwright-e2e.tera",
+          "complexity": "medium",
+          "tags": ["playwright", "e2e", "storybook", "testing"],
+          "archetypes": ["integration-test", "e2e-test"]
+        }
+      ]
+    },
+    "machines": {
+      "description": "XState state machine templates",
+      "templates": [
+        {
+          "id": "xstate-machine",
+          "name": "XState State Machine",
+          "file": "vue3/machines/xstate-machine.tera",
+          "complexity": "high",
+          "tags": ["xstate", "state-machine", "typescript", "vue3"],
+          "archetypes": ["state-management", "predictable-state"]
+        }
+      ]
+    },
+    "stores": {
+      "description": "Pinia store templates",
+      "templates": [
+        {
+          "id": "pinia-store",
+          "name": "Pinia Store",
+          "file": "vue3/stores/pinia-store.tera",
+          "complexity": "medium",
+          "tags": ["pinia", "state-management", "typescript", "composition-api"],
+          "archetypes": ["global-state", "reactive-store"]
+        }
+      ]
+    },
+    "composables": {
+      "description": "Vue 3 composable function templates",
+      "templates": [
+        {
+          "id": "use-composable",
+          "name": "Vue 3 Composable",
+          "file": "vue3/composables/use-composable.tera",
+          "complexity": "medium",
+          "tags": ["vue3", "composition-api", "typescript", "reusable"],
+          "archetypes": ["composition", "logic-reuse"]
+        }
+      ]
+    },
+    "types": {
+      "description": "TypeScript type definition templates",
+      "templates": [
+        {
+          "id": "typescript-types",
+          "name": "TypeScript Type Definitions",
+          "file": "vue3/types/typescript-types.tera",
+          "complexity": "low",
+          "tags": ["typescript", "types", "interfaces", "type-safety"],
+          "archetypes": ["type-definitions", "contracts"]
+        }
+      ]
+    }
+  },
+  "patterns": {
+    "workflow_calculus": {
+      "description": "10e1338 dimensional pattern recognition for optimal template selection",
+      "dimensions": [
+        "component_complexity",
+        "state_management_type",
+        "interaction_level",
+        "accessibility_requirements",
+        "performance_constraints",
+        "test_coverage_goals",
+        "documentation_needs",
+        "reusability_score"
+      ]
+    },
+    "archetypes": {
+      "presentational": "Components focused on UI rendering without business logic",
+      "stateful": "Components managing internal state",
+      "stateless": "Pure presentational components",
+      "interactive": "Components with user interactions",
+      "accessible": "WCAG compliant components",
+      "form": "Form input and validation components",
+      "data-display": "Components for displaying structured data",
+      "state-management": "Global or shared state management",
+      "composition": "Reusable logic composition",
+      "test": "Testing and quality assurance",
+      "documentation": "Documentation and examples"
+    }
+  },
+  "metadata": {
+    "created": "2025-10-25",
+    "author": "Template Engineering Agent",
+    "license": "MIT",
+    "repository": "vendors/ggen/templates",
+    "documentation": "docs/research/ggen-vue-templates.md"
+  }
+}

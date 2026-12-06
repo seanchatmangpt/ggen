@@ -1,0 +1,227 @@
+---
+name: "Vitest Component Test"
+description: "Comprehensive Vitest test suite for Vue components"
+category: "test"
+tags: ["vitest", "vue3", "test-utils", "unit-test"]
+archetypes: ["test", "quality-assurance"]
+complexity: "medium"
+dependencies: ["vitest", "@vue/test-utils"]
+---
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+{% if component_path -%}
+import {{ component_name }} from '{{ component_path }}'
+{% else -%}
+import {{ component_name }} from '@/components/{{ component_name }}.vue'
+{% endif -%}
+
+describe('{{ component_name }}', () => {
+  let wrapper: ReturnType<typeof mount>
+
+  beforeEach(() => {
+    wrapper = mount({{ component_name }}, {
+      props: {
+        {% for prop in default_props -%}
+        {{ prop.name }}: {{ prop.value }},
+        {% endfor -%}
+      },
+    })
+  })
+
+  describe('Component Rendering', () => {
+    it('should render correctly', () => {
+      expect(wrapper.exists()).toBe(true)
+      expect(wrapper.find('[data-testid="{{ kebab_case component_name }}"]').exists()).toBe(true)
+    })
+
+    {% if has_header -%}
+    it('should render header with title', () => {
+      const header = wrapper.find('[data-testid="{{ kebab_case component_name }}__header"]')
+      expect(header.exists()).toBe(true)
+      expect(header.text()).toContain('{{ default_title | default(value='Default Title') }}')
+    })
+    {% endif -%}
+
+    {% if has_content -%}
+    it('should render content', () => {
+      const content = wrapper.find('[data-testid="{{ kebab_case component_name }}__content"]')
+      expect(content.exists()).toBe(true)
+    })
+    {% endif -%}
+
+    {% if has_slot -%}
+    it('should render slot content', () => {
+      const slotWrapper = mount({{ component_name }}, {
+        slots: {
+          default: '<div class="test-slot">Test Slot Content</div>',
+        },
+      })
+      expect(slotWrapper.find('.test-slot').exists()).toBe(true)
+      expect(slotWrapper.text()).toContain('Test Slot Content')
+    })
+    {% endif -%}
+  })
+
+  describe('Props', () => {
+    {% for prop in props -%}
+    it('should accept {{ prop.name }} prop', async () => {
+      await wrapper.setProps({ {{ prop.name }}: {{ prop.test_value }} })
+      expect(wrapper.props('{{ prop.name }}')).toBe({{ prop.test_value }})
+      {% if prop.assertion -%}
+      {{ prop.assertion }}
+      {% endif -%}
+    })
+
+    {% endfor -%}
+
+    it('should use default props when not provided', () => {
+      const defaultWrapper = mount({{ component_name }})
+      {% for prop in props_with_defaults -%}
+      expect(defaultWrapper.props('{{ prop.name }}')).toBe({{ prop.default }})
+      {% endfor -%}
+    })
+  })
+
+  describe('Events', () => {
+    {% for event in events -%}
+    it('should emit {{ event.name }} event', async () => {
+      {% if event.trigger_action -%}
+      {{ event.trigger_action }}
+      {% else -%}
+      await wrapper.find('[data-testid="{{ event.trigger }}"]').trigger('click')
+      {% endif -%}
+
+      expect(wrapper.emitted('{{ event.name }}')).toBeTruthy()
+      {% if event.payload -%}
+      expect(wrapper.emitted('{{ event.name }}')[0][0]).toEqual({{ event.payload }})
+      {% endif -%}
+    })
+
+    {% endfor -%}
+  })
+
+  {% if has_computed -%}
+  describe('Computed Properties', () => {
+    {% for computed_prop in computed_props -%}
+    it('should compute {{ computed_prop.name }} correctly', async () => {
+      await wrapper.setProps({ {{ computed_prop.depends_on }}: {{ computed_prop.test_input }} })
+      // Access computed value through component instance
+      expect(wrapper.vm.{{ computed_prop.name }}).toBe({{ computed_prop.expected_output }})
+    })
+
+    {% endfor -%}
+  })
+  {% endif -%}
+
+  {% if has_methods -%}
+  describe('Methods', () => {
+    {% for method in methods -%}
+    it('should call {{ method.name }} method', async () => {
+      const spy = vi.spyOn(wrapper.vm, '{{ method.name }}')
+      {% if method.trigger -%}
+      {{ method.trigger }}
+      {% else -%}
+      await wrapper.vm.{{ method.name }}()
+      {% endif -%}
+      expect(spy).toHaveBeenCalled()
+      {% if method.times -%}
+      expect(spy).toHaveBeenCalledTimes({{ method.times }})
+      {% endif -%}
+    })
+
+    {% endfor -%}
+  })
+  {% endif -%}
+
+  {% if has_loading_state -%}
+  describe('Loading State', () => {
+    it('should show loading indicator when loading', async () => {
+      await wrapper.setProps({ isLoading: true })
+      const loadingElement = wrapper.find('[data-testid="{{ kebab_case component_name }}__loading"]')
+      expect(loadingElement.exists()).toBe(true)
+    })
+
+    it('should hide content when loading', async () => {
+      await wrapper.setProps({ isLoading: true })
+      const content = wrapper.find('[data-testid="{{ kebab_case component_name }}__content"]')
+      expect(content.exists()).toBe(false)
+    })
+  })
+  {% endif -%}
+
+  {% if has_error_state -%}
+  describe('Error State', () => {
+    it('should show error message when error occurs', async () => {
+      const errorMessage = 'Test error message'
+      await wrapper.setProps({ error: errorMessage })
+      const errorElement = wrapper.find('[data-testid="{{ kebab_case component_name }}__error"]')
+      expect(errorElement.exists()).toBe(true)
+      expect(errorElement.text()).toContain(errorMessage)
+    })
+
+    it('should emit retry event on retry button click', async () => {
+      await wrapper.setProps({ error: 'Test error' })
+      await wrapper.find('[data-testid="{{ kebab_case component_name }}__retry-button"]').trigger('click')
+      expect(wrapper.emitted('retry')).toBeTruthy()
+    })
+  })
+  {% endif -%}
+
+  {% if has_accessibility -%}
+  describe('Accessibility', () => {
+    it('should have proper ARIA attributes', () => {
+      const component = wrapper.find('[data-testid="{{ kebab_case component_name }}"]')
+      expect(component.attributes('role')).toBeDefined()
+      expect(component.attributes('aria-label')).toBeDefined()
+    })
+
+    it('should be keyboard accessible', async () => {
+      const interactiveElement = wrapper.find('[tabindex="0"]')
+      expect(interactiveElement.exists()).toBe(true)
+    })
+
+    {% if has_loading_state -%}
+    it('should update aria-busy when loading', async () => {
+      await wrapper.setProps({ isLoading: true })
+      expect(wrapper.attributes('aria-busy')).toBe('true')
+
+      await wrapper.setProps({ isLoading: false })
+      expect(wrapper.attributes('aria-busy')).toBe('false')
+    })
+    {% endif -%}
+  })
+  {% endif -%}
+
+  {% if has_lifecycle -%}
+  describe('Lifecycle Hooks', () => {
+    it('should initialize correctly on mount', () => {
+      const mountWrapper = mount({{ component_name }})
+      expect(mountWrapper.exists()).toBe(true)
+      // Add initialization checks
+    })
+
+    it('should cleanup on unmount', () => {
+      const unmountWrapper = mount({{ component_name }})
+      unmountWrapper.unmount()
+      // Add cleanup checks
+    })
+  })
+  {% endif -%}
+
+  {% if has_watchers -%}
+  describe('Watchers', () => {
+    {% for watcher in watchers -%}
+    it('should watch {{ watcher.prop }} changes', async () => {
+      const initialValue = wrapper.props('{{ watcher.prop }}')
+      await wrapper.setProps({ {{ watcher.prop }}: {{ watcher.new_value }} })
+
+      // Add assertions for watcher effects
+      {% if watcher.assertion -%}
+      {{ watcher.assertion }}
+      {% endif -%}
+    })
+
+    {% endfor -%}
+  })
+  {% endif -%}
+})

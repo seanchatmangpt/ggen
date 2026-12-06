@@ -1,0 +1,191 @@
+---
+name: "XState State Machine"
+description: "Type-safe XState machine with Vue 3 integration"
+category: "machine"
+tags: ["xstate", "state-machine", "typescript", "vue3"]
+archetypes: ["state-management", "predictable-state"]
+complexity: "high"
+dependencies: ["xstate", "@xstate/vue"]
+---
+import { setup, assign, fromPromise } from 'xstate'
+
+/**
+ * {{ machine_name }} - {{ description | default(value='A state machine for managing application state') }}
+ *
+ * States:
+ {% for state in states -%}
+ * - {{ state.name }}: {{ state.description }}
+ {% endfor -%}
+ *
+ * Events:
+ {% for event in events -%}
+ * - {{ event.name }}: {{ event.description }}
+ {% endfor -%}
+ */
+
+// Type definitions
+export interface {{ pascal_case machine_name }}Context {
+  {% for field in context_fields -%}
+  /** {{ field.description }} */
+  {{ field.name }}: {{ field.type }}
+  {% endfor -%}
+}
+
+export type {{ pascal_case machine_name }}Event =
+  {% for event in events -%}
+  | { type: '{{ event.name }}'{% if event.payload %}; {{ event.payload }}{% endif %} }
+  {% endfor -%}
+
+// Initial context
+const initialContext: {{ pascal_case machine_name }}Context = {
+  {% for field in context_fields -%}
+  {{ field.name }}: {{ field.initial_value }},
+  {% endfor -%}
+}
+
+{% if has_async_operations -%}
+// Async operations
+{% for operation in async_operations -%}
+const {{ operation.name }} = fromPromise(async ({ input }: { input: {{ operation.input_type }} }) => {
+  // {{ operation.description }}
+  {% if operation.implementation -%}
+  {{ operation.implementation }}
+  {% else -%}
+  // Simulate async operation
+  await new Promise(resolve => setTimeout(resolve, {{ operation.delay | default(value=1000) }}))
+  return { success: true, data: input }
+  {% endif -%}
+})
+
+{% endfor -%}
+{% endif -%}
+
+// Machine definition
+export const {{ camel_case machine_name }}Machine = setup({
+  types: {
+    context: {} as {{ pascal_case machine_name }}Context,
+    events: {} as {{ pascal_case machine_name }}Event,
+  },
+  {% if has_actions -%}
+  actions: {
+    {% for action in actions -%}
+    {{ action.name }}: assign({
+      {% for assignment in action.assignments -%}
+      {{ assignment.field }}: {{ assignment.expression }},
+      {% endfor -%}
+    }),
+    {% endfor -%}
+  },
+  {% endif -%}
+  {% if has_guards -%}
+  guards: {
+    {% for guard in guards -%}
+    {{ guard.name }}: ({ context{% if guard.uses_event %}, event{% endif %} }) => {
+      return {{ guard.condition }}
+    },
+    {% endfor -%}
+  },
+  {% endif -%}
+  {% if has_async_operations -%}
+  actors: {
+    {% for operation in async_operations -%}
+    {{ operation.name }},
+    {% endfor -%}
+  },
+  {% endif -%}
+}).createMachine({
+  id: '{{ machine_id | default(value=machine_name) }}',
+  initial: '{{ initial_state }}',
+  context: initialContext,
+  states: {
+    {% for state in states -%}
+    {{ state.name }}: {
+      {% if state.on -%}
+      on: {
+        {% for transition in state.transitions -%}
+        {{ transition.event }}: {
+          {% if transition.target -%}
+          target: '{{ transition.target }}',
+          {% endif -%}
+          {% if transition.guard -%}
+          guard: '{{ transition.guard }}',
+          {% endif -%}
+          {% if transition.actions -%}
+          actions: [{% for action in transition.actions %}'{{ action }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+          {% endif -%}
+        },
+        {% endfor -%}
+      },
+      {% endif -%}
+      {% if state.entry -%}
+      entry: [{% for action in state.entry %}'{{ action }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+      {% endif -%}
+      {% if state.exit -%}
+      exit: [{% for action in state.exit %}'{{ action }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+      {% endif -%}
+      {% if state.invoke -%}
+      invoke: {
+        id: '{{ state.invoke.id }}',
+        src: '{{ state.invoke.src }}',
+        onDone: {
+          target: '{{ state.invoke.on_done_target }}',
+          actions: assign({
+            {% for assignment in state.invoke.on_done_assignments -%}
+            {{ assignment.field }}: ({ event }) => event.output.{{ assignment.path }},
+            {% endfor -%}
+          }),
+        },
+        onError: {
+          target: '{{ state.invoke.on_error_target }}',
+          actions: assign({
+            {% for assignment in state.invoke.on_error_assignments -%}
+            {{ assignment.field }}: ({ event }) => event.error,
+            {% endfor -%}
+          }),
+        },
+      },
+      {% endif -%}
+    },
+    {% endfor -%}
+  },
+})
+
+// Vue 3 composable
+import { useMachine } from '@xstate/vue'
+
+export function use{{ pascal_case machine_name }}() {
+  const { state, send, actorRef } = useMachine({{ camel_case machine_name }}Machine)
+
+  // Computed state checks
+  {% for state in states -%}
+  const is{{ pascal_case state.name }} = computed(() => state.value.matches('{{ state.name }}'))
+  {% endfor -%}
+
+  // Helper functions
+  {% for helper in helpers -%}
+  const {{ helper.name }} = ({{ helper.params | default(value='') }}) => {
+    send({ type: '{{ helper.event }}'{% if helper.payload %}, {{ helper.payload }}{% endif %} })
+  }
+
+  {% endfor -%}
+
+  return {
+    // State
+    state,
+    context: computed(() => state.value.context),
+
+    // State checks
+    {% for state in states -%}
+    is{{ pascal_case state.name }},
+    {% endfor -%}
+
+    // Actions
+    send,
+    {% for helper in helpers -%}
+    {{ helper.name }},
+    {% endfor -%}
+
+    // Actor reference
+    actorRef,
+  }
+}

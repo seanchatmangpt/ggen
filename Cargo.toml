@@ -125,6 +125,21 @@ genai = "0.4"
 proptest.workspace = true
 # Cleanroom integration for CLI testing
 clnrm = { path = "cleanroom", version = "0.1.0" }
+# Performance benchmarking
+criterion = { version = "0.5", features = ["html_reports"] }
+pprof = { version = "0.15", features = ["flamegraph", "criterion"] }
+
+[[bench]]
+name = "ffi_performance"
+harness = false
+
+[[bench]]
+name = "sparql_performance"
+harness = false
+
+[[bench]]
+name = "template_performance"
+harness = false
 
 [profile.dev]
 opt-level = 0
