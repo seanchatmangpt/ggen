@@ -186,7 +186,7 @@ impl WorkflowLog {
     }
 
     /// Discover directly-follows relationships (edges in process graph)
-    pub fn discover_dfg(&self) -> DirectlyFollowsGraph {
+    pub fn discover_dfg(&self) -> DFG {
         let mut follows: HashMap<(WorkflowEventType, WorkflowEventType), usize> = HashMap::new();
         let mut activity_frequencies: HashMap<WorkflowEventType, usize> = HashMap::new();
 
@@ -205,7 +205,7 @@ impl WorkflowLog {
             }
         }
 
-        DirectlyFollowsGraph {
+        DFG {
             activities: activity_frequencies,
             follows,
         }
@@ -226,14 +226,14 @@ pub struct ProcessStatistics {
 
 /// Directly-Follows Graph for process visualization
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DirectlyFollowsGraph {
+pub struct DFG {
     /// Activity frequencies
     pub activities: HashMap<WorkflowEventType, usize>,
     /// Follows relationships: (from, to) -> frequency
     pub follows: HashMap<(WorkflowEventType, WorkflowEventType), usize>,
 }
 
-impl DirectlyFollowsGraph {
+impl DFG {
     /// Get edges sorted by frequency (80/20: top edges cover 80% of paths)
     pub fn pareto_edges(&self, percentile: f32) -> Vec<((WorkflowEventType, WorkflowEventType), usize)> {
         let total_follows: usize = self.follows.values().sum();

@@ -119,7 +119,7 @@ pub mod prelude {
     };
     pub use crate::workflow_analytics::{
         WorkflowEvent, WorkflowEventType, WorkflowLog, WorkflowTrace,
-        DirectlyFollowsGraph, ProcessStatistics,
+        DFG, ProcessStatistics,
     };
     pub use crate::models::{ContentId, HashAlgorithm, Package, PackageId, Query, Version};
     pub use crate::storage::{FilesystemStore, MemoryStore};
