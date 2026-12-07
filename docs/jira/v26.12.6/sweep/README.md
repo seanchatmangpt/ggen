@@ -14,6 +14,7 @@ typed reason; the earlier copies lived in `/tmp` and were one reboot from being 
 | `2026-12-07-repo-census.tsv` | 469 | read-only: branch, dirty count, untracked count, commits ahead of upstream |
 | `2026-12-07-unpushed-census.tsv` | 469 | read-only: commits reachable from HEAD and from no remote-tracking ref; remote owner; sweep class |
 | `2026-12-07-preserve-receipt.tsv` | 13 | this pass: 8 pushes `VERIFIED` by `git ls-remote`, plus 5 typed residues |
+| `2026-12-07-bundle-manifest.tsv` | 127 | the local bundle archive: repo, class, HEAD, file, bytes, sha256, verdict, proof |
 
 ## The 2026-12-07 pass
 
@@ -49,7 +50,22 @@ hits were test-fixture passwords and env-var config reads.
 | `sos` | 1 | pre-push full tier: a `cargo make pre-commit` task exits 404 |
 | `knhk` | 1 | another session's active branch `fix/workspace-compilation-2026-12-06` |
 | `srve/xaas-tip-eec7556a` (full HEAD) | 2 | build artifacts over the blob limit; its source is preserved as `47fd8f0` |
-| 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful, so vendored edits stay local |
+| 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful; archived locally (below) |
+| 57 repos with no origin at all | 13,419 | no remote exists to push to (`dfcm-autonomous` 13,147, `tai` 84, `dev/pnet` 57, `tai-surface` 18); archived locally (below). Creating private remotes is an operator decision |
+
+## Local bundle archive (later the same day)
+
+A repo with no origin cannot be pushed anywhere, and a third-party origin must not be pushed to. For
+every such repo `bundle_archive.py` writes one file under `~/preservation-bundles/2026-12-07/` and
+proves it: 58 full bundles (no origin - cloned back, every ref fetched, HEAD and commit count compared
+with the source), 49 segment bundles (has an origin - `git bundle verify`), 14 patch series (shallow
+clones - reverse-apply checked against an index loaded from HEAD), and 6 already on a remote. 127
+repos, 2.7 GiB, 0 failed. It is on the same disk as the repos: it protects against repo damage, not
+disk loss.
+
+Two things the first archive run got wrong, both caught by its own proofs: a shallow clone cannot be
+bundled standalone (cloning the bundle fails at the grafted parent), and "everything after the shallow
+boundary" is not the local work (one repo produced a 586-commit series for a single local commit).
 
 ## Lessons this pass paid for
 
@@ -60,6 +76,8 @@ hits were test-fixture passwords and env-var config reads.
 - zsh applies the `:r` modifier to `$sha:refs/...`; write `${sha}:refs/...`. The failed attempt was
   a error, not a refusal, and the receipt says so.
 - `git push --dry-run` runs the pre-push hook: it is a real gate probe, not a free one.
+- A clone from a bundle materialises heads and tags only; fetch `refs/*:refs/*` before comparing
+  commit counts, or a repo with `refs/preserve/*` reads as a mismatch.
 
 ## Reproduction
 
