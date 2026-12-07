@@ -20,7 +20,7 @@ closed the one item that was open in its tree (addendum 3).*
 | court evidence | `dflss-court-output.txt`, `dflss-court-output-rerun-lith-7a4055e.txt`, `dflss-court-output-corrected.txt`, `dflss-court-output-lith-ac9610a.txt` and their reports, `dflss-census.tsv` (this directory) |
 | kernel | fmam `dist/fmam.wasm`, 105,599,593 B, sha256 `fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43`, loaded through `hosts/js/fmam_host.mjs` |
 | trees read | fmam `75c949f` · lith `ec82e4a` · tai `cf7d984` at court time (2026-12-07) |
-| claims graph | fmam `74f760e`, `claims.ttl` sha256 `d72077dc9333a20c…` — 101 claims · 31 receipts · 1002 triples, conforms; `claims.nq` in sync |
+| claims graph | fmam `6ef055d`, `claims.ttl` sha256 `40a5477387725240…` — 101 claims · 32 receipts · 1010 triples, conforms; `claims.nq` in sync |
 | census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (86 rows: 79 literal lookups over 11 repos + 7 path checks) |
 | tools | python 3.9.6 · pyshacl 0.30.1 · rdflib 7.1.4 · Elixir 1.19.5 / OTP 28 · node v26.13.1 |
 
@@ -92,7 +92,7 @@ nowhere.
 | essay number | census verdict | where |
 |---|---|---|
 | `blake3:b7f6b3c9…`, 199 files, 69 shim cases, 553+ tests (charter) | L01, L03, L04 NO_LOCAL_RECEIPT; L02 FOUND | no repo stores the digest or the counts; "553+" appears only in the essay itself (`lith docs/spec/v26.12.6-ard-prd-ctq.md:6`). Receipted nearby: 204 files byte-identical (fmam O21, 2026-12-06) |
-| `res:pendingSlocCap <= 6,221` | L05 FOUND | `lith/ontology/residue.ttl:11` — **6125** (cap met; target 0 not reached) |
+| `res:pendingSlocCap <= 6,221` | L05 FOUND | `lith/ontology/residue.ttl:11` — **6125** at lith `ec82e4a`, **6119** at `7101f96` after the owner's ERRC wave 1 (cap met both times; target 0 not reached) |
 | "align 0xE501..0xE507 verbatim with fmam-abi" | L24 FOUND | `lith/ops/BLOCKED.md:20` — RESOLVED, EXECUTED (ruling 2) |
 | `S3*-03`, `116/117`, `1,779 SLOC`, `0.82 MiB`, `10/8/4/4` | L07, L10, L06, L12, L15 NO_LOCAL_RECEIPT | the `Channel.__struct__/0` defect itself is receipted open in `ash_surface docs/zod-port/receipts/lane-17.md:21` (S01) |
 | `BENCH-L2-CYB-01..06`, `EEP 76` | L13, L17 FOUND only as NOT-IN-CODE | `lith/ontology/claims.ttl:130,139` |
@@ -146,7 +146,7 @@ from the graph, not from this page. Tally: 35 claims — 7 RECEIPTED · 3 DERIVE
 UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 
 <!-- PROJECTED from fmam ops/claims-model/claims.ttl by claims_register_project.py - do not edit by hand. -->
-<!-- subject: claims.ttl sha256 1e5729611b6a208f · 101 claims · 30 receipts · 994 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 5 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
+<!-- subject: claims.ttl sha256 40a5477387725240 · 101 claims · 32 receipts · 1010 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 5 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
 | essay | claim | standing | asserted value | measured / derived | receipt | note |
 |---|---|---|---|---|---|---|
 | Essay12 | `C-bench-suite` | UNVERIFIED | five conservation-first benchmarks are measured: eta_seam, verification overhead and false-admission, burn-in half-life, time-to-verified-proof, human-intervention ratio |  | `R-court` | only benchmark 2 has receipts (cl:R-fmam-verify, cl:R-witness-mint); 1, 3 and 5 have no measurement, and CTQ-E1's own three limits are jointly unsatisfiable (cl:C-ctqe1-limits) |
@@ -164,7 +164,7 @@ UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 | Essay13 | `C-sbir-topics` | UNVERIFIED | DoW FY27 Navy SBIR topics DON27BZ02-NV012 and NV014, due Jan 6 2027 |  | `R-census` | external; locally only self-citation (the quad chart). Verifying it is a web lookup; submitting to it is human-only |
 | Essay13 | `C-seam-nums` | UNVERIFIED | fmam_verify 5.33 us / 4 KiB .aod seal 31.96 us / AoQ1 batch-64 frame 19.61 us |  | `R-census` | 5.33: no receipt (receipted nearby: 336 us for 50 verifies including host, cl:R-fmam-verify); 31.96: fmam burnin b20 cell carries audit_class CONFLICTED; 19.61: written nowhere in fmam (census F01-F03) |
 | Essay13 | `C-simd-floors` | UNVERIFIED | scan 64.8 GiB/s with 0 NIF allocs ; 1-core SIMD Mask 26.97 GiB/s ; 12-P-core SIMD Mask ~320+ GiB/s ; PAYLOAD-SUM 64.8-65.6 GiB/s |  | `R-census` | none of 26.97 / 64.8 / 65.6 / 320+ / PAYLOAD-SUM appears in avec (census A01, A04-A06, A09); BENCH_FLOORS mask_min_gbps 75.2-77.9 is a different metric |
-| Essay13 | `C-sloc-cap` | RECEIPTED | G1: res:pendingSlocCap <= 6,221 | 6125 (cap satisfied; the burn-down target of 0 is not reached) | `R-lith-residue` | None |
+| Essay13 | `C-sloc-cap` | RECEIPTED | G1: res:pendingSlocCap <= 6,221 | 6125 at lith ec82e4a, 6119 at lith 7101f96 (cap satisfied both times; the burn-down target of 0 is not reached) | `R-lith-residue`, `R-lith-residue-2` | None |
 | Essay13 | `C-stage-sum` | DERIVED | cross-product step budget <= 57 us (6 ns + 340 ns + 18.4 ns + 31.96 us + 19.61 us + 5.33 us) | derivation: 0.006 + 0.340 + 0.0184 + 31.96 + 19.61 + 5.33 us = 57.2644 us (wafer DuckDB 0x0201; the court's python recompute agrees) | `R-wafer-arith` | the SUM holds; the six inputs themselves are unreceipted (cl:C-seam-nums). The sum is 0.2644 us (0.46 %) above the charter's own T_step <= 57 us target - rounding in the essay (court S7.F3) |
 | Essay14 | `C-dfma-pass` | UNVERIFIED | J-01..J-06 PASS (Zero-Fastener): 0 allocs, < 25 ns and < 60 ns binds |  | `R-court` | no seam measurement exists; wafer 0x0438 refuses an efficiency index without t_assembly (0xE502, court S2.H6); J-07's PASS_ZERO_FASTENER is declared by a spec for unbuilt code |
 | Essay14 | `C-l16-chains` | REFUTED | 2FIs alias in 3 confounding chains / 3 aliased 2FI contrast columns | 7 three-member chains: AB=CE=FG; AC=BE=DG; AD=CG=EF; AE=BC=DF; AF=BG=DE; AG=BF=CD; BD=CF=EG | `R-kernel-doe`, refuted by `R-kernel-doe` | None |
@@ -264,10 +264,19 @@ At lith `ac9610a` (on its remote) the parenthetical in `ontology/dflss-exploit-2
 fires. Fourth run: 23 pass · 14 refuted · 8 findings · 0 broken or blocked
 (`dflss-court-output-lith-ac9610a.txt`). Nothing from this court is open in lith.
 
+The owner's follow-up: the first fix (`37de6a6`) had reached only the twin comment in
+`dflss-exploit-2027.ttl`; `e7d5393` corrected the copy named above. Their pending-residue cap
+ratcheted from 6125 to 6119 in the same wave. They asked where the stage figures behind S7.F3
+live, since lith's reticle carries the essay's target but none of the components: they are the
+charter's own tolerance-allocation line (deliverable `13`, §5, "Analyze & Design") - 6 ns, 340 ns,
+18.4 ns, 31.96 µs, 19.61 µs, 5.33 µs. The sum is DERIVED from essay figures that are themselves
+unreceipted (`C-seam-nums`): it is an internal-consistency finding about the essay, not a
+measurement.
+
 ## See Also
 
 - `13-dflss-exploit-charter.md`, `14-dflss-control-artifacts-qfd-dfma-l16.md`,
   `15-dflss-mechanical-lock-and-reticle.md`, `16-tai-vsm-governor-j07-exec-brief.md` (the subjects)
 - `dflss-exploit-27-1.ttl`, `doe_l16_adversarial.toml` (executable copies, as dispatched)
-- fmam `74f760e`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
+- fmam `6ef055d`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
   `docs/refusals.md` §5, `ops/build-physics-lock.toml` O25 / O25-self
