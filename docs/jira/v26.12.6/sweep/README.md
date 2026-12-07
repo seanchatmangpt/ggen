@@ -16,6 +16,7 @@ typed reason; the earlier copies lived in `/tmp` and were one reboot from being 
 | `2026-12-07-preserve-receipt.tsv` | 14 | this pass: 9 pushes `VERIFIED` by `git ls-remote` (the ninth is a filtered copy), plus 5 typed residues |
 | `2026-12-07-bundle-manifest.tsv` | 127 | the local bundle archive: repo, class, HEAD, file, bytes, sha256, verdict, proof |
 | `2026-12-07-worktree-manifest.tsv` | 16 | the working-tree snapshots (12 taken, 1 with nothing to copy, 3 live-session repos skipped): repo, branch, HEAD, files copied, tar, sha256, verdict, proof |
+| `identify_changes.sh`, `known-repos.txt` | 469 paths | one read-only pass per tick: census every repo, diff against the previous census, verify the worktree snapshots, read both heads. Writes only `/tmp/census-<stamp>.tsv` |
 | `bundle_archive.py`, `filter_unpushed.py`, `worktree_snapshot.py`, `preserve_targets.py`, `secret_scan_unpushed.py` | — | the read-only census, the masked credential scan, the bundle archive, the plumbing filter and the worktree snapshot - each proves its own output |
 
 ## The 2026-12-07 pass
