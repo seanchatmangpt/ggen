@@ -176,8 +176,70 @@ def snapshot(repo: str, out: Path, max_bytes: int) -> list[str]:
             sha256_bytes(f.read_bytes()), verdict, proof]
 
 
+def verify(repo: str, out: Path, max_bytes: int) -> list[str]:
+    """Compare an existing snapshot with the working tree NOW. Read-only on both.
+
+    A snapshot of a moving tree goes stale silently; the status-line count cannot tell (deletions and
+    collapsed directories make it differ from the file list). This compares file by file: a member
+    whose working file changed or vanished, and a changed file that is not in the tar.
+    """
+    rc, head = git(repo, "rev-parse", "HEAD")
+    head = head.strip() if rc == 0 and head.strip() else "unborn"
+    rc, branch = git(repo, "branch", "--show-current")
+    # Exact name only: a plain prefix glob also matches nested repos whose safe name starts the
+    # same way (chatmangpt vs chatmangpt/yawlv6), and it picked the wrong tar on the first run.
+    pat = re.compile(r"W__" + re.escape(safe_name(repo)) + r"__(?:[0-9a-f]{10}|unborn)\.tar\.gz$")
+    tars = [f for f in out.iterdir() if pat.match(f.name)]
+    if not tars:
+        return [repo, branch.strip() or "(detached)", head, "", "", "", "", "", "", "", "NO-SNAPSHOT", ""]
+    f = max(tars, key=lambda x: x.stat().st_mtime)
+    entries, renames, _deleted = changed_paths(repo)
+    current: dict[str, str] = {}
+    for _rel_code, rel in entries:
+        full = os.path.join(repo, rel)
+        if os.path.isdir(full) and not os.path.islink(full):
+            if rel.endswith("/") or _rel_code == "??":
+                rc_e, expanded = git(repo, "ls-files", "-o", "--exclude-standard", "-z", "--", rel.rstrip("/"))
+                if rc_e == 0:
+                    for sub in expanded.split("\0"):
+                        if sub and os.path.isfile(os.path.join(repo, sub)):
+                            current[sub] = "file"
+            continue
+        if os.path.lexists(full):
+            current[rel.rstrip("/")] = "link" if os.path.islink(full) else "file"
+    changed = vanished = same = 0
+    seen = set()
+    with tarfile.open(f, "r:gz") as tar:
+        for m in tar.getmembers():
+            if m.name.startswith("_snapshot/") or not (m.isfile() or m.issym()):
+                continue
+            seen.add(m.name)
+            full = os.path.join(repo, m.name)
+            if not os.path.lexists(full):
+                vanished += 1
+                continue
+            if m.issym():
+                ok = os.path.islink(full) and os.readlink(full) == m.linkname
+            else:
+                h_tar = sha256_bytes(tar.extractfile(m).read())
+                with open(full, "rb") as fh:
+                    ok = sha256_bytes(fh.read()) == h_tar
+            if ok:
+                same += 1
+            else:
+                changed += 1
+    new = sorted(n for n in current if n not in seen)
+    verdict = "FRESH" if (changed == 0 and vanished == 0 and not new) else "STALE"
+    proof = f"{same} same, {changed} changed, {vanished} vanished, {len(new)} new changed files not in the snapshot"
+    if new:
+        proof += " e.g. " + ", ".join(new[:3])
+    return [repo, branch.strip() or "(detached)", head, str(len(current)), "", "", "", f.name, str(f.stat().st_size),
+            sha256_bytes(f.read_bytes()), verdict, proof]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--verify", action="store_true", help="compare existing snapshots with the working trees now; write nothing")
     ap.add_argument("--repo", action="append", default=[])
     ap.add_argument("--skip", action="append", default=[], help="repo deliberately not snapshotted")
     ap.add_argument("--reason", default="", help="why the --skip repos are skipped")
@@ -210,8 +272,15 @@ def main(argv: list[str]) -> int:
     for repo in a.repo:
         if not Path(repo, ".git").exists():
             row = [repo, "", "", "", "", "", "", "", "", "", "NO-GIT", ""]
+        elif a.verify:
+            row = verify(repo, out, int(a.max_mib * 1048576))
         else:
             row = snapshot(repo, out, int(a.max_mib * 1048576))
+        if a.verify:
+            print(f"{row[10]:8} {row[0].replace('/Users/sac/', ''):34} | {row[11]}")
+            if row[10] != "FRESH":
+                failed += 1
+            continue
         merged[repo] = row
         if not (row[10].startswith("VERIFIED") or row[10].startswith("EMPTY")):
             failed += 1
@@ -221,6 +290,9 @@ def main(argv: list[str]) -> int:
         for r in merged.values():
             fh.write("\t".join(x.replace("\t", " ").replace("\n", " ") for x in r) + "\n")
     total = sum(int(r[8]) for r in merged.values() if r[8].isdigit())
+    if a.verify:
+        print(f"verify: {len(a.repo)} repos checked against their snapshots; {failed} stale or missing; nothing written")
+        return 1 if failed else 0
     print(f"worktree snapshots: {len(merged)} rows in {man}; {total / 1048576:.1f} MiB; {failed} failed in this run")
     return 1 if failed else 0
 

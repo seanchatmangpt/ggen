@@ -15,7 +15,7 @@ typed reason; the earlier copies lived in `/tmp` and were one reboot from being 
 | `2026-12-07-unpushed-census.tsv` | 469 | read-only: commits reachable from HEAD and from no remote-tracking ref; remote owner; sweep class |
 | `2026-12-07-preserve-receipt.tsv` | 14 | this pass: 9 pushes `VERIFIED` by `git ls-remote` (the ninth is a filtered copy), plus 5 typed residues |
 | `2026-12-07-bundle-manifest.tsv` | 127 | the local bundle archive: repo, class, HEAD, file, bytes, sha256, verdict, proof |
-| `2026-12-07-worktree-manifest.tsv` | 15 | the working-tree snapshots (12 taken, 3 live-session repos skipped): repo, branch, HEAD, files copied, tar, sha256, verdict, proof |
+| `2026-12-07-worktree-manifest.tsv` | 16 | the working-tree snapshots (12 taken, 1 with nothing to copy, 3 live-session repos skipped): repo, branch, HEAD, files copied, tar, sha256, verdict, proof |
 | `bundle_archive.py`, `filter_unpushed.py`, `worktree_snapshot.py`, `preserve_targets.py`, `secret_scan_unpushed.py` | — | the read-only census, the masked credential scan, the bundle archive, the plumbing filter and the worktree snapshot - each proves its own output |
 
 ## The 2026-12-07 pass
@@ -105,6 +105,11 @@ sessions are editing them. Deleted files are not copied; their content is in `HE
 The first proof read 11 symlinks in `erlmcp` as missing: `TarInfo.isfile()` is false for a symlink.
 Symlinks are now compared by target. The second run skipped every untracked directory: porcelain
 collapses `dir/` to one line, and the code took it for a nested repository.
+
+`--verify` compares each snapshot with the working tree file by file (changed, vanished, new): a
+status-line count cannot show staleness, because deletions and collapsed directories make it differ
+from the file list. On the first verify a plain prefix glob matched `chatmangpt/yawlv6`'s tar for
+`chatmangpt`; names are now matched exactly. All twelve snapshots read FRESH at the end of the day.
 
 ## Lessons this pass paid for
 
