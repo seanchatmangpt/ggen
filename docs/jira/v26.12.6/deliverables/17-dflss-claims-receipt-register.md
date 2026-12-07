@@ -16,7 +16,7 @@ decides; this page is its projection plus the court log.*
 | court evidence | `dflss-court-output.txt`, `dflss-court-report.json`, `dflss-census.tsv` (this directory) |
 | kernel | fmam `dist/fmam.wasm`, 105,599,593 B, sha256 `fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43`, loaded through `hosts/js/fmam_host.mjs` |
 | trees read | fmam `75c949f` · lith `ec82e4a` · tai `cf7d984` at court time (2026-12-07) |
-| claims graph | fmam `f95a392`, `claims.ttl` sha256 `344e0aabcdbd50ee…` — 100 claims · 27 receipts · 960 triples, conforms |
+| claims graph | fmam `842051e`, `claims.ttl` sha256 `807e904afbcb689b…` — 100 claims · 28 receipts · 969 triples, conforms; `claims.nq` in sync |
 | census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (86 rows: 79 literal lookups over 11 repos + 7 path checks) |
 | tools | python 3.9.6 · pyshacl 0.30.1 · rdflib 7.1.4 · Elixir 1.19.5 / OTP 28 · node v26.13.1 |
 
@@ -78,8 +78,9 @@ predicate on an injected population site (`dispatched=False shim=True empty=Fals
 
 ## 5. Census — where the essay's numbers are actually written
 
-`dflss-census.tsv`, 86 rows (79 literal lookups over 11 repos + 7 path checks). FOUND = the literal is written somewhere in the repo (a locator, not
-a standing); NO_LOCAL_RECEIPT = it is written nowhere.
+`dflss-census.tsv`, 86 rows (79 literal lookups over 11 repos + 7 path checks). FOUND = the literal
+is written somewhere in the repo (a locator, not a standing); NO_LOCAL_RECEIPT = it is written
+nowhere.
 
 | essay number | census verdict | where |
 |---|---|---|
@@ -113,19 +114,23 @@ the dispatched text plus one executed function — none of it is a run of the go
   this directory's gates): they printed `0xE532/0xE533/0xE534`, which lith names
   `StaleOrExpiredLease` / `SingleWriterConflict` / `ShaclAdmissionDenied` and fmam's p999 court
   names `GATE_P999_EXCEEDED` / `GATE_NO_SAMPLES` / `GATE_MUTANT_SURVIVED`; two red paths printed no
-  code. Re-minted to `0xE560..=0xE56D` and registered in `fmam docs/refusals.md` §5. The p999
+  code. Re-minted to the claims-model gate range (`0xE560..=0xE56E`) and registered in
+  `fmam docs/refusals.md` §5. The p999
   court's `0xE532` is the operator's assignment and is recorded as an open conflict, not changed.
 - **A destroyed-snapshot bug**: `fibo_snapshot_freshness_gate.py --refresh` wrote the snapshot in
   place before refusing a non-spec body. Flip proof on the same upstream: HEAD's gate
   `snapshot_intact=False`, fixed gate `snapshot_intact=True`.
 - **Courts**: `ops/claims-model/test_claims_gates.py`, 15 real-subprocess cases, wired into the
-  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667` and again at `f95a392`.
+  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`, `f95a392` and `842051e`.
 - The claims-graph README census was hand-quoted and wrong (60/22/541 vs 63/13/592 at HEAD);
   counts are now projected (`claims_register_project.py`). `claims.nq` was 31 triples stale,
   regenerated.
 - The court itself printed PASS four times over detail text that said REFUTED (S1.P4, S4, S6.G6,
   S6.G9) before those predicate bugs were fixed — recorded as fmam `ops/build-physics-lock.toml`
   O25-self.
+- `claims.nq` was 31 triples stale and its first regeneration carried one triple twice (rdflib keeps
+  one, rapper writes both). The projector now refuses a dump that is not line-for-line the graph
+  (`0xE56E CLAIMS_DUMP_DRIFT`, 3 courts in `test_claims_gates.py`, 18 in total).
 
 ## 8. Claims graph projection (essays 12–16)
 
@@ -134,7 +139,7 @@ from the graph, not from this page. Tally: 34 claims — 7 RECEIPTED · 2 DERIVE
 UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 
 <!-- PROJECTED from fmam ops/claims-model/claims.ttl by claims_register_project.py - do not edit by hand. -->
-<!-- subject: claims.ttl sha256 344e0aabcdbd50ee · 100 claims · 27 receipts · 960 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 4 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
+<!-- subject: claims.ttl sha256 807e904afbcb689b · 100 claims · 28 receipts · 969 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 4 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
 | essay | claim | standing | asserted value | measured / derived | receipt | note |
 |---|---|---|---|---|---|---|
 | Essay12 | `C-bench-suite` | UNVERIFIED | five conservation-first benchmarks are measured: eta_seam, verification overhead and false-admission, burn-in half-life, time-to-verified-proof, human-intervention ratio |  | `R-court` | only benchmark 2 has receipts (cl:R-fmam-verify, cl:R-witness-mint); 1, 3 and 5 have no measurement, and CTQ-E1's own three limits are jointly unsatisfiable (cl:C-ctqe1-limits) |
@@ -163,7 +168,7 @@ UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 | Essay15 | `C-foldover` | REFUTED | a 2-run fold-over probe isolates the offending 2FI pair | a full sign reversal (16 -> 32 runs) keeps the identical defining relation - all 7 words have even length; de-aliasing a chain needs a follow-up fraction with a different defining relation | `R-kernel-doe`, refuted by `R-kernel-doe` | None |
 | Essay15 | `C-j07-pass` | NOT-IN-CODE | J-07 PASS (Zero-Fastener): AoQ1 -> SharedArrayBuffer -> DuckDB-Wasm / WebGPU typed views |  | `R-census` | spec only; j07_aoq1_surface.toml declares status = PASS_ZERO_FASTENER for unbuilt code. The underlying full-suite defect is receipted open in ash_surface docs/zod-port/receipts/lane-17.md (Channel.__struct__/0 undefined) |
 | Essay15 | `C-mldsa-3309` | RECEIPTED | an ML-DSA-65 raw signature is 3,309 bytes; the 352B trailer binds it detached at lease settlement | assert.equal(sig.sig_bytes, 3309) in fmam's browser court - an assertion in the repo; the suite was not run this session | `R-sig-3309` | None |
-| Essay15 | `C-reticle-codes` | REFUTED | the reticle's refusals 0xE538 (scope drift) and 0xE539 (fastener delta) identify their gates | lith refusal.ttl: 0xE538 = FrozenBuildBudgetMiss, 0xE539 = VacuityCourtFailure; the CTQ codes resolve to RefusedBadEnvelope (0xE502), FmamExecutionError (0xE508), ShaclAdmissionDenied (0xE534), ReplayNullifierCollision (0xE536) | `R-lith-registry`, refuted by `R-lith-registry` | lith's own on-disk reticle carries the same two collisions (court S4.F4); free lith-local codes: 0xE537 0xE53B 0xE53C 0xE53D 0xE53E |
+| Essay15 | `C-reticle-codes` | REFUTED | the reticle's refusals 0xE538 (scope drift) and 0xE539 (fastener delta) identify their gates | lith refusal.ttl: 0xE538 = FrozenBuildBudgetMiss, 0xE539 = VacuityCourtFailure; the CTQ codes resolve to RefusedBadEnvelope (0xE502), FmamExecutionError (0xE508), ShaclAdmissionDenied (0xE534), ReplayNullifierCollision (0xE536) | `R-court-rerun`, `R-lith-registry`, refuted by `R-lith-registry` | lith's own on-disk reticle carried the same two collisions until lith 7a4055e, which minted 0xE537 ExploitScopeDrift and 0xE53B DfmaFastenerDetected canonical in refusal.ttl (court re-run 2026-12-07, S4.F4). The essay's reticle is unchanged and still collides. Free lith-local codes now: 0xE53C 0xE53D 0xE53E |
 | Essay15 | `C-rle-floors` | RECEIPTED | repeated RLE decode hits 74.7-80.6 GiB/s (1 core) | 74.798 / 77.391 / 80.701 GiB/s (decode/repeated, decode_body/repeated, rle_decode/repeated/w4) | `R-avec-floors` | None |
 | Essay15 | `C-shacl-nonvacuous` | RECEIPTED | SprintWorkItemShape refuses unbillable scope drift (0xE538) and a positive fastener delta (0xE539) | pyshacl: 2 conformant work items conform, 4 violating items are refused with the stated codes - and an item not typed pplan:Step is never checked (sh:targetClass scope) | `R-court` | None |
 | Essay16 | `C-gov-burst` | REFUTED | Factor F (+1): 128 bursty lanes plus a kill storm | dispatch_wave is Enum.map_reduce with a blocking await per lane - concurrency 1 at every factor level (court S6.G7) | `R-court`, refuted by `R-court` | None |
@@ -199,10 +204,27 @@ cd ~/fmam/ops/claims-model && /usr/bin/python3 -m unittest test_claims_gates -v 
 Exit 1 from the court is the honest result while any claim above stands refuted; exit 2 means the
 court itself could not run and nothing it printed is evidence.
 
+## 11. Addendum — re-run after lith 7a4055e
+
+The lith owner acted on §4 within hours. `dflss-court-output-rerun-lith-7a4055e.txt` is the same
+court re-run against lith `7a4055e` (the reticle file carried uncommitted edits at read time —
+in-flight, discounted):
+
+- **Closed:** S4.F4 — the reticle's two shape and ban codes are now `0xE537 ExploitScopeDrift` and
+  `0xE53B DfmaFastenerDetected`, both canonical in lith's `refusal.ttl`; the essay's per-CTQ hex
+  codes were dropped ("a QFD column is a priority weight, not a refusal"). Free lith-local codes
+  are now `0xE53C`, `0xE53D`, `0xE53E`.
+- **Open:** S3.K15 — the comment "ranking unchanged" is still in the reticle; the kernel ranks
+  CTQ-5 #2 and CTQ-6 #3.
+- Everything else is line-for-line identical: 23 pass, 16 refuted, 6 findings, 0 broken or blocked.
+
+The essay's own reticle (`dflss-exploit-27-1.ttl` here) is unchanged and still carries both
+collisions — it is the preserved dispatch, not lith's law.
+
 ## See Also
 
 - `13-dflss-exploit-charter.md`, `14-dflss-control-artifacts-qfd-dfma-l16.md`,
   `15-dflss-mechanical-lock-and-reticle.md`, `16-tai-vsm-governor-j07-exec-brief.md` (the subjects)
 - `dflss-exploit-27-1.ttl`, `doe_l16_adversarial.toml` (executable copies, as dispatched)
-- fmam `f95a392`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
+- fmam `842051e`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
   `docs/refusals.md` §5, `ops/build-physics-lock.toml` O25 / O25-self
