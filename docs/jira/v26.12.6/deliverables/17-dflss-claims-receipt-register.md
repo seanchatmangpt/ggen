@@ -2,11 +2,12 @@
 
 Standing: PARTIAL
 
-*Court exit 1 (`0xE56B DFLSS_CLAIM_REFUTED`), corrected run: 23 claims pass · 15 refuted · 8
-findings · 0 broken or blocked. The court is healthy (every positive control refused); the artifacts
-as dispatched do not fully hold. Register for deliverables `12`–`16`. The claims graph `fmam
-ops/claims-model/claims.ttl` decides; this page is its projection plus the court log. One of the
-first run's 16 refutations was wrong and is withdrawn - see addendum 2.*
+*Court exit 1 (`0xE56B DFLSS_CLAIM_REFUTED`), latest run (lith `ac9610a`): 23 claims pass · 14
+refuted · 8 findings · 0 broken or blocked. The court is healthy (every positive control refused);
+the artifacts as dispatched do not fully hold. Register for deliverables `12`–`16`. The claims
+graph `fmam ops/claims-model/claims.ttl` decides; this page is its projection plus the court log.
+One of the first run's 16 refutations was wrong and is withdrawn (addendum 2); lith has since
+closed the one item that was open in its tree (addendum 3).*
 
 ## 1. Subjects and commands
 
@@ -15,10 +16,11 @@ first run's 16 refutations was wrong and is withdrawn - see addendum 2.*
 | essays (as dispatched) | `12`–`16` in this directory; ggen `cf624f3f8` (`preserve/sweep-2026-12-06`) |
 | court, first run | `/usr/bin/python3 dflss_reticle_court.py --report dflss-court-report.json` → exit 1 (23 pass · 16 refuted · 6 findings; row S7.A2 wrong) |
 | court, corrected run | `/usr/bin/python3 dflss_reticle_court.py --probe /tmp/dflss_probe.json --report dflss-court-report-corrected.json` → exit 1 (23 pass · 15 refuted · 8 findings) |
-| court evidence | `dflss-court-output.txt`, `dflss-court-output-rerun-lith-7a4055e.txt`, `dflss-court-output-corrected.txt` and their reports, `dflss-census.tsv` (this directory) |
+| court, at lith `ac9610a` | same command, `--report dflss-court-report-lith-ac9610a.json` → exit 1 (23 pass · 14 refuted · 8 findings) |
+| court evidence | `dflss-court-output.txt`, `dflss-court-output-rerun-lith-7a4055e.txt`, `dflss-court-output-corrected.txt`, `dflss-court-output-lith-ac9610a.txt` and their reports, `dflss-census.tsv` (this directory) |
 | kernel | fmam `dist/fmam.wasm`, 105,599,593 B, sha256 `fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43`, loaded through `hosts/js/fmam_host.mjs` |
 | trees read | fmam `75c949f` · lith `ec82e4a` · tai `cf7d984` at court time (2026-12-07) |
-| claims graph | fmam `2c948195`, `claims.ttl` sha256 `1e5729611b6a208f…` — 101 claims · 30 receipts · 994 triples, conforms; `claims.nq` in sync |
+| claims graph | fmam `74f760e`, `claims.ttl` sha256 `d72077dc9333a20c…` — 101 claims · 31 receipts · 1002 triples, conforms; `claims.nq` in sync |
 | census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (86 rows: 79 literal lookups over 11 repos + 7 path checks) |
 | tools | python 3.9.6 · pyshacl 0.30.1 · rdflib 7.1.4 · Elixir 1.19.5 / OTP 28 · node v26.13.1 |
 
@@ -126,7 +128,7 @@ the dispatched text plus one executed function — none of it is a run of the go
   place before refusing a non-spec body. Flip proof on the same upstream: HEAD's gate
   `snapshot_intact=False`, fixed gate `snapshot_intact=True`.
 - **Courts**: `ops/claims-model/test_claims_gates.py`, 15 real-subprocess cases, wired into the
-  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`, `f95a392` and `842051e`.
+  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`, `f95a392`, `842051e` and every commit since.
 - The claims-graph README census was hand-quoted and wrong (60/22/541 vs 63/13/592 at HEAD);
   counts are now projected (`claims_register_project.py`). `claims.nq` was 31 triples stale,
   regenerated.
@@ -255,10 +257,17 @@ repo root. It is `docs/errc-lock.toml` and was on disk all along.
 corrected statement is in `dflss-exploit-2027.ttl:103-107`; the court's S3.K15 keeps firing until
 that comment is fixed.
 
+## 13. Addendum 3 — lith closed the last open item
+
+At lith `ac9610a` (on its remote) the parenthetical in `ontology/dflss-exploit-27-1.ttl:9-12` reads
+"...and the ranking changed: the essay had CTQ-5 and CTQ-6 swapped". The court's S3.K15 no longer
+fires. Fourth run: 23 pass · 14 refuted · 8 findings · 0 broken or blocked
+(`dflss-court-output-lith-ac9610a.txt`). Nothing from this court is open in lith.
+
 ## See Also
 
 - `13-dflss-exploit-charter.md`, `14-dflss-control-artifacts-qfd-dfma-l16.md`,
   `15-dflss-mechanical-lock-and-reticle.md`, `16-tai-vsm-governor-j07-exec-brief.md` (the subjects)
 - `dflss-exploit-27-1.ttl`, `doe_l16_adversarial.toml` (executable copies, as dispatched)
-- fmam `2c948195`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
+- fmam `74f760e`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
   `docs/refusals.md` §5, `ops/build-physics-lock.toml` O25 / O25-self
