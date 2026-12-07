@@ -57,15 +57,16 @@ hits were test-fixture passwords and env-var config reads.
 
 A repo with no origin cannot be pushed anywhere, and a third-party origin must not be pushed to. For
 every such repo `bundle_archive.py` writes one file under `~/preservation-bundles/2026-12-07/` and
-proves it: 58 full bundles (no origin - cloned back, every ref fetched, HEAD and commit count compared
-with the source), 49 segment bundles (has an origin - `git bundle verify`), 14 patch series (shallow
-clones - reverse-apply checked against an index loaded from HEAD), and 6 already on a remote. 127
-repos, 2.7 GiB, 0 failed. It is on the same disk as the repos: it protects against repo damage, not
-disk loss.
+proves it: 58 full bundles (no origin - cloned back, every ref fetched, HEAD and commit count
+compared with the source), 49 segment bundles (has an origin - `git bundle verify`), 14 patch series
+(shallow clones - reverse-apply checked against an index loaded from HEAD), and 6 already on a
+remote. 127 repos, 2.7 GiB, 0 failed. It is on the same disk as the repos: it protects against repo
+damage, not disk loss.
 
 Two things the first archive run got wrong, both caught by its own proofs: a shallow clone cannot be
-bundled standalone (cloning the bundle fails at the grafted parent), and "everything after the shallow
-boundary" is not the local work (one repo produced a 586-commit series for a single local commit).
+bundled standalone (cloning the bundle fails at the grafted parent), and "everything after the
+shallow boundary" is not the local work (one repo produced a 586-commit series for a single local
+commit).
 
 ## Lessons this pass paid for
 
