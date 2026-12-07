@@ -2,21 +2,23 @@
 
 Standing: PARTIAL
 
-*Court exit 1 (`0xE56B DFLSS_CLAIM_REFUTED`): 23 claims pass · 16 refuted · 6 findings · 0 broken or
-blocked. The court is healthy (every positive control refused); the artifacts as dispatched do not
-fully hold. Register for deliverables `12`–`16`. The claims graph `fmam ops/claims-model/claims.ttl`
-decides; this page is its projection plus the court log.*
+*Court exit 1 (`0xE56B DFLSS_CLAIM_REFUTED`), corrected run: 23 claims pass · 15 refuted · 8
+findings · 0 broken or blocked. The court is healthy (every positive control refused); the artifacts
+as dispatched do not fully hold. Register for deliverables `12`–`16`. The claims graph `fmam
+ops/claims-model/claims.ttl` decides; this page is its projection plus the court log. One of the
+first run's 16 refutations was wrong and is withdrawn - see addendum 2.*
 
 ## 1. Subjects and commands
 
 | what | identity |
 |---|---|
 | essays (as dispatched) | `12`–`16` in this directory; ggen `cf624f3f8` (`preserve/sweep-2026-12-06`) |
-| court | `/usr/bin/python3 dflss_reticle_court.py --report dflss-court-report.json` → exit 1 |
-| court evidence | `dflss-court-output.txt`, `dflss-court-report.json`, `dflss-census.tsv` (this directory) |
+| court, first run | `/usr/bin/python3 dflss_reticle_court.py --report dflss-court-report.json` → exit 1 (23 pass · 16 refuted · 6 findings; row S7.A2 wrong) |
+| court, corrected run | `/usr/bin/python3 dflss_reticle_court.py --probe /tmp/dflss_probe.json --report dflss-court-report-corrected.json` → exit 1 (23 pass · 15 refuted · 8 findings) |
+| court evidence | `dflss-court-output.txt`, `dflss-court-output-rerun-lith-7a4055e.txt`, `dflss-court-output-corrected.txt` and their reports, `dflss-census.tsv` (this directory) |
 | kernel | fmam `dist/fmam.wasm`, 105,599,593 B, sha256 `fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43`, loaded through `hosts/js/fmam_host.mjs` |
 | trees read | fmam `75c949f` · lith `ec82e4a` · tai `cf7d984` at court time (2026-12-07) |
-| claims graph | fmam `842051e`, `claims.ttl` sha256 `807e904afbcb689b…` — 100 claims · 28 receipts · 969 triples, conforms; `claims.nq` in sync |
+| claims graph | fmam `2c948195`, `claims.ttl` sha256 `1e5729611b6a208f…` — 101 claims · 30 receipts · 994 triples, conforms; `claims.nq` in sync |
 | census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (86 rows: 79 literal lookups over 11 repos + 7 path checks) |
 | tools | python 3.9.6 · pyshacl 0.30.1 · rdflib 7.1.4 · Elixir 1.19.5 / OTP 28 · node v26.13.1 |
 
@@ -36,11 +38,12 @@ python recompute in the court on the other.
   no-CTQ step and a positive fastener delta.
 - **The reticle shape is not vacuous**: 2 conformant work items conform; 4 violating items are
   refused with the stated codes.
-- The charter's stage budget sums to 57.2644 µs; `16 × 270 min = 72.0 h`; factor levels match the
-  essay text; response thresholds equal the reticle bounds (y5 250 µs, y4 0.001, y7 2.0).
+- The charter's stage budget sums to 57.2644 µs (0.46 % above its own 57 µs target - rounding);
+  sixteen runs of 270 minutes are 72.0 hours; factor levels match the essay text; response
+  thresholds equal the reticle bounds (y5 250 µs, y4 0.001, y7 2.0).
 - Wafer `0x0415` absolute scores, relative weights and ranks all equal the independent recompute.
 
-## 3. What is refuted (16 claims)
+## 3. What is refuted (15 claims)
 
 | court id | claim, as dispatched | measured | evidence |
 |---|---|---|---|
@@ -59,13 +62,13 @@ python recompute in the court on the other.
 | S6.G10 | hardened config y7 (tail ratio), y8 (orphaned PGIDs) | **neither is computed** by the governor | source read |
 | S6.G11 | "Chicago-school adversarial verification" | 1 test, **0 negative controls** — nothing drives `{:fail_closed, _}` | test block read |
 | S6.G12 | "unmodified real collaborators" | **7 of 9 aliased modules exist in no source file** (StarToml, Ocel2ArrowSink, LaneSupervisor, SeamWorker, Aleph.ArrowSlab/SeamPipeline/PmuCounter); tai declares no TOML dependency | `rg` over `tai` + `fmam` |
-| S7.A2 | CTQ-E1: p50 ≤ 57 µs, p99.9/p50 ≤ 2.0, USL 65 µs | 2.0 × 57.2644 = **114.53 µs > 65 µs**; jointly satisfiable only if **p50 ≤ 32.5 µs** | wafer `0x0201`, receipt `3452dc44…` |
 
 A court that cannot flip is not a court. Positive controls, all refused: wafer `0xE508` on a
 relationship value of 5 and on a malformed generator; pyshacl on 4 of 4 violating work items; the G6
-predicate on an injected population site (`dispatched=False shim=True empty=False`).
+predicate on an injected population site (`dispatched=False shim=True empty=False`); a computed
+witness satisfies CTQ-E1's three limits (S7.H11).
 
-## 4. Findings (6 — true, not refutations of a stated claim)
+## 4. Findings (8 — true, not refutations of a stated claim)
 
 | court id | finding |
 |---|---|
@@ -74,7 +77,9 @@ predicate on an injected population site (`dispatched=False shim=True empty=Fals
 | S4.F3 | Free lith-local codes: `0xE537`, `0xE53B`, `0xE53C`, `0xE53D`, `0xE53E`. |
 | S4.F4 | lith's own on-disk reticle carries the same two collisions (0xE538, 0xE539). |
 | S6.F13 | `tai/mix.exs` declares no TOML dependency — `StarToml.decode_file/1` cannot resolve. |
-| S7.F3 | For one-sided `Cpk ≥ 2.0` at USL 65 µs and p50 57.26 µs the process needs **σ ≤ 1.289 µs**. |
+| S7.F3 | The charter's six stage figures sum to 57.2644 µs — **0.26 µs (0.46 %) above its own `T_step ≤ 57 µs` target** (rounding in the essay). |
+| S7.F4 | **CTQ-E1's three limits are consistent, and the `p99.9/p50 ≤ 2.0` limit is dead at the charter's own p50:** at p50 = 57.26 µs the 65 µs USL admits p99.9 up to 65 µs (ratio 1.135); the 2.0 limit can bind only while **p50 < 32.5 µs** (65 / 2). A computed witness satisfies all three: p50 = 57 µs, p99.9 = 65 µs, ratio 1.140 (S7.H11). |
+| S7.F5 | For one-sided `Cpk ≥ 2.0` at USL 65 µs and p50 57.26 µs the process needs **σ ≤ 1.289 µs**. |
 
 ## 5. Census — where the essay's numbers are actually written
 
@@ -97,7 +102,7 @@ nowhere.
 | wasm4pm 8.7 µs / 115M events/s · graphlaw 340 ns · planlaw 18.4 ns | W01, W02, G01, P01 NO_LOCAL_RECEIPT | written in no repo |
 | `Tai.ViableCliGovernor`, `Tai.PortReaper` | T01, T02 FOUND | `tai/bin/viable_cli_governor.exs:16`, `tai/test/viable_cli_governor_test.exs:241` |
 | `StarToml`, `Ocel2ArrowSink`, `SeamWorker`, `LaneSupervisor` | T03, T04, T05 NO_LOCAL_RECEIPT | exist nowhere |
-| sac-f4 ERRC lock and gap census | E05, E07 ABSENT | `lith/errc-lock.toml` and `lith/docs/errc-gaps-census.md` are not on disk; the gap wave is parked (`docs/home-harvest-lock.toml:263`) |
+| sac-f4 ERRC lock and gap census | E05, E07 ABSENT | **E05's path was wrong:** the lock is `lith/docs/errc-lock.toml` (written 2026-12-06 22:53, landed in lith `9546b57`), not the repo root. `docs/errc-gaps-census.md` never existed: the gap wave is a parked script and has not launched (confirmed by the owner) |
 
 ## 6. Reading the governor findings
 
@@ -135,11 +140,11 @@ the dispatched text plus one executed function — none of it is a run of the go
 ## 8. Claims graph projection (essays 12–16)
 
 Projected from fmam `ops/claims-model/claims.ttl` by `claims_register_project.py`; standing is read
-from the graph, not from this page. Tally: 34 claims — 7 RECEIPTED · 2 DERIVED · 11 REFUTED · 11
+from the graph, not from this page. Tally: 35 claims — 7 RECEIPTED · 3 DERIVED · 11 REFUTED · 11
 UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 
 <!-- PROJECTED from fmam ops/claims-model/claims.ttl by claims_register_project.py - do not edit by hand. -->
-<!-- subject: claims.ttl sha256 807e904afbcb689b · 100 claims · 28 receipts · 969 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 4 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
+<!-- subject: claims.ttl sha256 1e5729611b6a208f · 101 claims · 30 receipts · 994 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 5 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
 | essay | claim | standing | asserted value | measured / derived | receipt | note |
 |---|---|---|---|---|---|---|
 | Essay12 | `C-bench-suite` | UNVERIFIED | five conservation-first benchmarks are measured: eta_seam, verification overhead and false-admission, burn-in half-life, time-to-verified-proof, human-intervention ratio |  | `R-court` | only benchmark 2 has receipts (cl:R-fmam-verify, cl:R-witness-mint); 1, 3 and 5 have no measurement, and CTQ-E1's own three limits are jointly unsatisfiable (cl:C-ctqe1-limits) |
@@ -148,7 +153,8 @@ UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 | Essay13 | `C-abi-aligned` | RECEIPTED | G1: align 0xE501..0xE507 verbatim with fmam-abi | already EXECUTED per lith ops/BLOCKED.md:20 (ruling 2) - the gate item is done, not pending | `R-lith-blocked` | None |
 | Essay13 | `C-c6-800m` | REFUTED | G2: close cgap C6 DRed (>= 800M facts/s) | 248.06M (b05) / 323.84M (git-11) facts/s - typed FAIL in cgap's own DMADV rollup | `R-cgap-c6`, refuted by `R-cgap-c6` | None |
 | Essay13 | `C-cpk2` | UNVERIFIED | Cpk >= 2.0 across all cross-product execution seams |  |  | no seam dataset exists; at USL 65 us and p50 57.26 us it needs sigma <= 1.289 us |
-| Essay13 | `C-ctqe1-limits` | REFUTED | CTQ-E1: T_step <= 57 us, p99.9/p50 <= 2.0, USL 65 us sweep | 2.0 x 57.2644 = 114.53 us > 65 us; at p50 57.26 us the USL allows p99.9/p50 <= 1.135; all three hold only if p50 <= 32.5 us | `R-wafer-arith`, refuted by `R-wafer-arith` | a tolerance-allocation error, not a measurement: three limits of one CTQ contradict |
+| Essay13 | `C-ctqe1-limits` | DERIVED | CTQ-E1: T_step <= 57 us, p99.9/p50 <= 2.0, USL 65 us sweep - three limits of one CTQ | derivation: consistent, not contradictory: with p50 = 57.00 us and p99.9 = 65.00 us, p50 <= 57 holds, p99.9 <= 65 holds and 65 / 57 = 1.140 <= 2.0 holds (court S7.H11, a computed witness) | `R-court-corrected` | This claim first stood REFUTED - 'jointly satisfiable only if p50 <= 32.5 us' - on the court's S7.A2. That was wrong, and the lith owner refuted it (sac-f4, 2026-12-07): p99.9/p50 <= 2.0 is an upper bound on a ratio, not a requirement to use it. Corrected in the court and here; cl:C-ctqe1-ratio-dead records what the arithmetic does show. |
+| Essay13 | `C-ctqe1-ratio-dead` | REFUTED | CTQ-E1's p99.9/p50 <= 2.0 limit can bind at the charter's own operating point | at p50 = 57.26 us the 65 us USL admits p99.9 up to 65 us, a ratio of 1.135; the 2.0 limit is the tighter one only while p50 < 32.5 us (65 / 2). Redundancy, not contradiction | `R-court-corrected`, refuted by `R-court-corrected` | not an essay sentence - the reading the first court gave the essay's three limits, recorded so the correction is auditable (court S7.F4) |
 | Essay13 | `C-estate-velocities` | UNVERIFIED | cgap 6.00 ns and 4.35M receipts/s ; wasm4pm 8.7 us at 115M events/s ; graphlaw 340 ns/node ; planlaw POWL hook 18.4 ns |  | `R-census` | 8.7 us / 115M / 340 ns / 18.4 ns appear in no repo (census W01, W02, G01, P01); 6.00 ns and 4.35M appear in cgap audit docs that carry an ERRATA about them |
 | Essay13 | `C-fp-baseline` | UNVERIFIED | two-stage fixed point blake3:b7f6b3c9... ; 199 byte-identical files ; 69 shim_court non-vacuity cases ; 553+ workspace tests |  | `R-census` | no repo stores the digest or the 69 / 553 counts (census L01, L03, L04 - the only 553 hit is the essay itself). Receipted nearby: 204 files byte-identical (cl:R-fixedpoint, 2026-12-06). A file count is a live output: re-read before citing |
 | Essay13 | `C-g3-submission` | HUMAN-ONLY | G3: DSIP / SBIR submission Jan 6 2027 ; proof briefs reach buyers, counsel and TPOCs |  |  | submission and every outreach to a buyer, TPOC, counsel or auditor are human-only. Sessions build and verify the artifacts; they do not submit, schedule or contact |
@@ -157,7 +163,7 @@ UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 | Essay13 | `C-seam-nums` | UNVERIFIED | fmam_verify 5.33 us / 4 KiB .aod seal 31.96 us / AoQ1 batch-64 frame 19.61 us |  | `R-census` | 5.33: no receipt (receipted nearby: 336 us for 50 verifies including host, cl:R-fmam-verify); 31.96: fmam burnin b20 cell carries audit_class CONFLICTED; 19.61: written nowhere in fmam (census F01-F03) |
 | Essay13 | `C-simd-floors` | UNVERIFIED | scan 64.8 GiB/s with 0 NIF allocs ; 1-core SIMD Mask 26.97 GiB/s ; 12-P-core SIMD Mask ~320+ GiB/s ; PAYLOAD-SUM 64.8-65.6 GiB/s |  | `R-census` | none of 26.97 / 64.8 / 65.6 / 320+ / PAYLOAD-SUM appears in avec (census A01, A04-A06, A09); BENCH_FLOORS mask_min_gbps 75.2-77.9 is a different metric |
 | Essay13 | `C-sloc-cap` | RECEIPTED | G1: res:pendingSlocCap <= 6,221 | 6125 (cap satisfied; the burn-down target of 0 is not reached) | `R-lith-residue` | None |
-| Essay13 | `C-stage-sum` | DERIVED | cross-product step budget <= 57 us (6 ns + 340 ns + 18.4 ns + 31.96 us + 19.61 us + 5.33 us) | derivation: 0.006 + 0.340 + 0.0184 + 31.96 + 19.61 + 5.33 us = 57.2644 us (wafer DuckDB 0x0201; the court's python recompute agrees) | `R-wafer-arith` | the SUM holds; the six inputs themselves are unreceipted (cl:C-seam-nums) |
+| Essay13 | `C-stage-sum` | DERIVED | cross-product step budget <= 57 us (6 ns + 340 ns + 18.4 ns + 31.96 us + 19.61 us + 5.33 us) | derivation: 0.006 + 0.340 + 0.0184 + 31.96 + 19.61 + 5.33 us = 57.2644 us (wafer DuckDB 0x0201; the court's python recompute agrees) | `R-wafer-arith` | the SUM holds; the six inputs themselves are unreceipted (cl:C-seam-nums). The sum is 0.2644 us (0.46 %) above the charter's own T_step <= 57 us target - rounding in the essay (court S7.F3) |
 | Essay14 | `C-dfma-pass` | UNVERIFIED | J-01..J-06 PASS (Zero-Fastener): 0 allocs, < 25 ns and < 60 ns binds |  | `R-court` | no seam measurement exists; wafer 0x0438 refuses an efficiency index without t_assembly (0xE502, court S2.H6); J-07's PASS_ZERO_FASTENER is declared by a spec for unbuilt code |
 | Essay14 | `C-l16-chains` | REFUTED | 2FIs alias in 3 confounding chains / 3 aliased 2FI contrast columns | 7 three-member chains: AB=CE=FG; AC=BE=DG; AD=CG=EF; AE=BC=DF; AF=BG=DE; AG=BF=CD; BD=CF=EG | `R-kernel-doe`, refuted by `R-kernel-doe` | None |
 | Essay14 | `C-l16-design` | RECEIPTED | L16 2^(7-3): E=ABC, F=BCD, G=ACD ; resolution IV ; I = ABCE = BCDF = ACDG = ADEF = BDEG = CEFG = ABFG |  | `R-kernel-doe` | kernel 0x0432 == independent python recompute == the TOML matrix == the essay's Elixir generator (court S2.K7-K9, S5.T2-T6, S6.G4-G5) |
@@ -221,10 +227,38 @@ in-flight, discounted):
 The essay's own reticle (`dflss-exploit-27-1.ttl` here) is unchanged and still carries both
 collisions — it is the preserved dispatch, not lith's law.
 
+## 12. Addendum 2 — one refutation withdrawn
+
+The lith owner triaged the five findings
+(`~/lith/docs/essays/2026-12-07-dflss-court-findings-claims.md`): four confirmed, one refuted as
+stated. The refuted one was mine.
+
+**What the first court printed (S7.A2, REFUTED):** CTQ-E1's three limits (`T_step ≤ 57 µs`,
+`p99.9/p50 ≤ 2.0`, USL 65 µs) were "jointly satisfiable only if p50 ≤ 32.5 µs", from
+2.0 × 57.26 = 114.5 µs > 65 µs.
+
+**Why it is wrong:** `p99.9/p50 ≤ 2.0` is an upper bound on a ratio, not a requirement to use it.
+With p50 = 57 µs and p99.9 = 65 µs all three limits hold (ratio 1.140). The three limits are
+consistent. What the arithmetic does show is redundancy: the tail may use min(2 × p50, 65), so the
+ratio limit is the tighter one only below p50 = 32.5 µs. The first run printed the mirror of that.
+
+**Corrected:** the row is now a finding (S7.F4) with a computed witness (S7.H11), and the court's
+count is 23 pass · 15 refuted · 8 findings. In the claims graph `C-ctqe1-limits` is DERIVED (the
+witness is its derivation) and a new `C-ctqe1-ratio-dead` carries what the arithmetic shows.
+The first run's log is kept unchanged as the record of that run.
+
+The same triage found a second error of mine in §5: the census looked for lith's ERRC lock at the
+repo root. It is `docs/errc-lock.toml` and was on disk all along.
+
+**Still open in lith after the triage, one item:** the parenthetical in
+`ontology/dflss-exploit-27-1.ttl:9-11` still reads "ranking unchanged" at lith `e2d021f`. The
+corrected statement is in `dflss-exploit-2027.ttl:103-107`; the court's S3.K15 keeps firing until
+that comment is fixed.
+
 ## See Also
 
 - `13-dflss-exploit-charter.md`, `14-dflss-control-artifacts-qfd-dfma-l16.md`,
   `15-dflss-mechanical-lock-and-reticle.md`, `16-tai-vsm-governor-j07-exec-brief.md` (the subjects)
 - `dflss-exploit-27-1.ttl`, `doe_l16_adversarial.toml` (executable copies, as dispatched)
-- fmam `842051e`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
+- fmam `2c948195`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
   `docs/refusals.md` §5, `ops/build-physics-lock.toml` O25 / O25-self

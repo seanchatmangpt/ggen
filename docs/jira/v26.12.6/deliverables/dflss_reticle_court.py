@@ -619,13 +619,29 @@ end
     print("\n== S7 charter tolerance arithmetic")
     stage = [0.006, 0.340, 0.0184, 31.96, 19.61, 5.33]
     total = sum(stage)
-    C.claim("S7.A1 charter stage budget sums to '<= 57 us'", abs(total - 57.2644) < 1e-9, f"{total:.4f} us")
-    C.claim("S7.A2 CTQ-E1 limits are jointly satisfiable (p50 <= 57.26 us, p99.9/p50 <= 2.0, p99.9 USL 65 us)",
-            2.0 * total <= 65.0,
-            f"2.0 x {total:.4f} = {2.0 * total:.2f} us > 65 us; the USL implies p99.9/p50 <= {65.0 / total:.3f}; "
-            f"both hold only if p50 <= {65.0 / 2.0:.2f} us")
-    C.finding("S7.F3 sigma budget for Cpk >= 2.0 one-sided at USL 65 us",
-              f"sigma <= (65 - {total:.2f}) / 6 = {(65.0 - total) / 6.0:.3f} us")
+    T_STEP, USL, RATIO = 57.0, 65.0, 2.0
+    C.claim("S7.A1 charter stage budget: the six stage figures sum to 57.2644 us",
+            abs(total - 57.2644) < 1e-9, f"{total:.4f} us")
+    C.finding("S7.F3 the sum exceeds the charter's own T_step <= 57 us target",
+              f"by {total - T_STEP:.4f} us ({100 * (total - T_STEP) / T_STEP:.2f} %) - rounding in the essay, "
+              f"not a measurement")
+    # The first version of this section printed S7.A2 as REFUTED - "the three CTQ-E1 limits are jointly
+    # satisfiable only if p50 <= 32.5 us". That was wrong, and the lith owner refuted it (sac-f4,
+    # 2026-12-07): p99.9/p50 <= 2.0 is an UPPER bound on a ratio, not a requirement to use it. With
+    # p50 = 57 us and p99.9 = 65 us all three limits hold (ratio 1.14). What the arithmetic shows is
+    # redundancy, not contradiction: for a given p50 the tail may use min(2 x p50, USL), so the ratio
+    # limit is the tighter one only while p50 < USL / 2 = 32.5 us. A witness is computed, not asserted.
+    p50_w = min(total, T_STEP)
+    p999_w = min(RATIO * p50_w, USL)
+    witness_ok = p50_w <= T_STEP and p999_w <= USL and p999_w / p50_w <= RATIO
+    C.health("S7.H11 a witness satisfies all three CTQ-E1 limits (computed)",
+             witness_ok, f"p50 = {p50_w:.2f} us, p99.9 = {p999_w:.2f} us, ratio {p999_w / p50_w:.3f}")
+    ratio_cap = min(RATIO * total, USL) / total
+    C.finding("S7.F4 CTQ-E1's three limits are consistent; the p99.9/p50 <= 2.0 limit is dead at the charter's own p50",
+              f"at p50 = {total:.2f} us the {USL:.0f} us USL admits p99.9 up to {min(RATIO * total, USL):.2f} us "
+              f"(ratio {ratio_cap:.3f}); the 2.0 limit can bind only while p50 < {USL / RATIO:.1f} us (65 / 2)")
+    C.finding("S7.F5 sigma budget for Cpk >= 2.0 one-sided at USL 65 us",
+              f"sigma <= (65 - {total:.2f}) / 6 = {(USL - total) / 6.0:.3f} us")
 
     kinds = [k for k, _, _ in C.rows]
     n_pass, n_ref, n_find = kinds.count("PASS"), kinds.count("REFUTED"), kinds.count("FINDING")

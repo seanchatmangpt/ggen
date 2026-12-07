@@ -1,0 +1,185 @@
+{
+ "doe": {
+  "defining_relation": [
+   "I = +ABCE",
+   "I = +BCDF",
+   "I = +ADEF",
+   "I = +ACDG",
+   "I = +BDEG",
+   "I = +ABFG",
+   "I = +CEFG"
+  ],
+  "foldover_defining_relation": [
+   "I = +ABCE",
+   "I = +BCDF",
+   "I = +ADEF",
+   "I = +ACDG",
+   "I = +BDEG",
+   "I = +ABFG",
+   "I = +CEFG"
+  ],
+  "foldover_runs": 32,
+  "receipt_blake3": "25e25263046262fe36534ee064af0a9eb4d64a5070926985a006651d3366eb56",
+  "twofi_chains": [
+   [
+    "AB",
+    "CE",
+    "FG"
+   ],
+   [
+    "AC",
+    "BE",
+    "DG"
+   ],
+   [
+    "AD",
+    "CG",
+    "EF"
+   ],
+   [
+    "AE",
+    "BC",
+    "DF"
+   ],
+   [
+    "AF",
+    "BG",
+    "DE"
+   ],
+   [
+    "AG",
+    "BF",
+    "CD"
+   ],
+   [
+    "BD",
+    "CF",
+    "EG"
+   ]
+  ]
+ },
+ "exit": 1,
+ "hoq": {
+  "absolute": [
+   280,
+   202,
+   368,
+   308,
+   324,
+   310
+  ],
+  "rank": [
+   5,
+   6,
+   1,
+   4,
+   2,
+   3
+  ],
+  "receipt_blake3": "1f5908d51270b325f082882023d6d390f1d3c1d5d584ecbb730c9d255b0548ab",
+  "relative": [
+   0.15625,
+   0.11272321428571429,
+   0.20535714285714285,
+   0.171875,
+   0.18080357142857142,
+   0.17299107142857142
+  ],
+  "total": 1792
+ },
+ "registry": {
+  "collisions": [
+   "0xE538=FrozenBuildBudgetMiss",
+   "0xE539=VacuityCourtFailure"
+  ],
+  "ctq_codes": [
+   "CTQ_1->0xE502=RefusedBadEnvelope",
+   "CTQ_2->0xE508=FmamExecutionError",
+   "CTQ_3->0xE511=UNREGISTERED",
+   "CTQ_4->0xE521=UNREGISTERED",
+   "CTQ_5->0xE534=ShaclAdmissionDenied",
+   "CTQ_6->0xE536=ReplayNullifierCollision"
+  ],
+  "free_lith_local": [
+   "0xE53C",
+   "0xE53D",
+   "0xE53E"
+  ]
+ },
+ "reticle_triples": 80,
+ "shacl": {
+  "conform-1": {
+   "codes": [],
+   "conforms": true
+  },
+  "conform-2": {
+   "codes": [],
+   "conforms": true
+  },
+  "untyped-work-item": {
+   "codes": [],
+   "conforms": true
+  },
+  "violate-both": {
+   "codes": [
+    "0xE538",
+    "0xE539"
+   ],
+   "conforms": false
+  },
+  "violate-ctq-outside-sh-in": {
+   "codes": [
+    "0xE538"
+   ],
+   "conforms": false
+  },
+  "violate-no-ctq": {
+   "codes": [
+    "0xE538"
+   ],
+   "conforms": false
+  },
+  "violate-positive-fastener-delta": {
+   "codes": [
+    "0xE539"
+   ],
+   "conforms": false
+  }
+ },
+ "shacl_lith": {
+  "lith-conform": {
+   "codes": [],
+   "conforms": true
+  },
+  "lith-fastener-delta": {
+   "codes": [
+    "0xE53B"
+   ],
+   "conforms": false
+  },
+  "lith-no-ctq": {
+   "codes": [
+    "0xE537"
+   ],
+   "conforms": false
+  }
+ },
+ "standing": "FAIL",
+ "subjects": {
+  "date": "2026-12-07",
+  "fmam": "db059c9",
+  "lith": "e2d021f",
+  "tai": "cf7d984"
+ },
+ "summary": {
+  "broken_or_blocked": 0,
+  "findings": 8,
+  "pass": 23,
+  "refuted": 15
+ },
+ "wafer": {
+  "bytes": 105599593,
+  "path": "/Users/sac/fmam/dist/fmam.wasm",
+  "sha256": "fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43"
+ }
+}

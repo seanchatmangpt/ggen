@@ -117,7 +117,7 @@ EXISTENCE = [
     ("E02", "lith/ontology/residue.ttl", "residue ledger (pendingSlocCap)"),
     ("E03", "lith/ontology/workspace.ttl", "charter authority"),
     ("E04", "lith/lith.toml", "charter authority"),
-    ("E05", "lith/errc-lock.toml", "sac-f4 ERRC lock"),
+    ("E05", "lith/docs/errc-lock.toml", "sac-f4 ERRC lock"),   # the first path was the repo root: ABSENT was wrong
     ("E06", "lith/docs/errc-census.md", "sac-f4 ERRC census"),
     ("E07", "lith/docs/errc-gaps-census.md", "gap-wave census"),
 ]
