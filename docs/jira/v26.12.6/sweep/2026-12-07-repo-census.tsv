@@ -216,7 +216,7 @@
 /Users/sac/frozen-duckdb	master	0	0	0
 /Users/sac/full-stack-rubric	main	0	0	1
 /Users/sac/gcp-mcp	main	0	0	1
-/Users/sac/ggen	main	0	0	35
+/Users/sac/ggen	main	0	0	39
 /Users/sac/ggen_igniter	main	0	0	0
 /Users/sac/ggen-create	feat/rust-dspy-kernel-20260812	0	0	0
 /Users/sac/ggen-ecosystem	main	0	0	0
@@ -319,7 +319,7 @@
 /Users/sac/knowtro	v3	0	0	0
 /Users/sac/koala-planner	main	0	0	0
 /Users/sac/linkedin-public-canon	main	0	0	0
-/Users/sac/lith	main	60	29	0
+/Users/sac/lith	main	60	31	0
 /Users/sac/lsp-max	master	0	0	0
 /Users/sac/lsp-max/vendors/lsif-node	main	0	0	1
 /Users/sac/lsp-max/vendors/vscode-languageserver-node	main	0	0	1
@@ -461,7 +461,7 @@
 /Users/sac/yaml-cloud-clean	main	0	0	0
 /Users/sac/yaml-server	master	0	0	0
 /Users/sac/yawl	claude/oracle-cloud-ralph-loop-v7-oci	0	0	0
-/Users/sac/zcode-cli	main	66	15	0
+/Users/sac/zcode-cli	main	67	15	0
 /Users/sac/zod-to-from	main	0	0	1
 /Users/sac/zoe-yth-pwa	main	0	0	0
 /Users/sac/zoeapp	chore/dx-qol-testing	0	0	0

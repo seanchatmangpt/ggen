@@ -13,8 +13,9 @@ typed reason; the earlier copies lived in `/tmp` and were one reboot from being 
 | `2026-12-06-final-receipt.tsv` | 1131 | the 2026-12-05/06 sweeps: per repo — branch, status, HEAD, push result, note (460 distinct repos) |
 | `2026-12-07-repo-census.tsv` | 469 | read-only: branch, dirty count, untracked count, commits ahead of upstream |
 | `2026-12-07-unpushed-census.tsv` | 469 | read-only: commits reachable from HEAD and from no remote-tracking ref; remote owner; sweep class |
-| `2026-12-07-preserve-receipt.tsv` | 13 | this pass: 8 pushes `VERIFIED` by `git ls-remote`, plus 5 typed residues |
+| `2026-12-07-preserve-receipt.tsv` | 14 | this pass: 9 pushes `VERIFIED` by `git ls-remote` (the ninth is a filtered copy), plus 5 typed residues |
 | `2026-12-07-bundle-manifest.tsv` | 127 | the local bundle archive: repo, class, HEAD, file, bytes, sha256, verdict, proof |
+| `bundle_archive.py`, `filter_unpushed.py`, `preserve_targets.py`, `secret_scan_unpushed.py` | — | the read-only census, the masked credential scan, the bundle archive, and the plumbing filter - each proves its own output |
 
 ## The 2026-12-07 pass
 
@@ -45,13 +46,34 @@ hits were test-fixture passwords and env-var config reads.
 
 | repo | commits | reason |
 |---|---|---|
-| `open-ontologies` | 11 | `c22a37dc` carries a 155.4 MB blob (`research/…/emitted/program-graph.ttl`, over GitHub's 100 MB limit) and `.ggen/keys/signing.key` sits in the trees of 8 unpushed commits (revoked 2026-09-24 by `d5598127`); PUBLIC fork — a filtered history is an owner decision |
+| `open-ontologies` (full `main` HEAD) | 11 as written | unpushable as written: `c22a37dc` carries a 155.4 MB blob and `.ggen/keys/signing.key` is in 8 commit trees. A filtered copy of the same 11 commits is pushed (`preserve/2026-12-07-unpushed-filtered`, `1e6e640e`); see below |
 | `chicago-tdd-tools` | 29 | pre-push gate red (3 red-TDD rig tests; terminal diagnosis 2026-12-06) |
 | `sos` | 1 | pre-push full tier: a `cargo make pre-commit` task exits 404 |
 | `knhk` | 1 | another session's active branch `fix/workspace-compilation-2026-12-06` |
 | `srve/xaas-tip-eec7556a` (full HEAD) | 2 | build artifacts over the blob limit; its source is preserved as `47fd8f0` |
 | 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful; archived locally (below) |
 | 57 repos with no origin at all | 13,419 | no remote exists to push to (`dfcm-autonomous` 13,147, `tai` 84, `dev/pnet` 57, `tai-surface` 18); archived locally (below). Creating private remotes is an operator decision |
+
+## open-ontologies: a filtered copy pushed, the originals kept
+
+`filter_unpushed.py` rebuilt the 11 remote-less commits with plumbing (`commit-tree` over each
+commit's own tree minus two paths, original message bytes, author and dates) into one new ref and
+proved it before writing: commit count, message bytes and metadata per commit, no dropped path in
+any new tree, largest blob a push would upload 0.2 MiB (was 155.4), and `HEAD` versus the new tip
+differing only by the dropped file. Dropped: `.ggen/keys/signing.key` and
+`research/open-ontologies-program-integration/emitted/program-graph.ttl`.
+
+Pushed as `preserve/2026-12-07-unpushed-filtered` (`1e6e640e`, `VERIFIED`). `main` is untouched and
+still holds the original 11 commits locally.
+
+Found while checking what the push would upload: the signing key is already in 53 commit trees that
+sit on the fork's pushed branches (origin has 48). The key was revoked on 2026-09-24; removing it
+from pushed history would take a rewrite and force pushes, which is an operator decision and is not
+done here. The filtered push uploads no key.
+
+The first dry run failed its own proof on every commit: `log --format=%B` adds a terminator newline,
+and `commit-tree` stored it, so every rewrite had one newline too many. The script now copies the
+message bytes from `cat-file commit`.
 
 ## Local bundle archive (later the same day)
 

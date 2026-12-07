@@ -11,3 +11,4 @@
 /Users/sac/sos	e54f449	-	GATE-BLOCKED	-	1 commit on no remote; pre-push full tier (cargo make pre-commit) fails with a task exit code 404
 /Users/sac/knhk	a0eaca0f	-	OWNED-ELSEWHERE	-	fix/workspace-compilation-2026-12-06 is 1 commit ahead; another session's active branch
 /Users/sac/srve/xaas-tip-eec7556a	8d4bb88b	-	BLOCKED-OVERSIZED	-	full HEAD carries 751 build-artifact files (_mix_build_conncase: 116 MB + 48 MB NIF .so); its 4 source files are preserved as 47fd8f0 above
+/Users/sac/open-ontologies	1e6e640e68a19d89495b29ab0a4dd767da750b8f	refs/heads/preserve/2026-12-07-unpushed-filtered	VERIFIED	rc=0	filtered plumbing copy of the 11 remote-less commits (signing.key and the 155MB ttl dropped); full HEAD 6b92275f stays local
