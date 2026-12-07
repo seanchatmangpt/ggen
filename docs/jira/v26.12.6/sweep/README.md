@@ -15,7 +15,7 @@ typed reason; the earlier copies lived in `/tmp` and were one reboot from being 
 | `2026-12-07-unpushed-census.tsv` | 469 | read-only: commits reachable from HEAD and from no remote-tracking ref; remote owner; sweep class |
 | `2026-12-07-preserve-receipt.tsv` | 14 | this pass: 9 pushes `VERIFIED` by `git ls-remote` (the ninth is a filtered copy), plus 5 typed residues |
 | `2026-12-07-bundle-manifest.tsv` | 127 | the local bundle archive: repo, class, HEAD, file, bytes, sha256, verdict, proof |
-| `2026-12-07-worktree-manifest.tsv` | 12 | the working-tree snapshots: repo, branch, HEAD, files copied, tar, sha256, verdict, proof |
+| `2026-12-07-worktree-manifest.tsv` | 15 | the working-tree snapshots (12 taken, 3 live-session repos skipped): repo, branch, HEAD, files copied, tar, sha256, verdict, proof |
 | `bundle_archive.py`, `filter_unpushed.py`, `worktree_snapshot.py`, `preserve_targets.py`, `secret_scan_unpushed.py` | — | the read-only census, the masked credential scan, the bundle archive, the plumbing filter and the worktree snapshot - each proves its own output |
 
 ## The 2026-12-07 pass
@@ -91,17 +91,20 @@ bundled standalone (cloning the bundle fails at the grafted parent), and "everyt
 shallow boundary" is not the local work (one repo produced a 586-commit series for a single local
 commit).
 
-## Uncommitted work: nine repos whose own gate refuses it
+## Uncommitted work: twelve repos, snapshotted
 
-A bundle cannot hold what was never committed. Nine quiet repos carried 2,787 staged or modified
-files that their pre-commit hooks had refused (COMMIT-REFUSED above); the only copy was the working
-tree. `worktree_snapshot.py` copies exactly the files `git status` reports as changed into one
-tar.gz per repo (with the status list and both patches), then reads every file back and compares its
-hash: 9 snapshots, 184 MiB, all hash-equal. `lith`, `zcode-cli` and `wasm4pm` are not snapshotted -
-live sessions are editing them. Deleted files are not copied; their content is in `HEAD`.
+A bundle cannot hold what was never committed. Twelve quiet repos carried 2,797 staged or modified
+files that their pre-commit hooks had refused (COMMIT-REFUSED above) or that sat in branches with no
+commit yet; the only copy was the working tree.
+
+`worktree_snapshot.py` copies exactly the files `git status` reports as changed into one tar.gz per
+repo (with the status list and both patches), then reads every file back and compares its hash: 12
+snapshots, 184 MiB, all hash-equal. `lith`, `zcode-cli` and `wasm4pm` are not snapshotted - live
+sessions are editing them. Deleted files are not copied; their content is in `HEAD`.
 
 The first proof read 11 symlinks in `erlmcp` as missing: `TarInfo.isfile()` is false for a symlink.
-Symlinks are now compared by target.
+Symlinks are now compared by target. The second run skipped every untracked directory: porcelain
+collapses `dir/` to one line, and the code took it for a nested repository.
 
 ## Lessons this pass paid for
 

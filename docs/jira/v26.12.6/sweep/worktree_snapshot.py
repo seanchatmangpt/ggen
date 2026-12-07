@@ -84,7 +84,12 @@ def changed_paths(repo: str) -> tuple[list[tuple[str, str]], list[str], int]:
 def snapshot(repo: str, out: Path, max_bytes: int) -> list[str]:
     rc, head = git(repo, "rev-parse", "HEAD")
     if rc != 0 or not head.strip():
-        return [repo, "", "", "", "", "", "", "", "", "", "NO-COMMITS", ""]
+        # An unborn branch has no commit yet, so its staged files exist ONLY in the index and the
+        # working tree - the most fragile state there is. Snapshot them rather than skip.
+        rc_s, _ = git(repo, "symbolic-ref", "-q", "HEAD")
+        if rc_s != 0:
+            return [repo, "", "", "", "", "", "", "", "", "", "NO-COMMITS", ""]
+        head = "unborn"
     head = head.strip()
     rc, branch = git(repo, "branch", "--show-current")
     branch = branch.strip() or "(detached)"
@@ -96,6 +101,20 @@ def snapshot(repo: str, out: Path, max_bytes: int) -> list[str]:
     for _rel_code, rel in entries:
         full = os.path.join(repo, rel)
         if os.path.isdir(full) and not os.path.islink(full):
+            # porcelain collapses an UNTRACKED directory to "dir/"; a gitlink has no trailing slash.
+            # The first version skipped both - it silently dropped every untracked directory.
+            if rel.endswith("/") or _rel_code == "??":
+                rc_e, expanded = git(repo, "ls-files", "-o", "--exclude-standard", "-z", "--", rel.rstrip("/"))
+                if rc_e == 0:
+                    for sub in expanded.split("\0"):
+                        if sub:
+                            sub_full = os.path.join(repo, sub)
+                            if os.path.isfile(sub_full) and not os.path.islink(sub_full) \
+                                    and os.path.getsize(sub_full) <= max_bytes:
+                                files.append(sub)
+                            elif os.path.getsize(sub_full) > max_bytes:
+                                too_big.append(sub)
+                continue
             continue              # a gitlink (nested repository): its content is that repo's own history
         if not os.path.lexists(full):
             continue
@@ -104,7 +123,8 @@ def snapshot(repo: str, out: Path, max_bytes: int) -> list[str]:
             continue
         files.append(rel)
     f = out / f"W__{safe_name(repo)}__{head[:10]}.tar.gz"
-    staged = git_bytes(repo, "diff", "--cached", "--binary", "HEAD")
+    staged = (git_bytes(repo, "diff", "--cached", "--binary") if head == "unborn"
+             else git_bytes(repo, "diff", "--cached", "--binary", "HEAD"))
     unstaged = git_bytes(repo, "diff", "--binary")
     rc, status_text = git(repo, "status", "--porcelain")
     meta = (f"repo: {repo}\nbranch: {branch}\nhead: {head}\nsnapshot_utc: {dt.datetime.now(dt.timezone.utc).isoformat()}\n"
