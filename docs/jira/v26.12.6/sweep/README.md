@@ -48,7 +48,7 @@ hits were test-fixture passwords and env-var config reads.
 |---|---|---|
 | `open-ontologies` (full `main` HEAD) | 11 as written | unpushable as written: `c22a37dc` carries a 155.4 MB blob and `.ggen/keys/signing.key` is in 8 commit trees. A filtered copy of the same 11 commits is pushed (`preserve/2026-12-07-unpushed-filtered`, `1e6e640e`); see below |
 | `chicago-tdd-tools` | 29 | pre-push gate red (3 red-TDD rig tests; terminal diagnosis 2026-12-06) |
-| `sos` | 1 | pre-push full tier: a `cargo make pre-commit` task exits 404 |
+| `sos` | 1 | pre-push full tier runs `cargo make pre-commit`; the Makefile has no such task (`Task "pre-commit" not found`, cargo-make exit 404) - the hook names a task the repo no longer defines |
 | `knhk` | 1 | another session's active branch `fix/workspace-compilation-2026-12-06` |
 | `srve/xaas-tip-eec7556a` (full HEAD) | 2 | build artifacts over the blob limit; its source is preserved as `47fd8f0` |
 | 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful; archived locally (below) |
