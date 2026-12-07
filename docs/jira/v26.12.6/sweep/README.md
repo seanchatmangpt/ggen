@@ -53,6 +53,7 @@ hits were test-fixture passwords and env-var config reads.
 | `knhk` | 1 | another session's active branch `fix/workspace-compilation-2026-12-06` |
 | `srve/xaas-tip-eec7556a` (full HEAD) | 2 | build artifacts over the blob limit; its source is preserved as `47fd8f0` |
 | 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful; archived locally (below) |
+| the whole machine | — | Time Machine's destination ("Backup Drive") is not attached: `tmutil latestbackup` fails to mount it and `diskutil list external physical` is empty. Every repo, bundle and snapshot named here is on this one disk |
 | 57 repos with no origin at all | 13,419 | no remote exists to push to (`dfcm-autonomous` 13,147, `tai` 84, `dev/pnet` 57, `tai-surface` 18); archived locally (below). Creating private remotes is an operator decision |
 
 ## open-ontologies: a filtered copy pushed, the originals kept
