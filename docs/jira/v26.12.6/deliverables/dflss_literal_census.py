@@ -169,6 +169,14 @@ def main(argv: list[str]) -> int:
             f.write("\t".join(x.replace("\t", " ") for x in r) + "\n")
     for r in rows:
         print(f"{r[0]:5} {r[1]:17} {r[2]:12} {r[4]}")
+    # The census prints its own size. It was cited as "96 lookups over 12 repos" from memory in
+    # three committed places; the artifact has 86 rows over 11 repos. A count is read, not recalled.
+    repos = sorted({repo for _, repo, _, _ in LOOKUPS if a.only == "" or True})
+    tally: dict[str, int] = {}
+    for r in rows:
+        tally[r[1]] = tally.get(r[1], 0) + 1
+    print(f"census: {len(rows)} rows = {len(LOOKUPS)} literal lookups over {len(repos)} repos "
+          f"+ {len(EXISTENCE)} path checks; " + " ".join(f"{k}={v}" for k, v in sorted(tally.items())))
     return 0
 
 

@@ -1,0 +1,81 @@
+# Preservation sweep receipts — 2026-12-06 / 2026-12-07
+
+Standing: PARTIAL_ALIVE
+
+*What ran, what is verified on a remote, and what remains local-only by a typed reason. The receipts
+are the TSVs beside this file. A row counts only with its SHA on a remote (`VERIFIED`) or with its
+typed reason; the earlier copies lived in `/tmp` and were one reboot from being unrecoverable.*
+
+## Files
+
+| file | rows | what |
+|---|---|---|
+| `2026-12-06-final-receipt.tsv` | 1131 | the 2026-12-05/06 sweeps: per repo — branch, status, HEAD, push result, note (460 distinct repos) |
+| `2026-12-07-repo-census.tsv` | 469 | read-only: branch, dirty count, untracked count, commits ahead of upstream |
+| `2026-12-07-unpushed-census.tsv` | 469 | read-only: commits reachable from HEAD and from no remote-tracking ref; remote owner; sweep class |
+| `2026-12-07-preserve-receipt.tsv` | 13 | this pass: 8 pushes `VERIFIED` by `git ls-remote`, plus 5 typed residues |
+
+## The 2026-12-07 pass
+
+The earlier sweeps committed dirty trees and pushed what they committed. A clean tree whose earlier
+commits had never reached a remote got no push from them. Census: 125 repos (backup and fixture dirs
+excluded) hold commits that exist on no remote. 110 of them point at third-party or local-path
+remotes; 12 distinct repos under `seanchatmangpt` did.
+
+Pushed to a new branch `preserve/sweep-2026-12-07` on each repo's own origin — no force, hooks
+honored, each verified with `git ls-remote`:
+
+| repo | commits preserved | note |
+|---|---|---|
+| `chatmangpt/OSA` | 30 | detached HEAD |
+| `chatmangpt/canopy` | 14 | detached HEAD |
+| `star-toml-wasm` | 6 | largest blob 29 MB |
+| `SREGym` | 3 | branch `sota-trial-runner` |
+| `chatmangpt/BusinessOS` | 1 | |
+| `java-maven-template/yawl` | 1 | detached HEAD |
+| `srve/xaas-eec7556a-court` | 1 | `preserve/sweep-2026-12-07-eec7556a-court`; six test files absent from canonical xaas |
+| `srve/xaas-tip-eec7556a` | 4 source files | `preserve/sweep-2026-12-07-tip-eec7556a`, commit `47fd8f0`: a plumbing commit of the two preserve commits minus `_mix_build_conncase/` (751 build-artifact files, a 116 MB NIF library) |
+
+Guards before each push: the remote owner is `seanchatmangpt`; the sweep class is not SKIPPED,
+orphan or owned-elsewhere; credential-shaped added lines were scanned with values masked. The only
+hits were test-fixture passwords and env-var config reads.
+
+## Typed residue — commits still on one disk
+
+| repo | commits | reason |
+|---|---|---|
+| `open-ontologies` | 11 | `c22a37dc` carries a 155.4 MB blob (`research/…/emitted/program-graph.ttl`, over GitHub's 100 MB limit) and `.ggen/keys/signing.key` sits in the trees of 8 unpushed commits (revoked 2026-09-24 by `d5598127`); PUBLIC fork — a filtered history is an owner decision |
+| `chicago-tdd-tools` | 29 | pre-push gate red (3 red-TDD rig tests; terminal diagnosis 2026-12-06) |
+| `sos` | 1 | pre-push full tier: a `cargo make pre-commit` task exits 404 |
+| `knhk` | 1 | another session's active branch `fix/workspace-compilation-2026-12-06` |
+| `srve/xaas-tip-eec7556a` (full HEAD) | 2 | build artifacts over the blob limit; its source is preserved as `47fd8f0` |
+| 110 third-party / local-remote checkouts | — | origin is an upstream project or a local path: pushing there is not lawful, so vendored edits stay local |
+
+## Lessons this pass paid for
+
+- A detached HEAD cannot `git push` bare; five of the twelve were detached court or scratch
+  checkouts.
+- Two sweeps committed a build directory into a court checkout (`_mix_build_conncase`, 751 files).
+  explicit paths, never `git add -A`.
+- zsh applies the `:r` modifier to `$sha:refs/...`; write `${sha}:refs/...`. The failed attempt was
+  a error, not a refusal, and the receipt says so.
+- `git push --dry-run` runs the pre-push hook: it is a real gate probe, not a free one.
+
+## Reproduction
+
+```
+python3 docs/jira/v26.12.6/sweep/preserve_targets.py \
+    --repos <repo list, one path per line> \
+    --receipt docs/jira/v26.12.6/sweep/2026-12-06-final-receipt.tsv \
+    --out /tmp/preserve-targets.tsv                                        # read-only census
+python3 docs/jira/v26.12.6/sweep/secret_scan_unpushed.py <repo> ...   # masked credential scan
+git -C <repo> push --dry-run origin "${sha}:refs/heads/preserve/sweep-2026-12-07"
+git -C <repo> push origin "${sha}:refs/heads/preserve/sweep-2026-12-07"
+git -C <repo> ls-remote origin refs/heads/preserve/sweep-2026-12-07      # must print the pushed sha
+```
+
+## See Also
+
+- `../deliverables/10-lith-errc-register.md`, `../deliverables/11-lith-errc-gap-list.md` (the lith
+  lanes)
+- fmam `ops/build-physics-lock.toml` O19 / O24 (attribution: owner is the pid's cwd)

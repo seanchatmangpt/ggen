@@ -1,0 +1,1131 @@
+/Users/sac/.claude/v26.9.26-receipts	main	CLEAN	871fead	-	-
+/Users/sac/A2A	main	NOTHING-STAGED	94c982d	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/a2a-rs	master	NOTHING-STAGED	d9ff647	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/a2a-tck		CLEAN	7aff750	-	-
+/Users/sac/A2A/.erlang.mk.build	master	CLEAN	f440744	-	-
+/Users/sac/a2aproject-a2a		CLEAN	1ba5a29	-	-
+/Users/sac/affidavit	main	COMMITTED	67a6c52	verified	-
+/Users/sac/ai	main	CLEAN	302546044	-	-
+/Users/sac/ai-chatbot	main	CLEAN	a89d109	-	-
+/Users/sac/anti-cheat-scorecard	main	CLEAN	26dc685	-	-
+/Users/sac/anti-llm-cheat	main	CLEAN	302516c	-	-
+/Users/sac/anti-llm-cheat-lsp	main	CLEAN	8b3b0de	-	-
+/Users/sac/arazzo_benchmark	main	CLEAN	f7bbee6	-	-
+/Users/sac/arcus	main	CLEAN	d98d389	-	-
+/Users/sac/aries	master	CLEAN	b551538a	-	-
+/Users/sac/ash_a2a	main	CLEAN	a83b7068	-	-
+/Users/sac/ash_affidavit	main	CLEAN	3171ac9	-	-
+/Users/sac/ash_atlassian	main	CLEAN	9310c83	-	-
+/Users/sac/ash_autofde	main	CLEAN	4e087c5	-	-
+/Users/sac/ash_dspy	feat/v26926-ashdspy-abb-sbb-seed	CLEAN	962f2ce	-	-
+/Users/sac/ash_ex4pm	main	CLEAN	b474dee	-	-
+/Users/sac/ash_expo	test/end-to-end-codegen	CLEAN	57a65c9	-	-
+/Users/sac/ash_graphlaw	main	CLEAN	494ae16	-	-
+/Users/sac/ash_kudzu	main	CLEAN	f48b812	-	-
+/Users/sac/ash_planning_center	main	CLEAN	cac3b5e	-	-
+/Users/sac/ash_pplan	main	CLEAN	f97a8d2	-	-
+/Users/sac/ash_r2rml	main	CLEAN	ae58a82	-	-
+/Users/sac/ash_surface	main	CLEAN	959bd3f0b	-	-
+/Users/sac/ash_typescript	main	CLEAN	9d58bcb	-	-
+/Users/sac/autofde-lab	vince-os-solver-fixes	NOTHING-STAGED	f632afff	verified	status dirty but nothing stageable
+/Users/sac/autoloop-fixture	main	CLEAN	44d4c38	-	-
+/Users/sac/autotel	main	CLEAN	145dde1	-	-
+/Users/sac/autotel/spiff-example-cli	main	CLEAN	98fb4c0	-	-
+/Users/sac/avec	detached	COMMITTED	202b4b4	no-push-detached	-
+/Users/sac/bcinr	bench/rdtsc-tick-tables	CLEAN	f05a40a3	-	-
+/Users/sac/beam4pm	main	NOTHING-STAGED	623b5beb	verified	status dirty but nothing stageable
+/Users/sac/bicep-types-az	main	CLEAN	f7ecb68	-	-
+/Users/sac/bitstar	main	CLEAN	6e3078a	-	-
+/Users/sac/bytestar	master	CLEAN	8216a84c	-	-
+/Users/sac/bytestar/dogplatform-production	master	CLEAN	cf8936b	-	-
+/Users/sac/bytestar/factplusplus	master	CLEAN	650a50c	-	-
+/Users/sac/cai/app	main	CLEAN	f78bf5ff	-	-
+/Users/sac/cai/athena	main	CLEAN	35f2314	-	-
+/Users/sac/cai/Athena-Frontend-AZ-Migration	feature/smalt-azure-stack-swap	CLEAN	33054dc	-	-
+/Users/sac/cai/courtroom-platform-az	feature/run-on-smalt-arcus	CLEAN	b1e1086	-	-
+/Users/sac/capability-map	main	CLEAN	e72995e	-	-
+/Users/sac/cargo-cicd	main	CLEAN	b6baa69	-	-
+/Users/sac/castle	main	CLEAN	78b3e26	-	-
+/Users/sac/cgap	main	CLEAN	aab1cec1	-	-
+/Users/sac/chatgpt-cloud-elixir	feat/xaas-fabric-elixir	CLEAN	b3c923e2	-	-
+/Users/sac/chatman-ecosystem	docs/v27927-closed-manufacture-loop	CLEAN	ae8340ce	-	-
+/Users/sac/chatmangpt	main	COMMITTED	b8deb629b	verified	-
+/Users/sac/chatmangpt/BusinessOS	main	NOTHING-STAGED	da263763	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/chatmangpt/canopy		CLEAN	03ad6eb	-	-
+/Users/sac/chatmangpt/knhk	fix/rust-compilation-errors-resolved	CLEAN	9f4d80dc	-	-
+/Users/sac/chatmangpt/miniml	main	CLEAN	51ba335	-	-
+/Users/sac/chatmangpt/OSA		CLEAN	72d6a5c	-	-
+/Users/sac/chatmangpt/ostar	fix/ostar-round3-critical	CLEAN	f6abfae	-	-
+/Users/sac/chatmangpt/pm4py	feature/powl-choice-graph	CLEAN	9715c1c40	-	-
+/Users/sac/chatmangpt/pm4py-rust-src	main	NOTHING-STAGED	f86e800	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/chatmangpt/pm4wasm	main	CLEAN	fe7c2df	-	-
+/Users/sac/chatmangpt/wasm4pm	feat/adversarial-final	CLEAN	dc76701a	-	-
+/Users/sac/chatmangpt/yawlv6	main	NOTHING-STAGED	f370999fb	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/chicago-tdd-tools	main	CLEAN	6f51583	-	-
+/Users/sac/chicago-tdd-tools/registry		CLEAN	d85a61e	-	-
+/Users/sac/cindy	main	CLEAN	0923de3	-	-
+/Users/sac/citty-test-utils	master	CLEAN	4642b96	-	-
+/Users/sac/clap-noun-verb	fix/v26.8.8-feature-closure	CLEAN	e8b1f9d	-	-
+/Users/sac/claude-code-config-lsp	main	CLEAN	bda900c	-	-
+/Users/sac/claude-desktop-context	master	CLEAN	a37868b	-	-
+/Users/sac/claude-desktop-context/semantic-chat-ui	main	CLEAN	7e9897e	-	-
+/Users/sac/claude-desktop-context/web-ui	main	CLEAN	4a77b9c	-	-
+/Users/sac/clawd	master	CLEAN	82e2440	-	-
+/Users/sac/clawdbot	main	CLEAN	80adf067299	-	-
+/Users/sac/clnrm_prototype	master	CLEAN	d221746	-	-
+/Users/sac/clnrm-backup-20251015-224552	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm-backup-20251015-233810	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/cleanroom	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-cli	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-core	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-lifecycle	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-market	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/cmms	main	CLEAN	2e4282c	-	-
+/Users/sac/cns	master	CLEAN	b652ca23	-	-
+/Users/sac/compiled-cognition-hub	master	CLEAN	f5be609	-	-
+/Users/sac/construct8	main	CLEAN	04ec98d	-	-
+/Users/sac/cre	otp27/ssl-hardening	NOTHING-STAGED	26e20a08	verified	status dirty but nothing stageable
+/Users/sac/cre-pre-reset-backup-20260206-175352	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/deepwiki-rs	main	CLEAN	10e2d53	-	-
+/Users/sac/dev-fresh/xaas	main	CLEAN	9fc37a7	-	-
+/Users/sac/dev/.ostar-proto.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/.qlever	master	NOTHING-STAGED	dbf8d2f9	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/dev/.spec-kit.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/aidgen	main	CLEAN	afaae5a	-	-
+/Users/sac/dev/backstage	main	CLEAN	84fec5e	-	-
+/Users/sac/dev/bookgen	main	CLEAN	0b84b9c	-	-
+/Users/sac/dev/claude-squad-self-play	master	CLEAN	4ab9ad8	-	-
+/Users/sac/dev/content-app	main	CLEAN	ee04643	-	-
+/Users/sac/dev/cracking-coding-platform	main	CLEAN	7cb779e	-	-
+/Users/sac/dev/dash	main	CLEAN	ce844c7	-	-
+/Users/sac/dev/dora	main	CLEAN	b1b6106	-	-
+/Users/sac/dev/dspygen	main	CLEAN	d2d8fab	-	-
+/Users/sac/dev/hello_world	main	CLEAN	815d11b	-	-
+/Users/sac/dev/hygen-nuxt-module	main	CLEAN	d144ff9	-	-
+/Users/sac/dev/igp-comps	main	CLEAN	adabb8e	-	-
+/Users/sac/dev/infinite-agentic-cli	main	CLEAN	b07821b	-	-
+/Users/sac/dev/interface	main	CLEAN	d66ee0e	-	-
+/Users/sac/dev/lexi	main	CLEAN	469f78b	-	-
+/Users/sac/dev/marcus-campbell-landing	main	CLEAN	c5fefc4	-	-
+/Users/sac/dev/marcus-campbell-web	main	CLEAN	e9412f0	-	-
+/Users/sac/dev/mcp-server	main	CLEAN	7d0e743	-	-
+/Users/sac/dev/mq6	main	CLEAN	b41fbad	-	-
+/Users/sac/dev/my-workspace	main	CLEAN	534d531	-	-
+/Users/sac/dev/neuromancer-matrix	main	CLEAN	7a49f3a	-	-
+/Users/sac/dev/npilot	main	CLEAN	fa188a2	-	-
+/Users/sac/dev/nuxt-helpdesk	main	CLEAN	15cafd9	-	-
+/Users/sac/dev/nuxt-json-server	main	CLEAN	b038266	-	-
+/Users/sac/dev/nuxt-phoenix	main	CLEAN	ac65e44	-	-
+/Users/sac/dev/nuxt-py	main	CLEAN	23ace8c	-	-
+/Users/sac/dev/nuxtgen	main	CLEAN	ac81915	-	-
+/Users/sac/dev/ocr-demo	main	CLEAN	1075051	-	-
+/Users/sac/dev/org	main	CLEAN	73091e8	-	-
+/Users/sac/dev/petstore	main	CLEAN	d472ab5	-	-
+/Users/sac/dev/pnet	main	CLEAN	2c2130c	-	-
+/Users/sac/dev/pyai-examples	main	CLEAN	48c0967	-	-
+/Users/sac/dev/pyn8n2	main	CLEAN	134eb00	-	-
+/Users/sac/dev/rag	main	CLEAN	3bdd500	-	-
+/Users/sac/dev/render	main	CLEAN	de380b8	-	-
+/Users/sac/dev/rrnuxt	main	CLEAN	fb07b3c	-	-
+/Users/sac/dev/trialbase.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/ttl_forge	master	CLEAN	b332be8	-	-
+/Users/sac/dev/ux-demo copy	main	CLEAN	7c5218f	-	-
+/Users/sac/dev/web	main	CLEAN	c0f1a2c	-	-
+/Users/sac/dev/wkflo-module	main	CLEAN	5b3e25d	-	-
+/Users/sac/dev/wvr	main	CLEAN	5ac0328	-	-
+/Users/sac/dfcm-autonomous	main	CLEAN	ff5bde7f	-	-
+/Users/sac/dis/astro	001-ui-foundation	CLEAN	ebe57b1	-	-
+/Users/sac/dis/astro-mock	007-cli-scenario-coverage	CLEAN	ee15a1e	-	-
+/Users/sac/dis/figex	master	NOTHING-STAGED	f3ef27c	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/dissertation	main	CLEAN	49b2fba	-	-
+/Users/sac/doctester	master	CLEAN	5e55793	-	-
+/Users/sac/Documents/Papers	main	CLEAN	f9be9de	-	-
+/Users/sac/dogturk	main	CLEAN	81bc477	-	-
+/Users/sac/dteam	main	CLEAN	87dcea4	-	-
+/Users/sac/dtr	docs-update-2026.4.1	CLEAN	40df762	-	-
+/Users/sac/eds	main	CLEAN	57691d0	-	-
+/Users/sac/eds-registry	main	CLEAN	c2f91d9	-	-
+/Users/sac/elvz	main	CLEAN	47776cc	-	-
+/Users/sac/empire	main	CLEAN	d8ef956	-	-
+/Users/sac/engineering-standards	rfc/aloop-0005-autonomous-loop	CLEAN	4b70f68	-	-
+/Users/sac/ex_noun_verb_cli	main	CLEAN	67fe050	-	-
+/Users/sac/ex4pm	main	CLEAN	c4e14ee	-	-
+/Users/sac/expo-supabase-ai-template	main	CLEAN	e157b97	-	-
+/Users/sac/fast-downward-repo	main	CLEAN	318a7cdac	-	-
+/Users/sac/ferroplan	main	CLEAN	9cea4c1	-	-
+/Users/sac/fgn	main	CLEAN	df04d98	-	-
+/Users/sac/five-layer-agents	main	CLEAN	9dd3728	-	-
+/Users/sac/fmam	main	CLEAN	52338e9	-	-
+/Users/sac/fnox	main	CLEAN	c2104120	-	-
+/Users/sac/frozen-duckdb	master	CLEAN	bd2e0e0	-	-
+/Users/sac/full-stack-rubric	main	CLEAN	a9ba9b5	-	-
+/Users/sac/gcp-mcp	main	CLEAN	258995c	-	-
+/Users/sac/ggen	main	CLEAN	0af3a699f	-	-
+/Users/sac/ggen_igniter	main	CLEAN	1653683	-	-
+/Users/sac/ggen-create	feat/rust-dspy-kernel-20260812	CLEAN	cacb9a5	-	-
+/Users/sac/ggen-ecosystem	main	CLEAN	17959b71	-	-
+/Users/sac/ggen-legacy	fix/v26.9.29-ci-gates	CLEAN	a8765a01	-	-
+/Users/sac/ggen-marketplace	packs/htn-fond-powl2-compiler-pack	CLEAN	67be1297a	-	-
+/Users/sac/ggen-spec-kit	main	COMMITTED	10d7567	verified	-
+/Users/sac/gitvan	fix/pnpm-only-built-dependencies	CLEAN	e248f6b	-	-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/demo-git-native-1758255942794	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-breaking-point-benchmark	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-dark-matter-workloads	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-extreme-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-timer-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-one-million-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-real-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-hooks-validation	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1761800270421	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1764781022887	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404354409	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404632574	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774405346900	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789394680991	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789400308423	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404357240	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404634140	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774405348870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789394635804	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396700243	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396759016	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396771718	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396781981	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396802064	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396822147	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396842382	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396852507	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396862657	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396872811	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396882925	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396893251	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396913364	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396923561	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396933738	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396959037	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761798300870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761801060832	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334272486	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334295745	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334314575	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334329619	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334340967	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334488351	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334517031	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411453225	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411468511	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411484602	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411495447	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411506572	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411567414	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411579134	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411620660	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411663489	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/workflow-inspection	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gno	test/increase-chicago-coverage	CLEAN	f746896	-	-
+/Users/sac/graphlaw	main	CLEAN	5397861	-	-
+/Users/sac/gym-ecosystem	chore/crown-submodule-sync-ggen	NOTHING-STAGED	0972ada	verified	status dirty but nothing stageable
+/Users/sac/gymact	main	CLEAN	c1263423	-	-
+/Users/sac/homebrew-clnrm	master	CLEAN	416b4cd	-	-
+/Users/sac/insa	main	COMMITTED	1c47ea3	verified	-
+/Users/sac/intvw	master	CLEAN	4206709	-	-
+/Users/sac/java-maven-template	feature/otp-patterns-tests	COMMITTED	b83a9e0	verified	-
+/Users/sac/java-maven-template/yawl		CLEAN	10289e301	-	-
+/Users/sac/jotp	validate-fault-tolerance	CLEAN	bc5fa8a	-	-
+/Users/sac/kanban	main	CLEAN	88690a7	-	-
+/Users/sac/kgc-sidecar	main	CLEAN	ff60a3a	-	-
+/Users/sac/kgn	feature-test	CLEAN	86d4f8b	-	-
+/Users/sac/knhk/.lh	main	NOTHING-STAGED	a84c0629	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/knhk/rust	main	NOTHING-STAGED	a84c0629	PUSH-FAILED	status dirty but nothing stageable
+/Users/sac/knhk/spec-kit	main	CLEAN	52bd3c8	-	-
+/Users/sac/knowd	main	CLEAN	8754b48	-	-
+/Users/sac/knowtro	v3	CLEAN	50e235ac	-	-
+/Users/sac/koala-planner	main	CLEAN	be5b53a	-	-
+/Users/sac/linkedin-public-canon	main	CLEAN	b8c389a	-	-
+/Users/sac/lith	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/lsp-max	master	CLEAN	84472c0	-	-
+/Users/sac/lsp-types-max	master	CLEAN	54d1bc5	-	-
+/Users/sac/mac-artifact-cleaner	main	CLEAN	60d87b2	-	-
+/Users/sac/mcp-for-beginners	main	CLEAN	b96b9649	-	-
+/Users/sac/mcp-mqtt-erl	main	CLEAN	c20ae46	-	-
+/Users/sac/mcpp	master	CLEAN	c11f5ee	-	-
+/Users/sac/mfact	main	NOTHING-STAGED	2a4bd25071	verified	status dirty but nothing stageable
+/Users/sac/mfact/batteries		CLEAN	bdc4e587	-	-
+/Users/sac/mfw	agent/aggregate-2026-07-30	NOTHING-STAGED	4f4906f8	verified	status dirty but nothing stageable
+/Users/sac/mmdio	main	CLEAN	1aa0554	-	-
+/Users/sac/napoleon	main	CLEAN	54647a9	-	-
+/Users/sac/natfac	main	CLEAN	cd58961	-	-
+/Users/sac/neako	main	NOTHING-STAGED	2121135	verified	status dirty but nothing stageable
+/Users/sac/nehemiah-52	main	CLEAN	9b5cce1	-	-
+/Users/sac/nuxt-layer	main	CLEAN	1d3935b	-	-
+/Users/sac/nuxt-ui-pro-landing	main	CLEAN	6d8fdad	-	-
+/Users/sac/obsr	main	CLEAN	85e1fe0	-	-
+/Users/sac/ocpq	main	CLEAN	674bbd9	-	-
+/Users/sac/open-ontologies	main	CLEAN	6b92275f	-	-
+/Users/sac/optimus	main	NOTHING-STAGED	5d7c066	verified	status dirty but nothing stageable
+/Users/sac/osx-clnr	main	CLEAN	67cdab2	-	-
+/Users/sac/oxigraph-local	detached	NOTHING-STAGED	e6efca5d	no-push-detached	status dirty but nothing stageable
+/Users/sac/pcp	main	CLEAN	4d70291	-	-
+/Users/sac/pigsty-supabase-osx/supabase	master	CLEAN	fe47ee7857	-	-
+/Users/sac/planlaw	main	CLEAN	2fdf490	-	-
+/Users/sac/planlaw-v26.12.1	feat/planlaw-v26.12.1-clean-room	CLEAN	e08d26d	-	-
+/Users/sac/pm4exunit	main	CLEAN	45497d2	-	-
+/Users/sac/POWL	agent/lean4-formalization	CLEAN	d79e35c	-	-
+/Users/sac/powlv2lsp	main	CLEAN	abb9053	-	-
+/Users/sac/practice	main	CLEAN	3993665	-	-
+/Users/sac/praxis	main	CLEAN	0fc311df	-	-
+/Users/sac/process-intelligence	main	CLEAN	4f2b1ea	-	-
+/Users/sac/purrdf	main	CLEAN	720d03af	-	-
+/Users/sac/rea	main	CLEAN	55c2f9c0b	-	-
+/Users/sac/react-use	pr/use-web-locks	CLEAN	fda6467	-	-
+/Users/sac/rel4r/duckdb-src		CLEAN	17d6b6d17ab	-	-
+/Users/sac/remo	main	CLEAN	e421ae1	-	-
+/Users/sac/repop	main	CLEAN	5851e92	-	-
+/Users/sac/rocket-craft	claude/pre-ue4-admission-unblock	CLEAN	73b15a31	-	-
+/Users/sac/wasm4games	main	CLEAN	3029a77	-	-
+/Users/sac/wasm4pm-cognition	main	COMMITTED	265dd93	no-origin	-
+/Users/sac/wasm4pm-compat	main	COMMITTED	54ae3d2	MISMATCH	-
+/Users/sac/wasm4pm-contracts	main	COMMITTED	75d229d	no-origin	-
+/Users/sac/wasm4pm-typelaw	main	COMMITTED	52679a4	no-origin	-
+/Users/sac/wf	main	COMMITTED	00f0f60	verified	-
+/Users/sac/xaas	main	COMMITTED	3bf6b94b	verified	-
+/Users/sac/yaml-cloud-clean	main	COMMITTED	9ffd5ca	verified	-
+/Users/sac/yaml-server	master	COMMITTED	2263d67	verified	-
+/Users/sac/yawl	claude/oracle-cloud-ralph-loop-v7-oci	COMMITTED	7e775ac47	verified	-
+/Users/sac/zcode-cli	main	COMMITTED	3e4686f	verified	-
+/Users/sac/zod-to-from	main	COMMITTED	84d68f0	MISMATCH	-
+/Users/sac/zoe-yth-pwa	main	COMMITTED	2595cb3	verified	-
+/Users/sac/zoeapp	chore/dx-qol-testing	COMMITTED	8124b7c	verified	-
+/Users/sac/zoela_phx	exp/keyed-receipt-digest	COMMITTED	c2e6b92	verified	-
+/Users/sac/A2A	main	COMMITTED	72ceddb	verified	merge post-pass
+/Users/sac/a2a-rs	master	COMMITTED	ecb0865	verified	merge post-pass
+/Users/sac/chatmangpt/BusinessOS	main	COMMITTED	4a2164ef	verified	merge post-pass
+/Users/sac/VAL	master	COMMITTED	0d83459	verified	merge post-pass
+/Users/sac/chatmangpt/pm4py-rust-src	main	BLOCKED-MERGE-CONFLICT	f86e800c	no-push	local commit preserved; diverged from origin/main
+/Users/sac/chatmangpt/yawlv6	main	BLOCKED-MERGE-CONFLICT	f370999fb	no-push	local commit preserved; diverged from origin/main
+/Users/sac/dev/.qlever	master	BLOCKED-MERGE-CONFLICT	dbf8d2f9	no-push	local commit preserved; diverged from origin/master
+/Users/sac/dis/figex	master	BLOCKED-MERGE-CONFLICT	f3ef27c	no-push	local commit preserved; diverged from origin/master
+/Users/sac/wasm4pm-compat	main	BLOCKED-MERGE-CONFLICT	54ae3d2	no-push	local commit preserved; diverged from origin/main
+/Users/sac/zod-to-from	main	BLOCKED-MERGE-CONFLICT	84d68f0	no-push	local commit preserved; diverged from origin/main
+/Users/sac/chatmangpt/knhk	fix/rust-compilation-errors-resolved	COMMITTED	9f4d80dc	GATE-BLOCKED	origin pre-push cargo check fails (genesis-workflow-engine, 23 errors)
+/Users/sac/wasm4pm	main	OWNED-ELSEWHERE	a7ea2ce0f	no-push	active session rewrote HEAD after census; fresh 1205-file in-flight restructure left untouched
+/Users/sac/knhk	fix/workspace-compilation-2026-12-06	COMMITTED_PUSHED	1c700ce4	verified	workspace compilation fixed (41 crates restored from 74b91325, otel 0.31 migration, clap-noun-verb 3.x port); fix branch SHA-verified on GitHub; main merge is follow-up
+path	branch	action	shas	push_verified	notes
+/Users/sac/a2a-rs/vendors/.github	main	CLEAN	31ec16d	-	-
+/Users/sac/a2a-rs/vendors/A2A	main	CLEAN	fe182ee3	-	-
+/Users/sac/a2a-rs/vendors/a2a-cli	main	CLEAN	eaf1678	-	-
+/Users/sac/a2a-rs/vendors/a2a-dotnet	main	CLEAN	67ccd74	-	-
+/Users/sac/a2a-rs/vendors/a2a-gateway	main	CLEAN		-	-
+/Users/sac/a2a-rs/vendors/a2a-go	main	CLEAN	534a60f	-	-
+/Users/sac/a2a-rs/vendors/a2a-inspector	main	CLEAN	8aa0646	-	-
+/Users/sac/a2a-rs/vendors/a2a-itk	main	CLEAN	b57c533	-	-
+/Users/sac/a2a-rs/vendors/a2a-java	main	CLEAN	a6cbb0a3	-	-
+/Users/sac/a2a-rs/vendors/a2a-js	main	CLEAN	29417a5	-	-
+/Users/sac/a2a-rs/vendors/a2a-python	main	CLEAN	e649325	-	-
+/Users/sac/a2a-rs/vendors/a2a-rs	main	CLEAN	2f722e3	-	-
+/Users/sac/a2a-rs/vendors/a2a-samples	main	CLEAN	6603ba3	-	-
+/Users/sac/a2a-rs/vendors/a2a-tck	main	COMMITTED	7d092e3	no-push-third-party	-
+/Users/sac/a2a-rs/vendors/adk-docs	main	CLEAN	7f7e59e0	-	-
+/Users/sac/a2a-rs/vendors/experimental-cpb-slimrpc	main	CLEAN	1328426	-	-
+/Users/sac/a2a-rs/vendors/experimental-ext-oid4vp-auth	main	CLEAN	e86356d	-	-
+/Users/sac/a2a-rs/vendors/winget-pkgs	master	CLEAN	2a544482231	-	-
+/Users/sac/A2A/erlang/a2a_erl/examples/a2a_hotci_demo	master	CLEAN	77e2ccb	-	-
+/Users/sac/A2A/erlang/a2a_erl/examples/api_service	master	CLEAN	c87e36d	-	-
+/Users/sac/A2A/third_party/googleapis	master	COMMITTED	6466465	no-push-third-party	-
+/Users/sac/A2A/vendors/HotCI	main	COMMITTED	a429c9d	no-push-third-party	-
+/Users/sac/bcinr/oracles/vendor/powl		CLEAN	d2bae89	-	-
+/Users/sac/bcinr/oracles/vendor/val	master	CLEAN	3c7a1f3	-	-
+/Users/sac/bytestar/vendor/pqclean	master	CLEAN	2cc64716	-	-
+/Users/sac/cgap/vendor/nanoarrow	main	CLEAN	65d2067	-	-
+/Users/sac/chatgpt-cloud-elixir/vendors/swarmsh	main	CLEAN	7450084	-	-
+/Users/sac/chatgpt-cloud-elixir/vendors/swarmsh-v2	master	CLEAN	02e5eaa	-	-
+/Users/sac/clnrm/vendors/weaver	main	COMMITTED	e5605e3	no-push-third-party	-
+/Users/sac/cns/bitstar-saas/modules/nuxt-bit-supa	master	COMMITTED	eb13a41	no-origin	-
+/Users/sac/cre/vendors/vendors/wf-substrate	main	COMMITTED	cf796b7	no-push-third-party	-
+/Users/sac/cre/vendors/wf-substrate	main	COMMITTED	0b3dee1	verified	-
+/Users/sac/cre/vendors/yawl	stateful-engine-observability-validation	COMMITTED	316a8ba1	verified	-
+/Users/sac/dev/aistd/my-app	main	COMMITTED	4242c2b	no-origin	gitignore extended for artifact dirs
+/Users/sac/dev/baif/become-ai-first	main	CLEAN	4743f1c	-	-
+/Users/sac/dev/baif/vue-gpt-playground	master	COMMITTED	c1cd48f	no-push-third-party	-
+/Users/sac/dev/bak/back	chapter-7	COMMITTED	55ae60b	verified	-
+/Users/sac/dev/bak/tunez	main	COMMITTED	e827595	no-push-third-party	-
+/Users/sac/dev/demo/helpdesk/n8n-nodes-helpdesk	main	CLEAN	2729cba	-	-
+/Users/sac/dev/demo/helpdesk/tutorials	main	COMMITTED	1ef3519	no-push-third-party	-
+/Users/sac/dev/designing-elixir/GettingStarted/counter	main	COMMITTED	c5bb642	no-origin	-
+/Users/sac/dev/edu/tunez	main	COMMITTED	50b10d1	no-push-third-party	-
+/Users/sac/dev/fjman/ash_swarm	docker/add-docker-compose	COMMITTED	148b972	no-push-third-party	-
+/Users/sac/dev/intvw/frontend	main	CLEAN	87d3fc9	-	-
+/Users/sac/dev/lvn/myapp	main	COMMITTED	866378b	verified	-
+/Users/sac/dev/proof_of_commit/generator	main	COMMITTED	ae2e651	no-push-third-party	-
+/Users/sac/dev/ranchr/infra/Learn-Ansible-Second-Edition	main	COMMITTED	ea30c92	verified	-
+/Users/sac/dev/remindly/liboqs	main	CLEAN	23360d41	-	-
+/Users/sac/dev/test/devui	main	COMMITTED	19a3286	no-origin	-
+/Users/sac/dev/test/formkit-app	main	COMMITTED	d1c3a87	no-origin	-
+/Users/sac/dev/unovis_live_demo/unovis_live_demo	main	CLEAN	207d570	-	-
+/Users/sac/elvz	main	CLEAN	47776cc	-	-
+/Users/sac/ggen-marketplace/vendors/a2a	main	CLEAN	fe182ee	-	-
+/Users/sac/ggen-marketplace/vendors/agent-router	main	CLEAN	06dd32c	-	-
+/Users/sac/ggen-marketplace/vendors/agentgateway	main	CLEAN	61dd06b	-	-
+/Users/sac/ggen-marketplace/vendors/agents-md	main	CLEAN	d001185	-	-
+/Users/sac/ggen-marketplace/vendors/goose	main	CLEAN	591edd4	-	-
+/Users/sac/ggen-marketplace/vendors/mcp-spec	main	CLEAN	75db1e9	-	-
+/Users/sac/ggen-spec-kit/vendors/uvmgr	main	CLEAN	0d63cda	-	-
+/Users/sac/ggen/vendor-refs/auto-lsp	main	CLEAN	0a4060d	-	-
+/Users/sac/ggen/vendor-refs/tower-lsp	master	CLEAN	49e1ce5	-	-
+/Users/sac/kgn/vendors/citty	main	COMMITTED	f2a2217	no-push-third-party	-
+/Users/sac/knhk/playground/dod-validator	fix/workspace-compilation-2026-12-06	COMMITTED	e8f48eb1	verified	-
+/Users/sac/knhk/vendors/clap-noun-verb	main	COMMITTED	46c35b8	MISMATCH	-
+/Users/sac/knhk/vendors/simdjson	master	CLEAN	d0e841d3	-	-
+/Users/sac/knhk/vendors/weaver	main	COMMITTED	68d5a3c	no-push-third-party	-
+/Users/sac/knhk/vendors/yawl	master	CLEAN	0d6c5a01d	-	-
+/Users/sac/lsp-max/vendors/lsif-node	main	COMMITTED	12a49d7	no-push-third-party	-
+/Users/sac/lsp-max/vendors/vscode-languageserver-node	main	COMMITTED	e6e21e8	no-push-third-party	-
+/Users/sac/mfact/web/mfact-ui	main	CLEAN	7520ed6	-	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/aries	master	CLEAN	50f62d0e	-	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/ferroplan	detached	COMMITTED	02a11dc	no-push-detached	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/miniplan	main	CLEAN	a90edff	-	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/pddl-rs	main	COMMITTED	4e8e7d0	no-push-third-party	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/VAL	master	CLEAN	3c7a1f3	-	-
+/Users/sac/neako/vendors/nuxt-ui-chat	main	COMMITTED	4916231	no-push-third-party	-
+/Users/sac/neako/vendors/nuxt-ui-dashboard	main	CLEAN	bbc57d2	-	-
+/Users/sac/optimus/vendors/vue-storybook-test	main	COMMITTED	464f84b	MISMATCH	-
+/Users/sac/powlv2lsp/vendors/powl	main	COMMITTED	7666589	no-push-third-party	-
+/Users/sac/seth/neako-web/nuxt-supabase	main	CLEAN	a9b3bdc	-	-
+/Users/sac/seth/neako-web/vendors/nuxt-storybook-module-demo	master	COMMITTED	c565114	no-push-third-party	-
+/Users/sac/seth/neako-web/vendors/nuxt-supabase	main	COMMITTED	8624c8e	no-push-third-party	-
+/Users/sac/seth/vue-storybook-test/vendors/ggen	master	COMMITTED	c2a5153	MISMATCH	-
+/Users/sac/seth/vue-storybook-test/vendors/nuxt-ui-dashboard	main	CLEAN	98d1356	-	-
+/Users/sac/srve/xaas/vendor/ash_pplan	main	COMMITTED	fd95b4b	MISMATCH	-
+/Users/sac/teamwork_projects/ue4_html5_upgrade/Source/ThirdParty/ue4_rust_core	main	COMMITTED	4367e17	no-origin	-
+/Users/sac/truex/vendors/antigravity-cli	main	CLEAN	25b04d2	-	-
+/Users/sac/truex/vendors/POWL	main	CLEAN	e3812e7	-	-
+/Users/sac/truex/vendors/ReactiveMessagingPatterns_ActorModel	master	CLEAN	6cc2476	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/dspy	main	COMMITTED	919540f	no-push-third-party	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/open_agent_traces	main	CLEAN	08099c2	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/opql	master	CLEAN	3f3a74f	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/r4pm	main	CLEAN	382e1ce	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/rust4pm	main	CLEAN	dbd6def	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/scikit_decide	master	CLEAN	92dbe90	-	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/tpot2	main	CLEAN	eeb6182	-	-
+/Users/sac/unibit/ostar_ref/vendors/open-ontologies	main	COMMITTED	03889b0	no-push-third-party	-
+/Users/sac/unjucks/features/fixtures/projects/basic-git-repo	master	CLEAN	15939da	-	-
+/Users/sac/unrdf/docs/archive/legacy-pre-2030/nextra-repo	main	COMMITTED	2995376	no-push-third-party	-
+/Users/sac/unrdf/packages/wasm4pm	chore/swarm-benchmark-upgrade	COMMITTED	d3b2eb46	verified	-
+/Users/sac/wt/zocel-runs/fresh	fin/consumer-hardening	CLEAN	9d9ae5a	-	-
+/Users/sac/xaas/tmp_out/failover-verify-epoch1	main	CLEAN	f5bd3bf	-	-
+/Users/sac/xaas/tmp_out/repro2-b7d87048	main	CLEAN	3ab5255	-	-
+/Users/sac/xaas/tmp_out/subagent-b7d87048-glm-failover	main	CLEAN	afe2c30	-	-
+/Users/sac/xaas/vendor/ash_pplan	main	COMMITTED	968d831	MISMATCH	-
+path	branch	action	shas	push_verified	notes
+/Users/sac/.claude/v26.9.26-receipts	main	CLEAN	871fead	-	-
+/Users/sac/A2A	main	COMMITTED	d5b64f8	verified	-
+/Users/sac/a2a-rs	master	NOTHING-STAGED	ecb0865	verified	status dirty but nothing stageable
+/Users/sac/a2a-tck		CLEAN	7aff750	-	-
+/Users/sac/A2A/.erlang.mk.build	master	CLEAN	f440744	-	-
+/Users/sac/a2aproject-a2a		CLEAN	1ba5a29	-	-
+/Users/sac/affidavit	main	CLEAN	67a6c52	-	-
+/Users/sac/ai	main	CLEAN	302546044	-	-
+/Users/sac/ai-chatbot	main	CLEAN	a89d109	-	-
+/Users/sac/anti-cheat-scorecard	main	CLEAN	26dc685	-	-
+/Users/sac/anti-llm-cheat	main	CLEAN	302516c	-	-
+/Users/sac/anti-llm-cheat-lsp	main	CLEAN	8b3b0de	-	-
+/Users/sac/arazzo_benchmark	main	CLEAN	f7bbee6	-	-
+/Users/sac/arcus	main	CLEAN	d98d389	-	-
+/Users/sac/aries	master	CLEAN	b551538a	-	-
+/Users/sac/ash_a2a	main	CLEAN	a83b7068	-	-
+/Users/sac/ash_affidavit	main	CLEAN	3171ac9	-	-
+/Users/sac/ash_atlassian	main	CLEAN	9310c83	-	-
+/Users/sac/ash_autofde	main	CLEAN	4e087c5	-	-
+/Users/sac/ash_dspy	feat/v26926-ashdspy-abb-sbb-seed	CLEAN	962f2ce	-	-
+/Users/sac/ash_ex4pm	main	CLEAN	b474dee	-	-
+/Users/sac/ash_expo	test/end-to-end-codegen	CLEAN	57a65c9	-	-
+/Users/sac/ash_graphlaw	main	CLEAN	494ae16	-	-
+/Users/sac/ash_kudzu	main	CLEAN	f48b812	-	-
+/Users/sac/ash_planning_center	main	CLEAN	cac3b5e	-	-
+/Users/sac/ash_pplan	main	CLEAN	f97a8d2	-	-
+/Users/sac/ash_r2rml	main	CLEAN	ae58a82	-	-
+/Users/sac/ash_surface	main	CLEAN	959bd3f0b	-	-
+/Users/sac/ash_typescript	main	CLEAN	9d58bcb	-	-
+/Users/sac/autofde-lab	vince-os-solver-fixes	NOTHING-STAGED	f632afff	verified	status dirty but nothing stageable
+/Users/sac/autoloop-fixture	main	CLEAN	44d4c38	-	-
+/Users/sac/autotel	main	CLEAN	145dde1	-	-
+/Users/sac/autotel/spiff-example-cli	main	CLEAN	98fb4c0	-	-
+/Users/sac/avec		CLEAN	202b4b4	-	-
+/Users/sac/bcinr	bench/rdtsc-tick-tables	CLEAN	f05a40a3	-	-
+/Users/sac/beam4pm	main	NOTHING-STAGED	623b5beb	verified	status dirty but nothing stageable
+/Users/sac/bicep-types-az	main	CLEAN	f7ecb68	-	-
+/Users/sac/bitstar	main	CLEAN	6e3078a	-	-
+/Users/sac/bytestar	master	CLEAN	8216a84c	-	-
+/Users/sac/bytestar/dogplatform-production	master	CLEAN	cf8936b	-	-
+/Users/sac/bytestar/factplusplus	master	CLEAN	650a50c	-	-
+/Users/sac/cai/app	main	CLEAN	f78bf5ff	-	-
+/Users/sac/cai/athena	main	CLEAN	35f2314	-	-
+/Users/sac/cai/Athena-Frontend-AZ-Migration	feature/smalt-azure-stack-swap	CLEAN	33054dc	-	-
+/Users/sac/cai/courtroom-platform-az	feature/run-on-smalt-arcus	CLEAN	b1e1086	-	-
+/Users/sac/capability-map	main	CLEAN	e72995e	-	-
+/Users/sac/cargo-cicd	main	CLEAN	b6baa69	-	-
+/Users/sac/castle	main	CLEAN	78b3e26	-	-
+/Users/sac/cgap	main	CLEAN	aab1cec1	-	-
+/Users/sac/chatgpt-cloud-elixir	feat/xaas-fabric-elixir	CLEAN	b3c923e2	-	-
+/Users/sac/chatman-ecosystem	docs/v27927-closed-manufacture-loop	CLEAN	ae8340ce	-	-
+/Users/sac/chatmangpt	main	COMMITTED	b8deb629b	verified	-
+/Users/sac/chatmangpt/BusinessOS	main	NOTHING-STAGED	4a2164ef	verified	status dirty but nothing stageable
+/Users/sac/chatmangpt/canopy		CLEAN	03ad6eb	-	-
+/Users/sac/chatmangpt/knhk	fix/rust-compilation-errors-resolved	CLEAN	9f4d80dc	-	-
+/Users/sac/chatmangpt/miniml	main	CLEAN	51ba335	-	-
+/Users/sac/chatmangpt/OSA		CLEAN	72d6a5c	-	-
+/Users/sac/chatmangpt/ostar	fix/ostar-round3-critical	CLEAN	f6abfae	-	-
+/Users/sac/chatmangpt/pm4py	feature/powl-choice-graph	CLEAN	9715c1c40	-	-
+/Users/sac/chatmangpt/pm4py-rust-src	main	NOTHING-STAGED	f86e800c	MISMATCH	status dirty but nothing stageable
+/Users/sac/chatmangpt/pm4wasm	main	CLEAN	fe7c2df	-	-
+/Users/sac/chatmangpt/wasm4pm	feat/adversarial-final	CLEAN	dc76701a	-	-
+/Users/sac/chatmangpt/yawlv6	main	NOTHING-STAGED	f370999fb	MISMATCH	status dirty but nothing stageable
+/Users/sac/chicago-tdd-tools	main	CLEAN	6f51583	-	-
+/Users/sac/chicago-tdd-tools/registry		CLEAN	d85a61e	-	-
+/Users/sac/cindy	main	CLEAN	0923de3	-	-
+/Users/sac/citty-test-utils	master	CLEAN	4642b96	-	-
+/Users/sac/clap-noun-verb	fix/v26.8.8-feature-closure	CLEAN	e8b1f9d	-	-
+/Users/sac/claude-code-config-lsp	main	CLEAN	bda900c	-	-
+/Users/sac/claude-desktop-context	master	CLEAN	a37868b	-	-
+/Users/sac/claude-desktop-context/semantic-chat-ui	main	CLEAN	7e9897e	-	-
+/Users/sac/claude-desktop-context/web-ui	main	CLEAN	4a77b9c	-	-
+/Users/sac/clawd	master	CLEAN	82e2440	-	-
+/Users/sac/clawdbot	main	CLEAN	80adf067299	-	-
+/Users/sac/clnrm_prototype	master	CLEAN	d221746	-	-
+/Users/sac/clnrm-backup-20251015-224552	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm-backup-20251015-233810	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/cleanroom	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-cli	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-core	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-lifecycle	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-market	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/cmms	main	CLEAN	2e4282c	-	-
+/Users/sac/cns	master	CLEAN	b652ca23	-	-
+/Users/sac/compiled-cognition-hub	master	CLEAN	f5be609	-	-
+/Users/sac/construct8	main	CLEAN	04ec98d	-	-
+/Users/sac/cre	otp27/ssl-hardening	COMMITTED	524bd812	verified	-
+/Users/sac/cre-pre-reset-backup-20260206-175352	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/deepwiki-rs	main	CLEAN	10e2d53	-	-
+/Users/sac/dev-fresh/xaas	main	CLEAN	9fc37a7	-	-
+/Users/sac/dev/.ostar-proto.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/.qlever	master	NOTHING-STAGED	dbf8d2f9	MISMATCH	status dirty but nothing stageable
+/Users/sac/dev/.spec-kit.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/aidgen	main	CLEAN	afaae5a	-	-
+/Users/sac/dev/backstage	main	CLEAN	84fec5e	-	-
+/Users/sac/dev/bookgen	main	CLEAN	0b84b9c	-	-
+/Users/sac/dev/claude-squad-self-play	master	CLEAN	4ab9ad8	-	-
+/Users/sac/dev/content-app	main	CLEAN	ee04643	-	-
+/Users/sac/dev/cracking-coding-platform	main	CLEAN	7cb779e	-	-
+/Users/sac/dev/dash	main	CLEAN	ce844c7	-	-
+/Users/sac/dev/dora	main	CLEAN	b1b6106	-	-
+/Users/sac/dev/dspygen	main	CLEAN	d2d8fab	-	-
+/Users/sac/dev/hello_world	main	CLEAN	815d11b	-	-
+/Users/sac/dev/hygen-nuxt-module	main	CLEAN	d144ff9	-	-
+/Users/sac/dev/igp-comps	main	CLEAN	adabb8e	-	-
+/Users/sac/dev/infinite-agentic-cli	main	CLEAN	b07821b	-	-
+/Users/sac/dev/interface	main	CLEAN	d66ee0e	-	-
+/Users/sac/dev/lexi	main	CLEAN	469f78b	-	-
+/Users/sac/dev/marcus-campbell-landing	main	CLEAN	c5fefc4	-	-
+/Users/sac/dev/marcus-campbell-web	main	CLEAN	e9412f0	-	-
+/Users/sac/dev/mcp-server	main	CLEAN	7d0e743	-	-
+/Users/sac/dev/mq6	main	CLEAN	b41fbad	-	-
+/Users/sac/dev/my-workspace	main	CLEAN	534d531	-	-
+/Users/sac/dev/neuromancer-matrix	main	CLEAN	7a49f3a	-	-
+/Users/sac/dev/npilot	main	CLEAN	fa188a2	-	-
+/Users/sac/dev/nuxt-helpdesk	main	CLEAN	15cafd9	-	-
+/Users/sac/dev/nuxt-json-server	main	CLEAN	b038266	-	-
+/Users/sac/dev/nuxt-phoenix	main	CLEAN	ac65e44	-	-
+/Users/sac/dev/nuxt-py	main	CLEAN	23ace8c	-	-
+/Users/sac/dev/nuxtgen	main	CLEAN	ac81915	-	-
+/Users/sac/dev/ocr-demo	main	CLEAN	1075051	-	-
+/Users/sac/dev/org	main	CLEAN	73091e8	-	-
+/Users/sac/dev/petstore	main	CLEAN	d472ab5	-	-
+/Users/sac/dev/pnet	main	CLEAN	2c2130c	-	-
+/Users/sac/dev/pyai-examples	main	CLEAN	48c0967	-	-
+/Users/sac/dev/pyn8n2	main	CLEAN	134eb00	-	-
+/Users/sac/dev/rag	main	CLEAN	3bdd500	-	-
+/Users/sac/dev/render	main	CLEAN	de380b8	-	-
+/Users/sac/dev/rrnuxt	main	CLEAN	fb07b3c	-	-
+/Users/sac/dev/trialbase.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/ttl_forge	master	CLEAN	b332be8	-	-
+/Users/sac/dev/ux-demo copy	main	CLEAN	7c5218f	-	-
+/Users/sac/dev/web	main	CLEAN	c0f1a2c	-	-
+/Users/sac/dev/wkflo-module	main	CLEAN	5b3e25d	-	-
+/Users/sac/dev/wvr	main	CLEAN	5ac0328	-	-
+/Users/sac/dfcm-autonomous	main	CLEAN	ff5bde7f	-	-
+/Users/sac/dis/astro	001-ui-foundation	CLEAN	ebe57b1	-	-
+/Users/sac/dis/astro-mock	007-cli-scenario-coverage	CLEAN	ee15a1e	-	-
+/Users/sac/dis/figex	master	NOTHING-STAGED	f3ef27c	MISMATCH	status dirty but nothing stageable
+/Users/sac/dissertation	main	CLEAN	49b2fba	-	-
+/Users/sac/doctester	master	CLEAN	5e55793	-	-
+/Users/sac/Documents/Papers	main	CLEAN	f9be9de	-	-
+/Users/sac/dogturk	main	CLEAN	81bc477	-	-
+/Users/sac/dteam	main	CLEAN	87dcea4	-	-
+/Users/sac/dtr	docs-update-2026.4.1	CLEAN	40df762	-	-
+/Users/sac/eds	main	CLEAN	57691d0	-	-
+/Users/sac/eds-registry	main	CLEAN	c2f91d9	-	-
+/Users/sac/empire	main	CLEAN	d8ef956	-	-
+/Users/sac/engineering-standards	rfc/aloop-0005-autonomous-loop	CLEAN	4b70f68	-	-
+/Users/sac/ex_noun_verb_cli	main	CLEAN	67fe050	-	-
+/Users/sac/ex4pm	main	CLEAN	c4e14ee	-	-
+/Users/sac/expo-supabase-ai-template	main	CLEAN	e157b97	-	-
+/Users/sac/fast-downward-repo	main	CLEAN	318a7cdac	-	-
+/Users/sac/ferroplan	main	CLEAN	9cea4c1	-	-
+/Users/sac/fgn	main	CLEAN	df04d98	-	-
+/Users/sac/five-layer-agents	main	CLEAN	9dd3728	-	-
+/Users/sac/fmam	main	CLEAN	52338e9	-	-
+/Users/sac/fnox	main	CLEAN	c2104120	-	-
+/Users/sac/frozen-duckdb	master	CLEAN	bd2e0e0	-	-
+/Users/sac/full-stack-rubric	main	CLEAN	a9ba9b5	-	-
+/Users/sac/gcp-mcp	main	CLEAN	258995c	-	-
+/Users/sac/ggen	main	CLEAN	0af3a699f	-	-
+/Users/sac/ggen_igniter	main	CLEAN	1653683	-	-
+/Users/sac/ggen-create	feat/rust-dspy-kernel-20260812	CLEAN	cacb9a5	-	-
+/Users/sac/ggen-ecosystem	main	CLEAN	17959b71	-	-
+/Users/sac/ggen-legacy	fix/v26.9.29-ci-gates	CLEAN	a8765a01	-	-
+/Users/sac/ggen-marketplace	packs/htn-fond-powl2-compiler-pack	CLEAN	67be1297a	-	-
+/Users/sac/ggen-spec-kit	main	COMMITTED	10d7567	verified	-
+/Users/sac/gitvan	fix/pnpm-only-built-dependencies	CLEAN	e248f6b	-	-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/demo-git-native-1758255942794	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-breaking-point-benchmark	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-dark-matter-workloads	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-extreme-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-timer-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-one-million-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-real-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-hooks-validation	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1761800270421	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1764781022887	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404354409	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404632574	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774405346900	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789394680991	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789400308423	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404357240	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404634140	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774405348870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789394635804	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396700243	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396759016	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396771718	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396781981	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396802064	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396822147	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396842382	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396852507	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396862657	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396872811	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396882925	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396893251	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396913364	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396923561	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396933738	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396959037	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761798300870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761801060832	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334272486	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334295745	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334314575	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334329619	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334340967	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334488351	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334517031	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411453225	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411468511	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411484602	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411495447	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411506572	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411567414	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411579134	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411620660	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411663489	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/workflow-inspection	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gno	test/increase-chicago-coverage	CLEAN	f746896	-	-
+/Users/sac/graphlaw	main	CLEAN	5397861	-	-
+/Users/sac/gym-ecosystem	chore/crown-submodule-sync-ggen	NOTHING-STAGED	0972ada	verified	status dirty but nothing stageable
+/Users/sac/gymact	main	CLEAN	c1263423	-	-
+/Users/sac/homebrew-clnrm	master	CLEAN	416b4cd	-	-
+/Users/sac/insa	main	COMMITTED	1c47ea3	verified	-
+/Users/sac/intvw	master	CLEAN	4206709	-	-
+/Users/sac/java-maven-template	feature/otp-patterns-tests	CLEAN	b83a9e0	-	-
+/Users/sac/java-maven-template/yawl		CLEAN	10289e301	-	-
+/Users/sac/jotp	validate-fault-tolerance	CLEAN	bc5fa8a	-	-
+/Users/sac/kanban	main	CLEAN	88690a7	-	-
+/Users/sac/kgc-sidecar	main	CLEAN	ff60a3a	-	-
+/Users/sac/kgn	feature-test	CLEAN	86d4f8b	-	-
+/Users/sac/knhk	fix/workspace-compilation-2026-12-06	COMMITTED	bc28fea3	verified	-
+/Users/sac/knhk/.lh	fix/workspace-compilation-2026-12-06	COMMITTED	820f29b0	verified	-
+/Users/sac/knhk/rust	fix/workspace-compilation-2026-12-06	COMMITTED	d68f9882	verified	-
+/Users/sac/knhk/spec-kit	main	CLEAN	52bd3c8	-	-
+/Users/sac/knowd	main	CLEAN	8754b48	-	-
+/Users/sac/knowtro	v3	CLEAN	50e235ac	-	-
+/Users/sac/koala-planner	main	CLEAN	be5b53a	-	-
+/Users/sac/linkedin-public-canon	main	CLEAN	b8c389a	-	-
+/Users/sac/lith	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/lsp-max	master	CLEAN	84472c0	-	-
+/Users/sac/lsp-types-max	master	CLEAN	54d1bc5	-	-
+/Users/sac/mac-artifact-cleaner	main	CLEAN	60d87b2	-	-
+/Users/sac/mcp-for-beginners	main	CLEAN	b96b9649	-	-
+/Users/sac/mcp-mqtt-erl	main	CLEAN	c20ae46	-	-
+/Users/sac/mcpp	master	CLEAN	c11f5ee	-	-
+/Users/sac/mfact	main	NOTHING-STAGED	2a4bd25071	verified	status dirty but nothing stageable
+/Users/sac/mfact/batteries		CLEAN	bdc4e587	-	-
+/Users/sac/mfw	agent/aggregate-2026-07-30	NOTHING-STAGED	4f4906f8	verified	status dirty but nothing stageable
+/Users/sac/mmdio	main	CLEAN	1aa0554	-	-
+/Users/sac/napoleon	main	CLEAN	54647a9	-	-
+/Users/sac/natfac	main	CLEAN	cd58961	-	-
+/Users/sac/neako	main	COMMITTED	190b651	verified	-
+/Users/sac/nehemiah-52	main	CLEAN	9b5cce1	-	-
+/Users/sac/nuxt-layer	main	CLEAN	1d3935b	-	-
+/Users/sac/nuxt-ui-pro-landing	main	CLEAN	6d8fdad	-	-
+/Users/sac/obsr	main	CLEAN	85e1fe0	-	-
+/Users/sac/ocpq	main	CLEAN	674bbd9	-	-
+/Users/sac/open-ontologies	main	CLEAN	6b92275f	-	-
+/Users/sac/optimus	main	COMMITTED	0d3f9a9	verified	-
+/Users/sac/osx-clnr	main	CLEAN	67cdab2	-	-
+/Users/sac/oxigraph-local	detached	NOTHING-STAGED	e6efca5d	no-push-detached	status dirty but nothing stageable
+/Users/sac/pcp	main	CLEAN	4d70291	-	-
+/Users/sac/pigsty-supabase-osx/supabase	master	CLEAN	fe47ee7857	-	-
+/Users/sac/planlaw	main	CLEAN	2fdf490	-	-
+/Users/sac/planlaw-v26.12.1	feat/planlaw-v26.12.1-clean-room	CLEAN	e08d26d	-	-
+/Users/sac/pm4exunit	main	CLEAN	45497d2	-	-
+/Users/sac/POWL	agent/lean4-formalization	CLEAN	d79e35c	-	-
+/Users/sac/powlv2lsp	main	CLEAN	abb9053	-	-
+/Users/sac/practice	main	CLEAN	3993665	-	-
+/Users/sac/praxis	main	CLEAN	0fc311df	-	-
+/Users/sac/process-intelligence	main	CLEAN	4f2b1ea	-	-
+/Users/sac/purrdf	main	CLEAN	720d03af	-	-
+/Users/sac/rea	main	CLEAN	55c2f9c0b	-	-
+/Users/sac/react-use	pr/use-web-locks	CLEAN	fda6467	-	-
+/Users/sac/rel4r/duckdb-src		CLEAN	17d6b6d17ab	-	-
+/Users/sac/remo	main	CLEAN	e421ae1	-	-
+/Users/sac/repop	main	CLEAN	5851e92	-	-
+/Users/sac/rocket-craft	claude/pre-ue4-admission-unblock	CLEAN	73b15a31	-	-
+/Users/sac/s4-mk1	main	NOTHING-STAGED	c8a8bed	MISMATCH	status dirty but nothing stageable
+/Users/sac/scikit-decide-wasm	main	CLEAN	151c0bb	-	-
+/Users/sac/scratch-f6/repo	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/scratch-wg2/repo	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/semantic_bit	main	CLEAN	c462324	-	-
+/Users/sac/seth/neako-web	main	CLEAN	0f6fe0e	-	-
+/Users/sac/seth/vue-storybook-test	main	CLEAN	5b90abc	-	-
+/Users/sac/smalt	main	CLEAN	ebc78c64	-	-
+/Users/sac/sos	main	CLEAN	e54f449	-	-
+/Users/sac/SparsePrimingRepresentations	main	CLEAN	e9f174a	-	-
+/Users/sac/specification	main	CLEAN	8a3248f7	-	-
+/Users/sac/speckit-ralph	065-semanticos-full-stack	CLEAN	ea6344e	-	-
+/Users/sac/SREGym	sota-trial-runner	NOTHING-STAGED	0e0f673	verified	status dirty but nothing stageable
+/Users/sac/SREGym/SREGym-applications	detached	NOTHING-STAGED	2b2f9c6	no-push-detached	status dirty but nothing stageable
+/Users/sac/srve	main	CLEAN	fe1d4df	-	-
+/Users/sac/srve-original-audit/onengine-backend-development	main	CLEAN	5f87a98	-	-
+/Users/sac/srve-original-audit/servengine-frontend-dev	main	CLEAN	51d8965	-	-
+/Users/sac/srve/legacy		CLEAN	1a1be24	-	-
+/Users/sac/srve/onengine-backend	main	CLEAN	e78330a	-	-
+/Users/sac/srve/servengine-frontend	main	CLEAN	a0c3812e	-	-
+/Users/sac/srve/xaas-deploy-tip	deploy/crud-root-accept-court	CLEAN	bf7fa127	-	-
+/Users/sac/srve/xaas-eec7556a-court	detached	NOTHING-STAGED	b5abaa80	no-push-detached	status dirty but nothing stageable
+/Users/sac/srve/xaas-tip-eec7556a	detached	NOTHING-STAGED	2275ea4d	no-push-detached	status dirty but nothing stageable
+/Users/sac/star-toml-wasm	main	CLEAN	b000e1c	-	-
+/Users/sac/stardf	main	CLEAN	d1c9a0e	-	-
+/Users/sac/storehouse-infrastructure	main	CLEAN	00bce54	-	-
+/Users/sac/stpnt	main	CLEAN	d6632c8	-	-
+/Users/sac/strata	fix/kg-42-status-code	CLEAN	40b5905	-	-
+/Users/sac/tai	main	COMMITTED	cf7d984	no-origin	-
+/Users/sac/tai-surface	main	CLEAN	5cc855c	-	-
+/Users/sac/tcps	main	CLEAN	486b719	-	-
+/Users/sac/teleport/ggen	master	CLEAN	fbe328d	-	-
+/Users/sac/teleport/knhk	claude/expert-testing-patterns-01PPUsWi3U7hDj2FwdqWTwBJ	CLEAN	a545cbc	-	-
+/Users/sac/tower-lsp-composition	main	CLEAN	60601b3	-	-
+/Users/sac/truex	main	CLEAN	d455956	-	-
+/Users/sac/un-test-utils	main	CLEAN	88cf66e	-	-
+/Users/sac/unibit	main	CLEAN	c921356f	-	-
+/Users/sac/universe-chain	master	CLEAN	8104766	-	-
+/Users/sac/unjucks	main	NOTHING-STAGED	3cea561	MISMATCH	status dirty but nothing stageable
+/Users/sac/unlsp	main	CLEAN	c8e9863	-	-
+/Users/sac/unrdf	v26926/unrdf-113-court2	COMMITTED	995c08e0	verified	-
+/Users/sac/unrdf/open-ontologies	main	CLEAN	de56952	-	-
+/Users/sac/VAL	master	CLEAN	0d83459	-	-
+/Users/sac/vaos-ledger	feat/ecosystem-replacement	CLEAN	0219e44	-	-
+/Users/sac/wasm4games	main	CLEAN	3029a77	-	-
+path	branch	action	shas	push_verified	notes
+/Users/sac/.claude/v26.9.26-receipts	main	CLEAN	871fead	-	-
+/Users/sac/A2A	main	COMMITTED	d5b64f8	verified	-
+/Users/sac/a2a-rs	master	NOTHING-STAGED	ecb0865	verified	status dirty but nothing stageable
+/Users/sac/a2a-tck		CLEAN	7aff750	-	-
+/Users/sac/A2A/.erlang.mk.build	master	CLEAN	f440744	-	-
+/Users/sac/a2aproject-a2a		CLEAN	1ba5a29	-	-
+/Users/sac/affidavit	main	CLEAN	67a6c52	-	-
+/Users/sac/ai	main	CLEAN	302546044	-	-
+/Users/sac/ai-chatbot	main	CLEAN	a89d109	-	-
+/Users/sac/anti-cheat-scorecard	main	CLEAN	26dc685	-	-
+/Users/sac/anti-llm-cheat	main	CLEAN	302516c	-	-
+/Users/sac/anti-llm-cheat-lsp	main	CLEAN	8b3b0de	-	-
+/Users/sac/arazzo_benchmark	main	CLEAN	f7bbee6	-	-
+/Users/sac/arcus	main	CLEAN	d98d389	-	-
+/Users/sac/aries	master	CLEAN	b551538a	-	-
+/Users/sac/ash_a2a	main	CLEAN	a83b7068	-	-
+/Users/sac/ash_affidavit	main	CLEAN	3171ac9	-	-
+/Users/sac/ash_atlassian	main	CLEAN	9310c83	-	-
+/Users/sac/ash_autofde	main	CLEAN	4e087c5	-	-
+/Users/sac/ash_dspy	feat/v26926-ashdspy-abb-sbb-seed	CLEAN	962f2ce	-	-
+/Users/sac/ash_ex4pm	main	CLEAN	b474dee	-	-
+/Users/sac/ash_expo	test/end-to-end-codegen	CLEAN	57a65c9	-	-
+/Users/sac/ash_graphlaw	main	CLEAN	494ae16	-	-
+/Users/sac/ash_kudzu	main	CLEAN	f48b812	-	-
+/Users/sac/ash_planning_center	main	CLEAN	cac3b5e	-	-
+/Users/sac/ash_pplan	main	CLEAN	f97a8d2	-	-
+/Users/sac/ash_r2rml	main	CLEAN	ae58a82	-	-
+/Users/sac/ash_surface	main	CLEAN	959bd3f0b	-	-
+/Users/sac/ash_typescript	main	CLEAN	9d58bcb	-	-
+/Users/sac/autofde-lab	vince-os-solver-fixes	NOTHING-STAGED	f632afff	verified	status dirty but nothing stageable
+/Users/sac/autoloop-fixture	main	CLEAN	44d4c38	-	-
+/Users/sac/autotel	main	CLEAN	145dde1	-	-
+/Users/sac/autotel/spiff-example-cli	main	CLEAN	98fb4c0	-	-
+/Users/sac/avec		CLEAN	202b4b4	-	-
+/Users/sac/bcinr	bench/rdtsc-tick-tables	CLEAN	f05a40a3	-	-
+/Users/sac/beam4pm	main	NOTHING-STAGED	623b5beb	verified	status dirty but nothing stageable
+/Users/sac/bicep-types-az	main	CLEAN	f7ecb68	-	-
+/Users/sac/bitstar	main	CLEAN	6e3078a	-	-
+/Users/sac/bytestar	master	CLEAN	8216a84c	-	-
+/Users/sac/bytestar/dogplatform-production	master	CLEAN	cf8936b	-	-
+/Users/sac/bytestar/factplusplus	master	CLEAN	650a50c	-	-
+/Users/sac/cai/app	main	CLEAN	f78bf5ff	-	-
+/Users/sac/cai/athena	main	CLEAN	35f2314	-	-
+/Users/sac/cai/Athena-Frontend-AZ-Migration	feature/smalt-azure-stack-swap	CLEAN	33054dc	-	-
+/Users/sac/cai/courtroom-platform-az	feature/run-on-smalt-arcus	CLEAN	b1e1086	-	-
+/Users/sac/capability-map	main	CLEAN	e72995e	-	-
+/Users/sac/cargo-cicd	main	CLEAN	b6baa69	-	-
+/Users/sac/castle	main	CLEAN	78b3e26	-	-
+/Users/sac/cgap	main	CLEAN	aab1cec1	-	-
+/Users/sac/chatgpt-cloud-elixir	feat/xaas-fabric-elixir	CLEAN	b3c923e2	-	-
+/Users/sac/chatman-ecosystem	docs/v27927-closed-manufacture-loop	CLEAN	ae8340ce	-	-
+/Users/sac/chatmangpt	main	COMMITTED	b8deb629b	verified	-
+/Users/sac/chatmangpt/BusinessOS	main	NOTHING-STAGED	4a2164ef	verified	status dirty but nothing stageable
+/Users/sac/chatmangpt/canopy		CLEAN	03ad6eb	-	-
+/Users/sac/chatmangpt/knhk	fix/rust-compilation-errors-resolved	CLEAN	9f4d80dc	-	-
+/Users/sac/chatmangpt/miniml	main	CLEAN	51ba335	-	-
+/Users/sac/chatmangpt/OSA		CLEAN	72d6a5c	-	-
+/Users/sac/chatmangpt/ostar	fix/ostar-round3-critical	CLEAN	f6abfae	-	-
+/Users/sac/chatmangpt/pm4py	feature/powl-choice-graph	CLEAN	9715c1c40	-	-
+/Users/sac/chatmangpt/pm4py-rust-src	main	NOTHING-STAGED	f86e800c	MISMATCH	status dirty but nothing stageable
+/Users/sac/chatmangpt/pm4wasm	main	CLEAN	fe7c2df	-	-
+/Users/sac/chatmangpt/wasm4pm	feat/adversarial-final	CLEAN	dc76701a	-	-
+/Users/sac/chatmangpt/yawlv6	main	NOTHING-STAGED	f370999fb	MISMATCH	status dirty but nothing stageable
+/Users/sac/chicago-tdd-tools	main	CLEAN	6f51583	-	-
+/Users/sac/chicago-tdd-tools/registry		CLEAN	d85a61e	-	-
+/Users/sac/cindy	main	CLEAN	0923de3	-	-
+/Users/sac/citty-test-utils	master	CLEAN	4642b96	-	-
+/Users/sac/clap-noun-verb	fix/v26.8.8-feature-closure	CLEAN	e8b1f9d	-	-
+/Users/sac/claude-code-config-lsp	main	CLEAN	bda900c	-	-
+/Users/sac/claude-desktop-context	master	CLEAN	a37868b	-	-
+/Users/sac/claude-desktop-context/semantic-chat-ui	main	CLEAN	7e9897e	-	-
+/Users/sac/claude-desktop-context/web-ui	main	CLEAN	4a77b9c	-	-
+/Users/sac/clawd	master	CLEAN	82e2440	-	-
+/Users/sac/clawdbot	main	CLEAN	80adf067299	-	-
+/Users/sac/clnrm_prototype	master	CLEAN	d221746	-	-
+/Users/sac/clnrm-backup-20251015-224552	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm-backup-20251015-233810	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/cleanroom	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-cli	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-core	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-lifecycle	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/clnrm.bak/clnrm-market	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/cmms	main	CLEAN	2e4282c	-	-
+/Users/sac/cns	master	CLEAN	b652ca23	-	-
+/Users/sac/compiled-cognition-hub	master	CLEAN	f5be609	-	-
+/Users/sac/construct8	main	CLEAN	04ec98d	-	-
+/Users/sac/cre	otp27/ssl-hardening	COMMITTED	524bd812	verified	-
+/Users/sac/cre-pre-reset-backup-20260206-175352	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/deepwiki-rs	main	CLEAN	10e2d53	-	-
+/Users/sac/dev-fresh/xaas	main	CLEAN	9fc37a7	-	-
+/Users/sac/dev/.ostar-proto.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/.qlever	master	NOTHING-STAGED	dbf8d2f9	MISMATCH	status dirty but nothing stageable
+/Users/sac/dev/.spec-kit.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/aidgen	main	CLEAN	afaae5a	-	-
+/Users/sac/dev/backstage	main	CLEAN	84fec5e	-	-
+/Users/sac/dev/bookgen	main	CLEAN	0b84b9c	-	-
+/Users/sac/dev/claude-squad-self-play	master	CLEAN	4ab9ad8	-	-
+/Users/sac/dev/content-app	main	CLEAN	ee04643	-	-
+/Users/sac/dev/cracking-coding-platform	main	CLEAN	7cb779e	-	-
+/Users/sac/dev/dash	main	CLEAN	ce844c7	-	-
+/Users/sac/dev/dora	main	CLEAN	b1b6106	-	-
+/Users/sac/dev/dspygen	main	CLEAN	d2d8fab	-	-
+/Users/sac/dev/hello_world	main	CLEAN	815d11b	-	-
+/Users/sac/dev/hygen-nuxt-module	main	CLEAN	d144ff9	-	-
+/Users/sac/dev/igp-comps	main	CLEAN	adabb8e	-	-
+/Users/sac/dev/infinite-agentic-cli	main	CLEAN	b07821b	-	-
+/Users/sac/dev/interface	main	CLEAN	d66ee0e	-	-
+/Users/sac/dev/lexi	main	CLEAN	469f78b	-	-
+/Users/sac/dev/marcus-campbell-landing	main	CLEAN	c5fefc4	-	-
+/Users/sac/dev/marcus-campbell-web	main	CLEAN	e9412f0	-	-
+/Users/sac/dev/mcp-server	main	CLEAN	7d0e743	-	-
+/Users/sac/dev/mq6	main	CLEAN	b41fbad	-	-
+/Users/sac/dev/my-workspace	main	CLEAN	534d531	-	-
+/Users/sac/dev/neuromancer-matrix	main	CLEAN	7a49f3a	-	-
+/Users/sac/dev/npilot	main	CLEAN	fa188a2	-	-
+/Users/sac/dev/nuxt-helpdesk	main	CLEAN	15cafd9	-	-
+/Users/sac/dev/nuxt-json-server	main	CLEAN	b038266	-	-
+/Users/sac/dev/nuxt-phoenix	main	CLEAN	ac65e44	-	-
+/Users/sac/dev/nuxt-py	main	CLEAN	23ace8c	-	-
+/Users/sac/dev/nuxtgen	main	CLEAN	ac81915	-	-
+/Users/sac/dev/ocr-demo	main	CLEAN	1075051	-	-
+/Users/sac/dev/org	main	CLEAN	73091e8	-	-
+/Users/sac/dev/petstore	main	CLEAN	d472ab5	-	-
+/Users/sac/dev/pnet	main	CLEAN	2c2130c	-	-
+/Users/sac/dev/pyai-examples	main	CLEAN	48c0967	-	-
+/Users/sac/dev/pyn8n2	main	CLEAN	134eb00	-	-
+/Users/sac/dev/rag	main	CLEAN	3bdd500	-	-
+/Users/sac/dev/render	main	CLEAN	de380b8	-	-
+/Users/sac/dev/rrnuxt	main	CLEAN	fb07b3c	-	-
+/Users/sac/dev/trialbase.bak	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/dev/ttl_forge	master	CLEAN	b332be8	-	-
+/Users/sac/dev/ux-demo copy	main	CLEAN	7c5218f	-	-
+/Users/sac/dev/web	main	CLEAN	c0f1a2c	-	-
+/Users/sac/dev/wkflo-module	main	CLEAN	5b3e25d	-	-
+/Users/sac/dev/wvr	main	CLEAN	5ac0328	-	-
+/Users/sac/dfcm-autonomous	main	CLEAN	ff5bde7f	-	-
+/Users/sac/dis/astro	001-ui-foundation	CLEAN	ebe57b1	-	-
+/Users/sac/dis/astro-mock	007-cli-scenario-coverage	CLEAN	ee15a1e	-	-
+/Users/sac/dis/figex	master	NOTHING-STAGED	f3ef27c	MISMATCH	status dirty but nothing stageable
+/Users/sac/dissertation	main	CLEAN	49b2fba	-	-
+/Users/sac/doctester	master	CLEAN	5e55793	-	-
+/Users/sac/Documents/Papers	main	CLEAN	f9be9de	-	-
+/Users/sac/dogturk	main	CLEAN	81bc477	-	-
+/Users/sac/dteam	main	CLEAN	87dcea4	-	-
+/Users/sac/dtr	docs-update-2026.4.1	CLEAN	40df762	-	-
+/Users/sac/eds	main	CLEAN	57691d0	-	-
+/Users/sac/eds-registry	main	CLEAN	c2f91d9	-	-
+/Users/sac/empire	main	CLEAN	d8ef956	-	-
+/Users/sac/engineering-standards	rfc/aloop-0005-autonomous-loop	CLEAN	4b70f68	-	-
+/Users/sac/ex_noun_verb_cli	main	CLEAN	67fe050	-	-
+/Users/sac/ex4pm	main	CLEAN	c4e14ee	-	-
+/Users/sac/expo-supabase-ai-template	main	CLEAN	e157b97	-	-
+/Users/sac/fast-downward-repo	main	CLEAN	318a7cdac	-	-
+/Users/sac/ferroplan	main	CLEAN	9cea4c1	-	-
+/Users/sac/fgn	main	CLEAN	df04d98	-	-
+/Users/sac/five-layer-agents	main	CLEAN	9dd3728	-	-
+/Users/sac/fmam	main	CLEAN	52338e9	-	-
+/Users/sac/fnox	main	CLEAN	c2104120	-	-
+/Users/sac/frozen-duckdb	master	CLEAN	bd2e0e0	-	-
+/Users/sac/full-stack-rubric	main	CLEAN	a9ba9b5	-	-
+/Users/sac/gcp-mcp	main	CLEAN	258995c	-	-
+/Users/sac/ggen	main	CLEAN	0af3a699f	-	-
+/Users/sac/ggen_igniter	main	CLEAN	1653683	-	-
+/Users/sac/ggen-create	feat/rust-dspy-kernel-20260812	CLEAN	cacb9a5	-	-
+/Users/sac/ggen-ecosystem	main	CLEAN	17959b71	-	-
+/Users/sac/ggen-legacy	fix/v26.9.29-ci-gates	CLEAN	a8765a01	-	-
+/Users/sac/ggen-marketplace	packs/htn-fond-powl2-compiler-pack	CLEAN	67be1297a	-	-
+/Users/sac/ggen-spec-kit	main	COMMITTED	10d7567	verified	-
+/Users/sac/gitvan	fix/pnpm-only-built-dependencies	CLEAN	e248f6b	-	-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/demo-git-native-1758255942794	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-breaking-point-benchmark	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-dark-matter-workloads	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-extreme-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-timer-stress	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-one-million-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-real-breaking-point	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-hooks-validation	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1761800270421	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-locks-1764781022887	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404354409	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774404632574	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1774405346900	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789394680991	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-phase1-1789400308423	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404357240	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774404634140	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1774405348870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789394635804	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396700243	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396759016	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396771718	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396781981	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396802064	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396822147	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396842382	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396852507	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396862657	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396872811	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396882925	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396893251	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396913364	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396923561	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396933738	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-rdf-locks-1789396959037	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761798300870	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-snapshots-1761801060832	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334272486	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334295745	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334314575	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334329619	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334340967	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334488351	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758334517031	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411453225	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411468511	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411484602	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411495447	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411506572	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411567414	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411579134	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411620660	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/test-workers-1758411663489	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gitvan/workflow-inspection	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/gno	test/increase-chicago-coverage	CLEAN	f746896	-	-
+/Users/sac/graphlaw	main	CLEAN	5397861	-	-
+/Users/sac/gym-ecosystem	chore/crown-submodule-sync-ggen	NOTHING-STAGED	0972ada	verified	status dirty but nothing stageable
+/Users/sac/gymact	main	CLEAN	c1263423	-	-
+/Users/sac/homebrew-clnrm	master	CLEAN	416b4cd	-	-
+/Users/sac/insa	main	COMMITTED	1c47ea3	verified	-
+/Users/sac/intvw	master	CLEAN	4206709	-	-
+/Users/sac/java-maven-template	feature/otp-patterns-tests	CLEAN	b83a9e0	-	-
+/Users/sac/java-maven-template/yawl		CLEAN	10289e301	-	-
+/Users/sac/jotp	validate-fault-tolerance	CLEAN	bc5fa8a	-	-
+/Users/sac/kanban	main	CLEAN	88690a7	-	-
+/Users/sac/kgc-sidecar	main	CLEAN	ff60a3a	-	-
+/Users/sac/kgn	feature-test	CLEAN	86d4f8b	-	-
+/Users/sac/knhk	fix/workspace-compilation-2026-12-06	COMMITTED	bc28fea3	verified	-
+/Users/sac/knhk/.lh	fix/workspace-compilation-2026-12-06	COMMITTED	820f29b0	verified	-
+/Users/sac/knhk/rust	fix/workspace-compilation-2026-12-06	COMMITTED	d68f9882	verified	-
+/Users/sac/knhk/spec-kit	main	CLEAN	52bd3c8	-	-
+/Users/sac/knowd	main	CLEAN	8754b48	-	-
+/Users/sac/knowtro	v3	CLEAN	50e235ac	-	-
+/Users/sac/koala-planner	main	CLEAN	be5b53a	-	-
+/Users/sac/linkedin-public-canon	main	CLEAN	b8c389a	-	-
+/Users/sac/lith	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/lsp-max	master	CLEAN	84472c0	-	-
+/Users/sac/lsp-types-max	master	CLEAN	54d1bc5	-	-
+/Users/sac/mac-artifact-cleaner	main	CLEAN	60d87b2	-	-
+/Users/sac/mcp-for-beginners	main	CLEAN	b96b9649	-	-
+/Users/sac/mcp-mqtt-erl	main	CLEAN	c20ae46	-	-
+/Users/sac/mcpp	master	CLEAN	c11f5ee	-	-
+/Users/sac/mfact	main	NOTHING-STAGED	2a4bd25071	verified	status dirty but nothing stageable
+/Users/sac/mfact/batteries		CLEAN	bdc4e587	-	-
+/Users/sac/mfw	agent/aggregate-2026-07-30	NOTHING-STAGED	4f4906f8	verified	status dirty but nothing stageable
+/Users/sac/mmdio	main	CLEAN	1aa0554	-	-
+/Users/sac/napoleon	main	CLEAN	54647a9	-	-
+/Users/sac/natfac	main	CLEAN	cd58961	-	-
+/Users/sac/neako	main	COMMITTED	190b651	verified	-
+/Users/sac/nehemiah-52	main	CLEAN	9b5cce1	-	-
+/Users/sac/nuxt-layer	main	CLEAN	1d3935b	-	-
+/Users/sac/nuxt-ui-pro-landing	main	CLEAN	6d8fdad	-	-
+/Users/sac/obsr	main	CLEAN	85e1fe0	-	-
+/Users/sac/ocpq	main	CLEAN	674bbd9	-	-
+/Users/sac/open-ontologies	main	CLEAN	6b92275f	-	-
+/Users/sac/optimus	main	COMMITTED	0d3f9a9	verified	-
+/Users/sac/osx-clnr	main	CLEAN	67cdab2	-	-
+/Users/sac/oxigraph-local	detached	NOTHING-STAGED	e6efca5d	no-push-detached	status dirty but nothing stageable
+/Users/sac/pcp	main	CLEAN	4d70291	-	-
+/Users/sac/pigsty-supabase-osx/supabase	master	CLEAN	fe47ee7857	-	-
+/Users/sac/planlaw	main	CLEAN	2fdf490	-	-
+/Users/sac/planlaw-v26.12.1	feat/planlaw-v26.12.1-clean-room	CLEAN	e08d26d	-	-
+/Users/sac/pm4exunit	main	CLEAN	45497d2	-	-
+/Users/sac/POWL	agent/lean4-formalization	CLEAN	d79e35c	-	-
+/Users/sac/powlv2lsp	main	CLEAN	abb9053	-	-
+/Users/sac/practice	main	CLEAN	3993665	-	-
+/Users/sac/praxis	main	CLEAN	0fc311df	-	-
+/Users/sac/process-intelligence	main	CLEAN	4f2b1ea	-	-
+/Users/sac/purrdf	main	CLEAN	720d03af	-	-
+/Users/sac/rea	main	CLEAN	55c2f9c0b	-	-
+/Users/sac/react-use	pr/use-web-locks	CLEAN	fda6467	-	-
+/Users/sac/rel4r/duckdb-src		CLEAN	17d6b6d17ab	-	-
+/Users/sac/remo	main	CLEAN	e421ae1	-	-
+/Users/sac/repop	main	CLEAN	5851e92	-	-
+/Users/sac/rocket-craft	claude/pre-ue4-admission-unblock	CLEAN	73b15a31	-	-
+/Users/sac/s4-mk1	main	NOTHING-STAGED	c8a8bed	MISMATCH	status dirty but nothing stageable
+/Users/sac/scikit-decide-wasm	main	CLEAN	151c0bb	-	-
+/Users/sac/scratch-f6/repo	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/scratch-wg2/repo	-	SKIPPED	-	-	backup/fixture dir
+/Users/sac/semantic_bit	main	CLEAN	c462324	-	-
+/Users/sac/seth/neako-web	main	CLEAN	0f6fe0e	-	-
+/Users/sac/seth/vue-storybook-test	main	CLEAN	5b90abc	-	-
+/Users/sac/smalt	main	CLEAN	ebc78c64	-	-
+/Users/sac/sos	main	CLEAN	e54f449	-	-
+/Users/sac/SparsePrimingRepresentations	main	CLEAN	e9f174a	-	-
+/Users/sac/specification	main	CLEAN	8a3248f7	-	-
+/Users/sac/speckit-ralph	065-semanticos-full-stack	CLEAN	ea6344e	-	-
+/Users/sac/SREGym	sota-trial-runner	NOTHING-STAGED	0e0f673	verified	status dirty but nothing stageable
+/Users/sac/SREGym/SREGym-applications	detached	NOTHING-STAGED	2b2f9c6	no-push-detached	status dirty but nothing stageable
+/Users/sac/srve	main	CLEAN	fe1d4df	-	-
+/Users/sac/srve-original-audit/onengine-backend-development	main	CLEAN	5f87a98	-	-
+/Users/sac/srve-original-audit/servengine-frontend-dev	main	CLEAN	51d8965	-	-
+/Users/sac/srve/legacy		CLEAN	1a1be24	-	-
+/Users/sac/srve/onengine-backend	main	CLEAN	e78330a	-	-
+/Users/sac/srve/servengine-frontend	main	CLEAN	a0c3812e	-	-
+/Users/sac/srve/xaas-deploy-tip	deploy/crud-root-accept-court	CLEAN	bf7fa127	-	-
+/Users/sac/srve/xaas-eec7556a-court	detached	NOTHING-STAGED	b5abaa80	no-push-detached	status dirty but nothing stageable
+/Users/sac/srve/xaas-tip-eec7556a	detached	NOTHING-STAGED	2275ea4d	no-push-detached	status dirty but nothing stageable
+/Users/sac/star-toml-wasm	main	CLEAN	b000e1c	-	-
+/Users/sac/stardf	main	CLEAN	d1c9a0e	-	-
+/Users/sac/storehouse-infrastructure	main	CLEAN	00bce54	-	-
+/Users/sac/stpnt	main	CLEAN	d6632c8	-	-
+/Users/sac/strata	fix/kg-42-status-code	CLEAN	40b5905	-	-
+/Users/sac/tai	main	COMMITTED	cf7d984	no-origin	-
+/Users/sac/tai-surface	main	CLEAN	5cc855c	-	-
+/Users/sac/tcps	main	CLEAN	486b719	-	-
+/Users/sac/teleport/ggen	master	CLEAN	fbe328d	-	-
+/Users/sac/teleport/knhk	claude/expert-testing-patterns-01PPUsWi3U7hDj2FwdqWTwBJ	CLEAN	a545cbc	-	-
+/Users/sac/tower-lsp-composition	main	CLEAN	60601b3	-	-
+/Users/sac/truex	main	CLEAN	d455956	-	-
+/Users/sac/un-test-utils	main	CLEAN	88cf66e	-	-
+/Users/sac/unibit	main	CLEAN	c921356f	-	-
+/Users/sac/universe-chain	master	CLEAN	8104766	-	-
+/Users/sac/unjucks	main	NOTHING-STAGED	3cea561	MISMATCH	status dirty but nothing stageable
+/Users/sac/unlsp	main	CLEAN	c8e9863	-	-
+/Users/sac/unrdf	v26926/unrdf-113-court2	COMMITTED	995c08e0	verified	-
+/Users/sac/unrdf/open-ontologies	main	CLEAN	de56952	-	-
+/Users/sac/VAL	master	CLEAN	0d83459	-	-
+/Users/sac/vaos-ledger	feat/ecosystem-replacement	CLEAN	0219e44	-	-
+/Users/sac/wasm4games	main	CLEAN	3029a77	-	-
+/Users/sac/clnrm	fix/port-allocator-hermetic-test	COMMITTED	65b5c87	verified	batch-4 post-pass
+/Users/sac/erlmcp	otp27/ssl-followups	COMMITTED	b32ba9c6	verified	batch-4 post-pass
+/Users/sac/star-toml	main	COMMITTED	f4abc25	preserve-branch	batch-4 post-pass
+/Users/sac/unrdf-clean	main	COMMITTED	57875caf	preserve-branch	batch-4 post-pass
+/Users/sac/srve/xaas	main	COMMITTED	cc5f191a	preserve-branch	batch-4 post-pass
+/Users/sac/turbo-fieldfare	main	COMMITTED	3500678	verified	batch-4 post-pass
+/Users/sac/zoela	feat/v26.9.25-godslaw-vision-2027	COMMITTED	6b764a32e	verified	batch-4 post-pass
+path	branch	action	shas	push_verified	notes
+/Users/sac/a2a-rs	master	NOTHING-STAGED	ecb0865018ef41c32efaf9d9000b33d3ca0bdf1a	no-push	-
+/Users/sac/autofde-lab	vince-os-solver-fixes	NOTHING-STAGED	f632afff625707986d4c15f9c847701fb0bf108d	no-push	-
+/Users/sac/beam4pm	main	NOTHING-STAGED	623b5beb757a1a4cb00edfcb382d47c4c329caf8	no-push	-
+/Users/sac/chatmangpt	main	COMMIT-REFUSED	b8deb629bf175d9c144472bed31cfc5a71a96a70	no-push	even on wip branch: 
+/Users/sac/chatmangpt/BusinessOS	main	NOTHING-STAGED	4a2164ef972a07894d6914244bcf4f39408193d7	no-push	-
+/Users/sac/chatmangpt/pm4py-rust-src	main	NOTHING-STAGED	f86e800c3d1528950ac263f1ae434059f3737ea9	no-push	-
+/Users/sac/clnrm	fix/port-allocator-hermetic-test	COMMIT-REFUSED	65b5c875b1461fe8a815c9b1fc8c7cba9b48cbca	no-push	non-main branch refusal: 
+/Users/sac/dev/.qlever	master	NOTHING-STAGED	dbf8d2f9139b5bd20afec33bfa59bf01f44de9b0	no-push	-
+/Users/sac/dev/edu/tunez	main	NOTHING-STAGED	50b10d17bf73aaf4aece6eea3c1b2cd61d16d8e5	no-push	-
+/Users/sac/dis/figex	master	NOTHING-STAGED	f3ef27c71b53ac764b5e663329e78bf50a6f6b92	no-push	-
+/Users/sac/erlmcp	otp27/ssl-followups	COMMIT-REFUSED	b32ba9c6b21ffbb3b5cccf845e467b3e792f079c	no-push	non-main branch refusal: 
+/Users/sac/ggen-spec-kit	main	COMMIT-REFUSED	10d75676a4a12034bd9c650633a86962907d5eeb	no-push	even on wip branch: ==================================== ERRORS ==================================== _________________ ERROR collecting tests/unit/test_ops_jtbd
+/Users/sac/gitvan/workflow-inspection	master	COMMITTED	fc777f0312e05917ad7f76f6f4ef1d08d531fc80	no-origin	-
+/Users/sac/gym-ecosystem	chore/crown-submodule-sync-ggen	NOTHING-STAGED	0972adadd2e3fb94718b3fd0ebccdd7338e30d1f	no-push	-
+/Users/sac/insa	main	COMMIT-REFUSED	1c47ea376e4518436e526bc78d8882d63e343a54	no-push	even on wip branch: 
+/Users/sac/knhk	fix/workspace-compilation-2026-12-06	COMMITTED	31f621c49266ae4d91807d25c73464452e4f9737	verified	-
+/Users/sac/knhk/.lh	fix/workspace-compilation-2026-12-06	COMMITTED	c62a6ac009c132e671d6da8300c68a919e92ad65	verified	-
+/Users/sac/knhk/playground/dod-validator	fix/workspace-compilation-2026-12-06	COMMITTED	31a1c1be607ffd190d11a94d45144866bba9ee6d	verified	-
+/Users/sac/knhk/rust	fix/workspace-compilation-2026-12-06	COMMITTED	026f045205013a9bc5b8bd44cd58470a1d90aecc	verified	-
+/Users/sac/mfact	main	NOTHING-STAGED	2a4bd2507113e70b678747d24566f9743c8bb0d0	no-push	-
+/Users/sac/mfw	agent/aggregate-2026-07-30	NOTHING-STAGED	4f4906f8e082b9db9b2cef5e715c6b3dd79f9902	no-push	-
+/Users/sac/oxigraph-local	detached	NOTHING-STAGED	e6efca5d266c68cc73bfbc012afd0d4d50fd692a	no-push	-
+/Users/sac/s4-mk1	main	NOTHING-STAGED	c8a8bedb15f5d63e6e701d58111436e73769af3e	no-push	-
+/Users/sac/SREGym	sota-trial-runner	NOTHING-STAGED	0e0f67376d936b122e6939313441d40f92d4d74a	no-push	-
+/Users/sac/SREGym/SREGym-applications	detached	NOTHING-STAGED	2b2f9c6c2e97c44abbfcc44af1cf2f994bbb04f8	no-push	-
+/Users/sac/srve/xaas-eec7556a-court	detached	NOTHING-STAGED	b5abaa803ad6cc1ed2396d29744880ae6b4145a1	no-push	-
+/Users/sac/srve/xaas-tip-eec7556a	detached	NOTHING-STAGED	2275ea4d55375ec9f869817c3bd317cea64b7d61	no-push	-
+/Users/sac/star-toml	wip/sweep-preserve-2026-12-06	COMMITTED-WIP-BRANCH	16a162b85e390db63b3184d7468e2e90e76b5ea7	verified	main-branch hook refused: 
+/Users/sac/unjucks	main	NOTHING-STAGED	3cea56131f5b8c9135b2f15519968ccb44b1e624	no-push	-
+/Users/sac/unrdf	v26926/unrdf-113-court2	NOTHING-STAGED	995c08e0f8ddc3bf7a5e8c6b6cc084aafc37fe8e	no-push	-
+/Users/sac/unrdf-clean	main	COMMIT-REFUSED	57875cafb4b9a0d12e22a7de422876405db45d3e	no-push	even on wip branch: [ERROR] Command failed with exit code 1: pnpm install 
+/Users/sac/unrdf/packages/wasm4pm	chore/swarm-benchmark-upgrade	COMMIT-REFUSED	d3b2eb462462ad0832e168f1de5ee9b85e0159d0	no-push	non-main branch refusal: ❌ Pre-commit failed: DoD requirements not met. Please fix errors and try again. 
+/Users/sac/wasm4pm/vendors/pm4py	release	COMMITTED	13db599b751c55585d95041b85f2b752b7719af6	no-push-third-party	-
+/Users/sac/wasm4pm/vendors/POWL	main	COMMITTED	6738060657dc025d7708776be66f57a51463c504	no-push-third-party	-
+/Users/sac/wasm4pm/vendors/proxyable	main	COMMITTED	81b192aed4c4d2115a1f7ef949f18e7ab3a7c2bc	verified	-
+/Users/sac/xaas	main	COMMITTED	21c7b7eba7a10549f494a4dfcad754432a55aef3	verified	-
+/Users/sac/zoela	feat/v26.9.25-godslaw-vision-2027	COMMIT-REFUSED	6b764a32e0c8c83ce5e3799fa74ef306a9202537	no-push	non-main branch refusal: 
+/Users/sac/chicago-tdd-tools	main	COMMITTED	6f51583+	GATE-BLOCKED	4 real gate fixes landed locally (weaver aarch64 pin, build.rs unused_result_silenced allow w/ justification, channel.rs explicit-refusal handling, fmt); push blocked on 3 PRE-EXISTING rig_compiler pipeline test failures (verdict=Fail, preserved in-flight work, untouched this session)
+/Users/sac/s4-mk1	main	PUSH-PENDING	-	in-flight	merge post-pass running background bqmxm9s9s
+/Users/sac/s4-mk1	main	COMMITTED	7126cad	verified	plumbing-rewrite per wasm4pm precedent: 372MB OCEL evidence file excised from unpushed chain (commit-tree+update-ref, no rebase/reset), file retained on disk + gitignored
+/Users/sac/chicago-tdd-tools	main	COMMITTED	d13e8cd	GATE-BLOCKED	terminal diagnosis: 3 rig tests are red-TDD spec (adversarial campaign produces fault cassettes vs ReactorTripKernel => verdict=Fail); implementing kernel CNSA2 behavior is authoring work, not preservation; 4 real gate fixes + all WIP committed locally, 29 ahead
+/Users/sac/avec	main	COMMITTED_LOCAL_ORPHAN	223db4a	no-remote	E-lane consolidation preserved on new local branch main (work was DETACHED HEAD, origin = cargo git-db stub with no upstream URL); GitHub seanchatmangpt/avec redirects to the live CGAP repo - collision, NOT pushed. Needs an operator decision: create a real avec remote, or fold into cgap.

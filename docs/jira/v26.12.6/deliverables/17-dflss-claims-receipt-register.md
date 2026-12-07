@@ -16,8 +16,8 @@ decides; this page is its projection plus the court log.*
 | court evidence | `dflss-court-output.txt`, `dflss-court-report.json`, `dflss-census.tsv` (this directory) |
 | kernel | fmam `dist/fmam.wasm`, 105,599,593 B, sha256 `fa3e5a87703eef1bc3337bfec3c3f2fa9a443098ecd1028e81efd00a54a12a43`, loaded through `hosts/js/fmam_host.mjs` |
 | trees read | fmam `75c949f` · lith `ec82e4a` · tai `cf7d984` at court time (2026-12-07) |
-| claims graph | fmam `c994667`, `claims.ttl` sha256 `dc0406afd7df4670…` — 100 claims · 27 receipts · 960 triples, conforms |
-| census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (96 lookups) |
+| claims graph | fmam `f95a392`, `claims.ttl` sha256 `344e0aabcdbd50ee…` — 100 claims · 27 receipts · 960 triples, conforms |
+| census | `python3 dflss_literal_census.py --out dflss-census.tsv` → exit 0 (86 rows: 79 literal lookups over 11 repos + 7 path checks) |
 | tools | python 3.9.6 · pyshacl 0.30.1 · rdflib 7.1.4 · Elixir 1.19.5 / OTP 28 · node v26.13.1 |
 
 The wafer receipts are deterministic in `(op, payload)`: the same `receipt_blake3` came back through
@@ -78,7 +78,7 @@ predicate on an injected population site (`dispatched=False shim=True empty=Fals
 
 ## 5. Census — where the essay's numbers are actually written
 
-`dflss-census.tsv`, 96 lookups. FOUND = the literal is written somewhere in the repo (a locator, not
+`dflss-census.tsv`, 86 rows (79 literal lookups over 11 repos + 7 path checks). FOUND = the literal is written somewhere in the repo (a locator, not
 a standing); NO_LOCAL_RECEIPT = it is written nowhere.
 
 | essay number | census verdict | where |
@@ -119,7 +119,7 @@ the dispatched text plus one executed function — none of it is a run of the go
   place before refusing a non-spec body. Flip proof on the same upstream: HEAD's gate
   `snapshot_intact=False`, fixed gate `snapshot_intact=True`.
 - **Courts**: `ops/claims-model/test_claims_gates.py`, 15 real-subprocess cases, wired into the
-  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`.
+  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667` and again at `f95a392`.
 - The claims-graph README census was hand-quoted and wrong (60/22/541 vs 63/13/592 at HEAD);
   counts are now projected (`claims_register_project.py`). `claims.nq` was 31 triples stale,
   regenerated.
@@ -134,7 +134,7 @@ from the graph, not from this page. Tally: 34 claims — 7 RECEIPTED · 2 DERIVE
 UNVERIFIED · 2 NOT-IN-CODE · 1 HUMAN-ONLY.
 
 <!-- PROJECTED from fmam ops/claims-model/claims.ttl by claims_register_project.py - do not edit by hand. -->
-<!-- subject: claims.ttl sha256 dc0406afd7df4670 · 100 claims · 27 receipts · 960 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 4 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
+<!-- subject: claims.ttl sha256 344e0aabcdbd50ee · 100 claims · 27 receipts · 960 triples · standing: 37 UNVERIFIED · 22 REFUTED · 18 RECEIPTED · 11 NOT-IN-CODE · 7 HUMAN-ONLY · 4 DERIVED · 1 CONTRADICTED · 2026-12-07 -->
 | essay | claim | standing | asserted value | measured / derived | receipt | note |
 |---|---|---|---|---|---|---|
 | Essay12 | `C-bench-suite` | UNVERIFIED | five conservation-first benchmarks are measured: eta_seam, verification overhead and false-admission, burn-in half-life, time-to-verified-proof, human-intervention ratio |  | `R-court` | only benchmark 2 has receipts (cl:R-fmam-verify, cl:R-witness-mint); 1, 3 and 5 have no measurement, and CTQ-E1's own three limits are jointly unsatisfiable (cl:C-ctqe1-limits) |
@@ -204,5 +204,5 @@ court itself could not run and nothing it printed is evidence.
 - `13-dflss-exploit-charter.md`, `14-dflss-control-artifacts-qfd-dfma-l16.md`,
   `15-dflss-mechanical-lock-and-reticle.md`, `16-tai-vsm-governor-j07-exec-brief.md` (the subjects)
 - `dflss-exploit-27-1.ttl`, `doe_l16_adversarial.toml` (executable copies, as dispatched)
-- fmam `c994667`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
+- fmam `f95a392`: `ops/claims-model/{claims.ttl,claims.shapes.ttl,FIBO-RECEIPT.md}`,
   `docs/refusals.md` §5, `ops/build-physics-lock.toml` O25 / O25-self

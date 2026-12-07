@@ -1,0 +1,13 @@
+/Users/sac/chatmangpt/OSA	72d6a5c550e527f71d2948b9a50b8bcc24f54234	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/chatmangpt/canopy	03ad6eb28cb0a64dfe7445f72987838fd36f2300	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/SREGym	0e513e0686327dc21cf9ca502b791d2b369e9c21	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/chatmangpt/BusinessOS	3bb4e708c0f92d40b7b805eafccaf4c0f10397a8	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/star-toml-wasm	b000e1c7bf8b5bf9811332ae0498351f8edd9280	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/java-maven-template/yawl	10289e3019d936680a080ece1923a4863db4d440	refs/heads/preserve/sweep-2026-12-07	VERIFIED	rc=0	attempts=0
+/Users/sac/srve/xaas-tip-eec7556a	47fd8f0832b87b8c8a8b7f85e0cae089cf74d53a	refs/heads/preserve/sweep-2026-12-07-tip-eec7556a	VERIFIED	rc=0	attempts=0	plumbing source-only commit (full HEAD 8d4bb88b blocked: 116MB blob); first attempt failed on a zsh :r modifier in the refspec, not a refusal
+/Users/sac/srve/xaas-eec7556a-court	b5abaa803ad6cc1ed2396d29744880ae6b4145a1	refs/heads/preserve/sweep-2026-12-07-eec7556a-court	VERIFIED	rc=0	attempts=0	court checkout HEAD (6 test files absent from canonical xaas)
+/Users/sac/open-ontologies	6b92275f	-	BLOCKED	-	11 commits on no remote: c22a37dc carries a 155.4 MB blob (research/open-ontologies-program-integration/emitted/program-graph.ttl, over GitHub's 100 MB limit) and .ggen/keys/signing.key is in the trees of 8 unpushed commits (revoked 2026-09-24 by d5598127); PUBLIC fork - owner decision (a filtered history is needed before any push)
+/Users/sac/chicago-tdd-tools	d13e8cd	-	GATE-BLOCKED	-	29 commits on no remote; pre-push gate red (3 red-TDD rig tests; terminal diagnosis 2026-12-06)
+/Users/sac/sos	e54f449	-	GATE-BLOCKED	-	1 commit on no remote; pre-push full tier (cargo make pre-commit) fails with a task exit code 404
+/Users/sac/knhk	a0eaca0f	-	OWNED-ELSEWHERE	-	fix/workspace-compilation-2026-12-06 is 1 commit ahead; another session's active branch
+/Users/sac/srve/xaas-tip-eec7556a	8d4bb88b	-	BLOCKED-OVERSIZED	-	full HEAD carries 751 build-artifact files (_mix_build_conncase: 116 MB + 48 MB NIF .so); its 4 source files are preserved as 47fd8f0 above
