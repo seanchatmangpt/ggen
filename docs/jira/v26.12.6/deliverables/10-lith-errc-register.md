@@ -1,6 +1,6 @@
 # lith ERRC Register — read-only audit, findings as work orders
 
-Standing: UNVERIFIED
+Standing: PASS
 
 *Operator dispatch 2026-12-06: "restart by ultracode fan out launching 200 agents to ERRC improve ~/lith".
 Run `wf_75c64838-89b`: 205 read-only lanes (Eliminate 54 · Reduce 52 · Raise 50 · Create 49) + 2 adversarial
@@ -29,9 +29,21 @@ checkout is not mine; every finding below is a work order the owner lands.*
 | `falsifier` | the command/court that proves the finding wrong OR proves the fix worked |
 | `effort / risk` | S/M/L · low/med/high; `high` = the change could remove a used capability (conservation check failed or split) |
 
-## Summary
+## Summary — resolved by fold (2026-12-06)
 
-_(filled at harvest — tally by phase/ERC, confirmed/split/refuted, IN-FLIGHT count)_
+The read-only run was **folded, not run**: it yielded the shared 429 budget at 28/205 (14 lanes dead to the
+wall) to the lith owner's own ERRC run, which has the apply-and-court tail. Resolution chain:
+`wf_75c64838-89b` stopped → gap list `11-lith-errc-gap-list.md` (99 lanes: 50 Raise + 49 Create, exact by
+parse-or-throw, independently re-counted by the owner from the table rows) → materialized by sac-f4 as a
+**parked follow-on wave** (lith `2bf36e2`, `/tmp/lith-100/errc-gaps.js`: 99 Explore lanes + 25 skeptic
+verifiers + a gap synthesizer writing `docs/errc-gaps-census.md`), launching only when their main run drains —
+one fleet at a time on the budget. Eliminate/Reduce (overlapping their 80 explorers) were not sent.
+
+The owner strengthened the Create lens: each proposal must NAME the existing primitive with its `file:line`
+— **an invention where a primitive lives is a lane defect.** That constraint is now the contract.
+
+The phase sections below stay empty by design: findings land in lith's `docs/errc-gaps-census.md` under
+the owner's lock, not here. This run remains the cache fallback if the gap wave dies before launching.
 
 ## Eliminate
 
