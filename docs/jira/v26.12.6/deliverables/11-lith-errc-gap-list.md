@@ -3,7 +3,7 @@
 Standing: PASS
 
 *Fold, don't run (2026-12-06): the read-only run `wf_75c64838-89b` yielded the shared 429 budget at 28/205 (14 dead).
-Eliminate/Reduce overlap sac-f4's 80 explorers and are NOT sent. These 97 lanes are the lens their
+Eliminate/Reduce overlap sac-f4's 80 explorers and are NOT sent. These 99 lanes are the lens their
 `errc-lock` lacks: **gates-as-compositions and law-application**. They execute under their run's lock +
 skeptic + court tail as a follow-on wave — same contract as register skeleton `b856ba2e6`
 (`10-lith-errc-register.md`): every finding carries cited `file:line`, a proposed-but-unapplied diff,
@@ -12,9 +12,13 @@ a falsifier, effort/risk; `[IN-FLIGHT]` rows discounted, never re-skepticed.*
 **Fallback:** if the fold wave dies before these are scoped, `wf_75c64838-89b` resumes from cache
 (`resumeFromRunId`), gated on the lock-owner's run state, not the clock.
 
+Lane count is exact by construction: 50 Raise + 49 Create, extracted line-by-line with a parse-or-throw
+contract (a first regex pass silently dropped 4 lanes whose task text contained an apostrophe — a gap
+list that omits lanes is the no-silent-caps failure; caught by counting entry lines against the JSON).
+
 Each lane: READ-ONLY on `/Users/sac/lith`; re-derive from disk; a claim not re-derivable is UNVERIFIED.
 
-## Raise (48 lanes)
+## Raise (50 lanes)
 
 fmam O-series laws the Raise wave applies to lith (ops/build-physics-lock.toml): O8 ExCk comparator · O11 clock-before-lock · O18 unreachable budget · O22 coverage-scope · O23 no pooled p99 · O54 subset≠complete · O58 loud-skip
 
@@ -54,22 +58,24 @@ fmam O-series laws the Raise wave applies to lith (ops/build-physics-lock.toml):
 | 32 | `gitignore gap` | generated dirs (_build*, target-*, __pycache__, .lith/stage*) not gitignored |
 | 33 | `dep unpinned` | dependencies without =version where the law pins (frozen-duckdb =2.0.2 class) |
 | 34 | `lockfile drift` | Cargo.lock vs Cargo.toml version skew (the verify-sku class) |
-| 35 | `feature unification` | dev-deps enabling features that invalidate cached artifacts (the cargo trap #3) |
-| 36 | `rerun-if-changed gap` | build.rs without cargo:rerun-if-changed for every input it reads |
-| 37 | `mtime rewrite` | projectors/generators that rewrite files whose bytes did not change (the unconditional-overwrite trap #5) |
-| 38 | `subprocess in test` | cargo/elixir/mix spawned inside tests (cold-boot cost) |
-| 39 | `max_cases unset` | ExUnit max_cases left at default (the O10 saturation class) |
-| 40 | `consolidated? no` | >3 integration test binaries per crate (the link-time class) |
-| 41 | `refusal untested` | a refusal code emitted in src with no test asserting it |
-| 42 | `ledger untested` | residue/seal ledger invariants (monotone cap, every file classified) with no failing test when violated |
-| 43 | `fixed point scope` | fixed-point comparator excludes dirs it should not (or includes .beam artifacts - O8) |
-| 44 | `one-kernel drift` | two fact sources for one contract (lith vs avec infer-peripheral TTLs; wit vs ttl types) |
-| 45 | `gate not in CI` | Justfile gates that exist but no .github/workflows job runs |
-| 46 | `unchecked exit` | scripts reading $? after a pipe (rc of the pipe, not the command) |
-| 47 | `missing negative control` | SHACL/SPARQL gates with no known-bad input that must be refused |
-| 48 | `warn not deny` | clippy lints at warn that the law says -D (rust-code rule) |
+| 35 | `toolchain drift` | rust-toolchain vs CI\'s toolchain |
+| 36 | `feature unification` | dev-deps enabling features that invalidate cached artifacts (the cargo trap #3) |
+| 37 | `rerun-if-changed gap` | build.rs without cargo:rerun-if-changed for every input it reads |
+| 38 | `mtime rewrite` | projectors/generators that rewrite files whose bytes did not change (the unconditional-overwrite trap #5) |
+| 39 | `subprocess in test` | cargo/elixir/mix spawned inside tests (cold-boot cost) |
+| 40 | `max_cases unset` | ExUnit max_cases left at default (the O10 saturation class) |
+| 41 | `consolidated? no` | >3 integration test binaries per crate (the link-time class) |
+| 42 | `refusal untested` | a refusal code emitted in src with no test asserting it |
+| 43 | `ledger untested` | residue/seal ledger invariants (monotone cap, every file classified) with no failing test when violated |
+| 44 | `fixed point scope` | fixed-point comparator excludes dirs it should not (or includes .beam artifacts - O8) |
+| 45 | `one-kernel drift` | two fact sources for one contract (lith vs avec infer-peripheral TTLs; wit vs ttl types) |
+| 46 | `gate not in CI` | Justfile gates that exist but no .github/workflows job runs |
+| 47 | `hook not executable` | git hooks present but not +x (fmam\'s pre-commit was ignored for exactly this) |
+| 48 | `unchecked exit` | scripts reading $? after a pipe (rc of the pipe, not the command) |
+| 49 | `missing negative control` | SHACL/SPARQL gates with no known-bad input that must be refused |
+| 50 | `warn not deny` | clippy lints at warn that the law says -D (rust-code rule) |
 
-## Create (47 lanes)
+## Create (49 lanes)
 
 composition-first (operator law: invent only on a falsifier) — each Create names the EXISTING fmam/lith primitive it composes; never a new mechanism where one lives
 
@@ -108,20 +114,22 @@ composition-first (operator law: invent only on a falsifier) — each Create nam
 | 31 | `receipt schema` | does lith validate receipts against a schema (fmam has receipt.schema.json)? propose |
 | 32 | `standing lint` | a receipt-standing lint for lith (the closed vocab law) |
 | 33 | `work-order → branch` | how a lith:WorkOrder becomes a lane brief automatically (compose with the fan-out doctrine) |
-| 34 | `dead-allow removal` | a codemod (propose, not run) removing dead #[allow]s with the lint-list proof |
-| 35 | `test-hub consolidation` | the exact tests/court.rs hub per over-split crate (list files to merge) |
-| 36 | `dep decoupling` | for the >30-dep crates: which deps are only used in one fn (move behind a feature) |
-| 37 | `threshold centralization` | propose metadata/build_budget.toml for lith with every scattered threshold |
-| 38 | `ontology constant projection` | the list of hardcoded IRIs/paths that ontology already names - project them |
-| 39 | `shared read-only target` | the E19 base-target lease design for lith lanes (the CoW-converges problem) |
-| 40 | `slot rotation` | bounded N slot rotation for /tmp courts (the disk ratchet) |
-| 41 | `refusal detail record` | a unified RefusalDetail (fmam has one) for lith 0xE530+ - propose the wire layout |
-| 42 | `anchor to upstream` | anchors pinning fmam-abi lib.rs:62-85 names (already) - plus 0xE540 range + INFER_OFF layout |
-| 43 | `residue oracle class` | Oracle rows: which files read upstream siblings (../) - propose pinning their source SHA in the ledger |
-| 44 | `xcomp rank-k budget` | the rank-k gate budget re-derivation (O18) - propose the formula from ~210 ns/dim |
-| 45 | `cross-kernel oracle` | the fmam cross-kernel pattern (wafer witness != PQC-authenticated) - does lith need the same for its ABI records |
-| 46 | `claims court in constitution` | lith has claims-court wired; which O-series laws are NOT yet shape rules there |
-| 47 | `receipt of this audit` | the exact receipt file this audit should write (path, fields, standing) |
+| 34 | `errc→composition ranking` | rank this audit\'s Creates by (ALIVE gain)/cost using the DfCM method - which 5 first |
+| 35 | `dead-allow removal` | a codemod (propose, not run) removing dead #[allow]s with the lint-list proof |
+| 36 | `test-hub consolidation` | the exact tests/court.rs hub per over-split crate (list files to merge) |
+| 37 | `dep decoupling` | for the >30-dep crates: which deps are only used in one fn (move behind a feature) |
+| 38 | `threshold centralization` | propose metadata/build_budget.toml for lith with every scattered threshold |
+| 39 | `ontology constant projection` | the list of hardcoded IRIs/paths that ontology already names - project them |
+| 40 | `shared read-only target` | the E19 base-target lease design for lith lanes (the CoW-converges problem) |
+| 41 | `slot rotation` | bounded N slot rotation for /tmp courts (the disk ratchet) |
+| 42 | `claims→PRD feed` | NEXT-PRD-CORRECTIONS pattern for lith: which essay numbers lith\'s PRD cites unreceipted (use lith\'s register) |
+| 43 | `refusal detail record` | a unified RefusalDetail (fmam has one) for lith 0xE530+ - propose the wire layout |
+| 44 | `anchor to upstream` | anchors pinning fmam-abi lib.rs:62-85 names (already) - plus 0xE540 range + INFER_OFF layout |
+| 45 | `residue oracle class` | Oracle rows: which files read upstream siblings (../) - propose pinning their source SHA in the ledger |
+| 46 | `xcomp rank-k budget` | the rank-k gate budget re-derivation (O18) - propose the formula from ~210 ns/dim |
+| 47 | `cross-kernel oracle` | the fmam cross-kernel pattern (wafer witness != PQC-authenticated) - does lith need the same for its ABI records |
+| 48 | `claims court in constitution` | lith has claims-court wired; which O-series laws are NOT yet shape rules there |
+| 49 | `receipt of this audit` | the exact receipt file this audit should write (path, fields, standing) |
 
 ## See Also
 
