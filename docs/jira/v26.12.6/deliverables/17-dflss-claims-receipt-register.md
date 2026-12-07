@@ -127,8 +127,8 @@ the dispatched text plus one executed function — none of it is a run of the go
 - **A destroyed-snapshot bug**: `fibo_snapshot_freshness_gate.py --refresh` wrote the snapshot in
   place before refusing a non-spec body. Flip proof on the same upstream: HEAD's gate
   `snapshot_intact=False`, fixed gate `snapshot_intact=True`.
-- **Courts**: `ops/claims-model/test_claims_gates.py`, 15 real-subprocess cases, wired into the
-  `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`, `f95a392`, `842051e` and every
+- **Courts**: `ops/claims-model/test_claims_gates.py` (15 cases when written, 20 by the end of the
+  day), wired into the `claims-gate` recipe. `just claims-gate` rc=0 at fmam `c994667`, `f95a392`, `842051e` and every
   commit since.
 - The claims-graph README census was hand-quoted and wrong (60/22/541 vs 63/13/592 at HEAD);
   counts are now projected (`claims_register_project.py`). `claims.nq` was 31 triples stale,
