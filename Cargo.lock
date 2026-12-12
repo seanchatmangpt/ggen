@@ -8685,12 +8685,12 @@ dependencies = [
 name = "wasm4pm-contracts"
 version = "26.12.2"
 dependencies = [
- "blake3",
  "chrono",
  "hashbrown 0.17.1",
  "rustc-hash 2.1.3",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "uuid",
 ]
 
