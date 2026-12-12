@@ -12,9 +12,12 @@ PREFIX cmx: <http://ggen.org/combinatorial#>
 
 
 ASK {
-  
+  # true = invariant holds: no TemplateBinding lacks cmx:templateFile (runner: ASK true = pass).
+  # Non-vacuous guard: at least one binding must exist.
+  ?some a cmx:TemplateBinding .
+  FILTER NOT EXISTS {
     ?b a cmx:TemplateBinding .
     FILTER NOT EXISTS { ?b cmx:templateFile ?f }
-    
+  }
 }
 

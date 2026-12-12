@@ -1,7 +1,7 @@
-//! BRCE execution loop: Prolog8 admission per tape op → OCEL → BLAKE3 receipt.
+//! BRCE execution loop: local Horn admission per tape op → OCEL → BLAKE3 receipt.
 
 use crate::error::Pddl8Error;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use wasm4pm_compat::ocel::{
     OCELAttributeValue, OCELEvent, OCELEventAttribute, OCELObject, OCELRelationship, OCELType,
     OCELTypeAttribute, OCEL,
@@ -11,106 +11,232 @@ use wasm4pm_compat::pddl::{
     Pddl8StepResult, Pddl8Tape, PddlEffect, TemporalExecutionReceipt, TemporalPlan,
 };
 
-use prolog8::{
-    Atom8 as P8Atom, Catalog, CatalogId, EpochId, FactBlock8, FactRow8, FeatureBit, Kernel,
-    PredicateId, PredicateMeta, PredicateProofPolicy, ProofMode, QueryAtom8, QueryResult, Rule8,
-    RuleId, SourceId, TermId,
-};
+const MAX_RULE_BODY_ATOMS: usize = 8;
 
-const SRC: SourceId = SourceId(0);
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum AtomArgs {
+    Zero,
+    One(u32),
+    Many(Vec<u32>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct AtomKey {
+    pred: u32,
+    args: AtomArgs,
+}
+
+/// Deterministic minimal local ground Horn-clause and fact evaluator.
+///
+/// Evaluates ground facts and definite Horn clauses (`head :- b_1, ..., b_k`)
+/// via cycle-safe tabled backward chaining using ordered `BTreeMap`/`BTreeSet`
+/// structures so admission decisions are completely deterministic.
+#[derive(Debug, Default)]
+struct HornKernel {
+    pred_ids: BTreeMap<String, BTreeMap<u8, u32>>,
+    term_ids: BTreeMap<String, u32>,
+    next_pred: u32,
+    next_term: u32,
+    facts: BTreeSet<AtomKey>,
+    rules: BTreeMap<AtomKey, Vec<Vec<AtomKey>>>,
+}
+
+impl HornKernel {
+    fn new() -> Self {
+        Self {
+            pred_ids: BTreeMap::new(),
+            term_ids: BTreeMap::new(),
+            next_pred: 1,
+            next_term: 1,
+            facts: BTreeSet::new(),
+            rules: BTreeMap::new(),
+        }
+    }
+
+    fn intern_pred(&mut self, name: &str, arity: u8) -> u32 {
+        if let Some(&id) = self
+            .pred_ids
+            .get(name)
+            .and_then(|by_arity| by_arity.get(&arity))
+        {
+            return id;
+        }
+        let id = self.next_pred;
+        self.next_pred += 1;
+        self.pred_ids
+            .entry(name.to_owned())
+            .or_default()
+            .insert(arity, id);
+        id
+    }
+
+    fn intern_term(&mut self, term: &str) -> u32 {
+        if let Some(&id) = self.term_ids.get(term) {
+            return id;
+        }
+        let id = self.next_term;
+        self.next_term += 1;
+        self.term_ids.insert(term.to_owned(), id);
+        id
+    }
+
+    fn intern_atom(&mut self, pred: &str, args: &[&str]) -> Result<AtomKey, Pddl8Error> {
+        let arity = u8::try_from(args.len()).map_err(|_| Pddl8Error::BoundExceeded {
+            what: "atom arity",
+            limit: u8::MAX as usize,
+            got: args.len(),
+        })?;
+        let pred_id = self.intern_pred(pred, arity);
+        let atom_args = match args {
+            [] => AtomArgs::Zero,
+            [single] => AtomArgs::One(self.intern_term(single)),
+            many => AtomArgs::Many(many.iter().map(|a| self.intern_term(a)).collect()),
+        };
+        Ok(AtomKey {
+            pred: pred_id,
+            args: atom_args,
+        })
+    }
+
+    fn lookup_atom(&self, pred: &str, args: &[&str]) -> Option<AtomKey> {
+        let arity = u8::try_from(args.len()).ok()?;
+        let pred_id = *self.pred_ids.get(pred)?.get(&arity)?;
+        let atom_args = match args {
+            [] => AtomArgs::Zero,
+            [single] => AtomArgs::One(*self.term_ids.get(*single)?),
+            many => {
+                let mut ids = Vec::with_capacity(many.len());
+                for a in many {
+                    ids.push(*self.term_ids.get(*a)?);
+                }
+                AtomArgs::Many(ids)
+            }
+        };
+        Some(AtomKey {
+            pred: pred_id,
+            args: atom_args,
+        })
+    }
+
+    fn load_fact(&mut self, pred: &str, args: &[&str]) -> Result<(), Pddl8Error> {
+        let key = self.intern_atom(pred, args)?;
+        self.facts.insert(key);
+        Ok(())
+    }
+
+    fn load_rule(
+        &mut self, head: (&str, &[&str]), body: &[(&str, &[&str])],
+    ) -> Result<(), Pddl8Error> {
+        if body.len() > MAX_RULE_BODY_ATOMS {
+            return Err(Pddl8Error::BoundExceeded {
+                what: "rule body atoms",
+                limit: MAX_RULE_BODY_ATOMS,
+                got: body.len(),
+            });
+        }
+        let head_key = self.intern_atom(head.0, head.1)?;
+        let mut body_keys = Vec::with_capacity(body.len());
+        for (pred, args) in body {
+            body_keys.push(self.intern_atom(pred, args)?);
+        }
+        self.rules.entry(head_key).or_default().push(body_keys);
+        Ok(())
+    }
+
+    fn query(&self, pred: &str, args: &[&str]) -> bool {
+        let Some(goal) = self.lookup_atom(pred, args) else {
+            return false;
+        };
+        if self.facts.contains(&goal) {
+            return true;
+        }
+        if self.rules.is_empty() {
+            return false;
+        }
+        let mut visiting = BTreeSet::new();
+        let mut proved = BTreeSet::new();
+        let mut failed = BTreeSet::new();
+        self.prove(&goal, &mut visiting, &mut proved, &mut failed).0
+    }
+
+    fn prove(
+        &self, goal: &AtomKey, visiting: &mut BTreeSet<AtomKey>, proved: &mut BTreeSet<AtomKey>,
+        failed: &mut BTreeSet<AtomKey>,
+    ) -> (bool, bool) {
+        if self.facts.contains(goal) || proved.contains(goal) {
+            return (true, false);
+        }
+        if failed.contains(goal) {
+            return (false, false);
+        }
+        let Some(bodies) = self.rules.get(goal) else {
+            failed.insert(goal.clone());
+            return (false, false);
+        };
+        if !visiting.insert(goal.clone()) {
+            return (false, true);
+        }
+
+        let mut any_cycle = false;
+        for body in bodies {
+            let mut body_ok = true;
+            let mut body_cycle = false;
+            for subgoal in body {
+                let (ok, cyc) = self.prove(subgoal, visiting, proved, failed);
+                body_cycle |= cyc;
+                if !ok {
+                    body_ok = false;
+                    break;
+                }
+            }
+            if body_ok {
+                visiting.remove(goal);
+                proved.insert(goal.clone());
+                return (true, false);
+            }
+            any_cycle |= body_cycle;
+        }
+
+        visiting.remove(goal);
+        if !any_cycle {
+            failed.insert(goal.clone());
+        }
+        (false, any_cycle)
+    }
+}
 
 struct Ctx {
-    kernel: Kernel,
-    pred_ids: HashMap<String, PredicateId>,
-    term_ids: HashMap<String, TermId>,
-    next_pred: u32,
-    next_rule: u32,
+    kernel: HornKernel,
     epoch: u64,
 }
 
 impl Ctx {
     fn new() -> Self {
         Self {
-            kernel: Kernel::new(Catalog::new(CatalogId(1))),
-            pred_ids: HashMap::new(),
-            term_ids: HashMap::new(),
-            next_pred: 1,
-            next_rule: 1,
+            kernel: HornKernel::new(),
             epoch: 0,
         }
     }
 
-    fn pred(&mut self, name: &str, arity: u8) -> PredicateId {
-        let key = format!("{name}/{arity}");
-        if let Some(&id) = self.pred_ids.get(&key) {
-            return id;
-        }
-        let id = PredicateId(self.next_pred);
-        self.next_pred += 1;
-        self.kernel.catalog.add_predicate(PredicateMeta {
-            pred_id: id,
-            label: name.to_owned(),
-            arity,
-            access_orders: vec![],
-            proof_policy: PredicateProofPolicy::OnRequest,
-            materialized: false,
-        });
-        self.pred_ids.insert(key, id);
-        id
-    }
-
-    fn term(&mut self, s: &str) -> TermId {
-        if let Some(&t) = self.term_ids.get(s) {
-            return t;
-        }
-        let t = self.kernel.catalog.intern_term(s);
-        self.term_ids.insert(s.to_owned(), t);
-        t
-    }
-
     fn load_ground_atom(&mut self, atom: &Pddl8GroundAtom) {
-        let arity = atom.args.len() as u8;
-        let pred = self.pred(&atom.pred, arity);
-        let args: Vec<TermId> = atom.args.iter().map(|a| self.term(a)).collect();
-        let row = FactRow8::new(pred, arity, &args, SRC);
-        let _ = self
-            .kernel
-            .load_facts(FactBlock8::new(pred, arity, vec![row]));
+        let args: Vec<&str> = atom.args.iter().map(String::as_str).collect();
+        let _ = self.kernel.load_fact(&atom.pred, &args);
     }
 
     fn load_may_fire(&mut self, label: &str) {
-        let pred = self.pred("may_fire", 1);
-        let term = self.term(label);
-        let row = FactRow8::new(pred, 1, &[term], SRC);
-        let _ = self.kernel.load_facts(FactBlock8::new(pred, 1, vec![row]));
+        let _ = self.kernel.load_fact("may_fire", &[label]);
     }
 
-    fn query_may_fire(&mut self, label: &str) -> bool {
-        let pred = self.pred("may_fire", 1);
-        let term = self.term(label);
-        let mut atom = P8Atom::new(pred, 1, &[term]);
-        atom.binding_mask = 0b1;
-        let q = QueryAtom8 {
-            atom,
-            output_mask: 0,
-            proof_mode: ProofMode::PositiveOnly,
-            epoch: EpochId(self.epoch),
-        };
-        matches!(self.kernel.query(&q), QueryResult::Answered(_))
+    fn query_may_fire(&self, label: &str) -> bool {
+        self.kernel.query("may_fire", &[label])
     }
 
-    fn query_goal_reached(&mut self) -> bool {
-        let pred = self.pred("goal_reached", 1);
-        let term = self.term("__goal__");
-        let mut atom = P8Atom::new(pred, 1, &[term]);
-        atom.binding_mask = 0b1;
-        let q = QueryAtom8 {
-            atom,
-            output_mask: 0,
-            proof_mode: ProofMode::PositiveOnly,
-            epoch: EpochId(self.epoch),
-        };
-        matches!(self.kernel.query(&q), QueryResult::Answered(_))
+    fn load_goal_reached(&mut self) {
+        let _ = self.kernel.load_fact("goal_reached", &["__goal__"]);
+    }
+
+    fn query_goal_reached(&self) -> bool {
+        self.kernel.query("goal_reached", &["__goal__"])
     }
 
     fn tick_epoch(&mut self) {
@@ -118,7 +244,7 @@ impl Ctx {
     }
 }
 
-/// Execute a `Pddl8Tape` through the Prolog8 admission gate.
+/// Execute a `Pddl8Tape` through the local Horn admission gate.
 ///
 /// Returns `(Pddl8ExecutionLog, Pddl8ExecutionReceipt, OCEL)`.
 ///
@@ -138,10 +264,8 @@ pub fn execute_tape(
     }
 
     // Load policy rules or pre-admit all ops. `may_fire(label)` is a set
-    // membership fact keyed on label alone (queried the same way below) —
-    // loading the same label more than once creates duplicate FactBlock8s
-    // that prolog8's scan_facts then scans and assembles proof/receipt
-    // answers for redundantly, so labels are deduplicated before loading.
+    // membership fact keyed on label alone (queried the same way below),
+    // so labels are deduplicated before loading.
     if policy_rules.is_empty() {
         let mut loaded_labels = BTreeSet::new();
         for op in &tape.ops {
@@ -164,7 +288,7 @@ pub fn execute_tape(
         if !ctx.query_may_fire(&op.label) {
             return Err(Pddl8Error::StepDenied {
                 op_index: op.index,
-                reason: format!("Prolog8 denied may_fire({})", op.label),
+                reason: format!("admission gate denied may_fire({})", op.label),
             });
         }
 
@@ -262,10 +386,7 @@ pub fn execute_tape(
     let goal_set: BTreeSet<Pddl8GroundAtom> = goal.iter().cloned().collect();
     let goal_atoms_met = goal_set.iter().all(|g| state.contains(g));
     if goal_atoms_met {
-        let pred = ctx.pred("goal_reached", 1);
-        let term = ctx.term("__goal__");
-        let row = FactRow8::new(pred, 1, &[term], SRC);
-        let _ = ctx.kernel.load_facts(FactBlock8::new(pred, 1, vec![row]));
+        ctx.load_goal_reached();
     }
     let goal_reached = goal_atoms_met && ctx.query_goal_reached();
 
@@ -356,49 +477,20 @@ pub fn execute_tape(
 fn load_may_fire_rule(
     ctx: &mut Ctx, _id: u32, head: &str, body: &[&str],
 ) -> Result<(), Pddl8Error> {
-    if body.len() > 8 {
+    if body.len() > MAX_RULE_BODY_ATOMS {
         return Err(Pddl8Error::BoundExceeded {
             what: "rule body atoms",
-            limit: 8,
+            limit: MAX_RULE_BODY_ATOMS,
             got: body.len(),
         });
     }
-    let head_pred = ctx.pred("may_fire", 1);
-    let head_term = ctx.term(head);
-    let mut head_atom = P8Atom::new(head_pred, 1, &[head_term]);
-    head_atom.binding_mask = 0b1;
-
-    let mut body_arr = [P8Atom::new(PredicateId(0), 0, &[]); 8];
-    for (i, bl) in body.iter().enumerate() {
-        let bp = ctx.pred("may_fire", 1);
-        let bt = ctx.term(bl);
-        let mut ba = P8Atom::new(bp, 1, &[bt]);
-        ba.binding_mask = 0b1;
-        body_arr[i] = ba;
-    }
-    let body_len = body.len() as u8;
-    let rule = Rule8 {
-        rule_id: RuleId(ctx.next_rule),
-        head: head_atom,
-        body: body_arr,
-        body_len,
-        body_mask: if body_len == 0 {
-            0
-        } else {
-            (1u8 << body_len) - 1
-        },
-        negation_mask: 0,
-        builtin_mask: 0,
-        var_count: 0,
-        var_live_mask: 0,
-        feature_mask: FeatureBit::Facts.mask() | FeatureBit::HornRules.mask(),
-        proof_mask: 0,
-        plan_id: prolog8::types::PlanId::default(),
-    };
-    ctx.next_rule += 1;
-    ctx.kernel
-        .load_rule(rule)
-        .map_err(|e| Pddl8Error::AdmissionLoadError(format!("{e:?}")))
+    let head_args = [head];
+    let body_owned: Vec<[&str; 1]> = body.iter().map(|b| [*b]).collect();
+    let body_refs: Vec<(&str, &[&str])> = body_owned
+        .iter()
+        .map(|args| ("may_fire", args.as_slice()))
+        .collect();
+    ctx.kernel.load_rule(("may_fire", &head_args), &body_refs)
 }
 
 fn hex(b: &[u8; 32]) -> String {
@@ -651,11 +743,8 @@ pub fn compute_plan_chain(steps: &[wasm4pm_compat::pddl::TemporalPlanStep]) -> S
 /// L3 substage timing for one `execute_temporal_plan_instrumented` call —
 /// see `docs/DFCM_BENCHMARK_ANALYSIS.md`'s resolution-ladder section.
 ///
-/// `proof_receipt_build_ns` is a proxy, not a true isolation of
-/// `prolog8::Kernel::query`'s internal proof/receipt assembly: that code is
-/// private to the `prolog8` crate and not independently instrumentable from
-/// outside it. This field times the externally-visible per-step BLAKE3
-/// chain-extension block that consumes each query's result instead — the
+/// `proof_receipt_build_ns` times the externally-visible per-step BLAKE3
+/// chain-extension block that consumes each query's result — the
 /// closest observable stand-in for "receipt-building work per step."
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SubstageNs {
@@ -762,7 +851,7 @@ pub fn execute_temporal_plan_instrumented(
         if !admitted {
             return Err(Pddl8Error::StepDenied {
                 op_index: i as u8,
-                reason: format!("Prolog8 denied may_fire({})", step.action_name),
+                reason: format!("admission gate denied may_fire({})", step.action_name),
             });
         }
 
@@ -976,7 +1065,7 @@ pub fn execute_temporal_plan_instrumented(
     Ok((receipt, ocel, substage))
 }
 
-/// Execute a temporal plan through the Prolog8 admission gate + BLAKE3 receipt + OCEL output.
+/// Execute a temporal plan through the local Horn admission gate + BLAKE3 receipt + OCEL output.
 ///
 /// Mirrors `execute_tape` — every step is checked via `query_may_fire` before it fires.
 /// `policy_rules` are `(head_label, [body_labels])` Horn rules. Empty slice = permissive
@@ -999,7 +1088,7 @@ pub fn execute_temporal_plan(
             .unwrap_or(std::cmp::Ordering::Equal)
     });
 
-    // Initialize Prolog8 admission gate — mirrors execute_tape lines 121-133.
+    // Initialize local Horn admission gate — mirrors execute_tape lines 121-133.
     let mut ctx = Ctx::new();
     if policy_rules.is_empty() {
         // `may_fire(label)` is a set-membership fact keyed on the bare
@@ -1007,13 +1096,7 @@ pub fn execute_temporal_plan(
         // (`ctx.query_may_fire(&step.action_name)`), never by step index
         // or instance identity. Under this existing schema-level admission
         // model, loading the same label once vs. N times cannot change
-        // what's provable, so labels are deduplicated before loading: with
-        // durative-action plans, every step of the same schema shares the
-        // same bare action_name, and loading it once per step created N
-        // byte-identical FactBlock8s that prolog8's scan_facts then scanned
-        // and assembled a redundant proof/receipt answer for on every
-        // query (see docs/DFCM_BENCHMARK_ANALYSIS.md's L3 substage finding
-        // — this was ~98% of admission_ns/replay_ns).
+        // what's provable, so labels are deduplicated before loading.
         let mut loaded_labels = BTreeSet::new();
         for step in &steps {
             if loaded_labels.insert(step.action_name.as_str()) {
@@ -1088,11 +1171,11 @@ pub fn execute_temporal_plan(
     let mut ocel_events = Vec::new();
 
     for (i, step) in steps.iter().enumerate() {
-        // Prolog8 admission gate — same contract as execute_tape.
+        // Local Horn admission gate — same contract as execute_tape.
         if !ctx.query_may_fire(&step.action_name) {
             return Err(Pddl8Error::StepDenied {
                 op_index: i as u8,
-                reason: format!("Prolog8 denied may_fire({})", step.action_name),
+                reason: format!("admission gate denied may_fire({})", step.action_name),
             });
         }
 
@@ -1317,4 +1400,78 @@ pub fn execute_temporal_plan(
     };
 
     Ok((receipt, ocel))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn horn_kernel_fact_and_chaining() {
+        let mut ctx = Ctx::new();
+        load_may_fire_rule(&mut ctx, 1, "a", &["b", "c"]).unwrap();
+        load_may_fire_rule(&mut ctx, 2, "b", &["d"]).unwrap();
+        load_may_fire_rule(&mut ctx, 3, "c", &[]).unwrap();
+        ctx.load_may_fire("d");
+
+        assert!(ctx.query_may_fire("a"));
+        assert!(ctx.query_may_fire("b"));
+        assert!(ctx.query_may_fire("c"));
+        assert!(ctx.query_may_fire("d"));
+        assert!(!ctx.query_may_fire("missing"));
+    }
+
+    #[test]
+    fn horn_kernel_cycle_terminates_false_and_preserves_alt_path() {
+        let mut ctx = Ctx::new();
+        load_may_fire_rule(&mut ctx, 1, "x", &["y"]).unwrap();
+        load_may_fire_rule(&mut ctx, 2, "y", &["x"]).unwrap();
+        assert!(!ctx.query_may_fire("x"));
+        assert!(!ctx.query_may_fire("y"));
+
+        // Adding a grounded alternative for y makes both y and x provable.
+        load_may_fire_rule(&mut ctx, 3, "y", &[]).unwrap();
+        assert!(ctx.query_may_fire("y"));
+        assert!(ctx.query_may_fire("x"));
+    }
+
+    #[test]
+    fn horn_kernel_diamond_with_cycle_does_not_poison_valid_branch() {
+        let mut ctx = Ctx::new();
+        // Path 1: a -> b -> c -> a (cycle)
+        // Path 2: a -> c -> d (fact), where c is reached both under {a,b} and directly under {a}.
+        load_may_fire_rule(&mut ctx, 1, "a", &["b"]).unwrap();
+        load_may_fire_rule(&mut ctx, 2, "b", &["c"]).unwrap();
+        load_may_fire_rule(&mut ctx, 3, "c", &["a"]).unwrap();
+        load_may_fire_rule(&mut ctx, 4, "b", &["d"]).unwrap();
+        load_may_fire_rule(&mut ctx, 5, "d", &[]).unwrap();
+        assert!(ctx.query_may_fire("a"));
+    }
+
+    #[test]
+    fn horn_kernel_rejects_body_above_eight_atoms() {
+        let mut ctx = Ctx::new();
+        let body = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9"];
+        let err = load_may_fire_rule(&mut ctx, 1, "head", &body).unwrap_err();
+        assert!(matches!(
+            err,
+            Pddl8Error::BoundExceeded {
+                what: "rule body atoms",
+                limit: 8,
+                got: 9
+            }
+        ));
+    }
+
+    #[test]
+    fn horn_kernel_supports_zero_and_multi_arity_facts() {
+        let mut kernel = HornKernel::new();
+        kernel.load_fact("handempty", &[]).unwrap();
+        kernel.load_fact("on", &["a", "b"]).unwrap();
+
+        assert!(kernel.query("handempty", &[]));
+        assert!(!kernel.query("handempty", &["a"]));
+        assert!(kernel.query("on", &["a", "b"]));
+        assert!(!kernel.query("on", &["b", "a"]));
+    }
 }

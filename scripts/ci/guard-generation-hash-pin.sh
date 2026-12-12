@@ -71,7 +71,7 @@ else
 fi
 
 # Predicates that carry pinned hashes (read from the live file's vocabulary).
-HASH40_PREDS='gen:commit'
+HASH40_PREDS='gen:commit|gen:resolvedCommit'
 HASH64_PREDS='gen:receiptChainHash|gen:receiptPrevChainHash|gen:buildASha256|gen:buildBSha256|gen:finalV1ChainHash|gen:firstV2ChainHash'
 IDENTITY_PREDS='gen:commit|gen:receiptChainHash|gen:buildASha256|gen:buildBSha256'
 
@@ -115,9 +115,31 @@ for s in $subjects; do
         # store, so a fabricated (e.g. all-zeros) hash of otherwise-valid
         # shape is caught here even though it already passed the hex-shape
         # check above.
+        if [ "$GIT_AVAILABLE" = 1 ] && ! git cat-file -e "${val}^{commit}" 2>/dev/null; then
+          # Append-only SUPERSESSION: an unresolvable historical gen:commit (e.g. a
+          # pre-squash PR head) is accepted ONLY if the same block carries a
+          # gen:resolvedCommit that is well-formed, differs from it, is a real commit
+          # object, and is an ancestor of HEAD. No supersession => fail closed.
+          resolved=$(printf '%s\n' "$block" | sed -n 's/^[[:space:]]*gen:resolvedCommit[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)
+          if [ -n "$resolved" ] \
+             && printf '%s' "$resolved" | grep -Eq '^[0-9a-f]{40}$' \
+             && [ "$resolved" != "$val" ] \
+             && git cat-file -e "${resolved}^{commit}" 2>/dev/null \
+             && git merge-base --is-ancestor "$resolved" HEAD 2>/dev/null; then
+            :
+          else
+            fail "$s: $pred value '$val' is not a real commit object in this repository's git history and has no verified gen:resolvedCommit supersession (fabricated hash, or a shallow/incomplete clone that never fetched it)"
+          fi
+        fi
+        ;;
+      gen:resolvedCommit)
+        printf '%s' "$val" | grep -Eq '^[0-9a-f]{40}$' \
+          || fail "$s: $pred value '$val' is not 40-char lowercase hex"
         if [ "$GIT_AVAILABLE" = 1 ]; then
           git cat-file -e "${val}^{commit}" 2>/dev/null \
-            || fail "$s: $pred value '$val' is not a real commit object in this repository's git history (fabricated hash, or a shallow/incomplete clone that never fetched it)"
+            || fail "$s: $pred value '$val' is not a real commit object"
+          git merge-base --is-ancestor "$val" HEAD 2>/dev/null \
+            || fail "$s: $pred value '$val' is not an ancestor of HEAD"
         fi
         ;;
       *)

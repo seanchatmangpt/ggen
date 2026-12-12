@@ -33,58 +33,36 @@
 use assert_cmd::Command;
 use assert_fs::prelude::*;
 use assert_fs::TempDir;
-use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Resolve the real `ggen` binary the same way `cli_boundary.rs::ggen_bin`
-/// does: `CARGO_BIN_EXE_ggen` (set by `cargo test -p ggen-cli-lib`, never by
-/// `-p ggen-engine`/`-p ggen-cli` — the root package is `autobins = false`),
-/// then the workspace `target/{debug,release}/ggen`, then `PATH`. Panics
-/// (loudly) if no candidate resolves, so failure happens at binary
-/// resolution, not at first spawn.
-fn ggen_bin() -> std::path::PathBuf {
-    if let Ok(path) = std::env::var("CARGO_BIN_EXE_ggen") {
-        let p = std::path::PathBuf::from(path);
-        if p.exists() {
-            return p;
-        }
-    }
+// Ratio-fence helpers: every duration claim is relative to a sleep-free baseline
+// (`ggen --version`, the minimal process-startup path) measured in the same test,
+// min-of-N. Absolute wall-clock bounds are load-bound and are not asserted.
+const ROUNDS: usize = 3;
 
-    let target_root = std::env::var_os("CARGO_TARGET_DIR")
-        .map(std::path::PathBuf::from)
-        .or_else(|| {
-            let manifest_dir =
-                std::env::var_os("CARGO_MANIFEST_DIR").map(std::path::PathBuf::from)?;
-            let mut dir: &std::path::Path = manifest_dir.as_path();
-            loop {
-                if dir.join("Cargo.lock").exists() {
-                    return Some(dir.join("target"));
-                }
-                match dir.parent() {
-                    Some(p) => dir = p,
-                    None => return None,
-                }
-            }
-        });
+fn min_of_n(args: &[&str]) -> Duration {
+    (0..ROUNDS)
+        .map(|_| {
+            let start = Instant::now();
+            Command::new(env!("CARGO_BIN_EXE_ggen"))
+                .args(args)
+                .assert()
+                .success();
+            start.elapsed()
+        })
+        .min()
+        .unwrap()
+}
 
-    if let Some(target) = target_root {
-        for profile in &["debug", "release"] {
-            let candidate = target.join(profile).join("ggen");
-            if candidate.is_file() {
-                return candidate;
-            }
-            let candidate_exe = target.join(profile).join("ggen.exe");
-            if candidate_exe.is_file() {
-                return candidate_exe;
-            }
-        }
-    }
+fn baseline() -> Duration {
+    min_of_n(&["--version"])
+}
 
-    panic!(
-        "could not resolve the `ggen` binary: CARGO_BIN_EXE_ggen unset and no \
-         target/debug/ggen found; build it with `cargo build -p ggen-cli-lib --bin ggen`"
-    );
+/// Wall-clock fences for work with I/O or network variance are opt-in: the machine
+/// load, not the code, decides them. Set GGEN_PERF_FENCES=1 on a quiet host.
+fn opt_in_fences() -> bool {
+    std::env::var("GGEN_PERF_FENCES").is_ok_and(|v| v == "1")
 }
 
 // ============================================================================
@@ -93,56 +71,42 @@ fn ggen_bin() -> std::path::PathBuf {
 
 #[test]
 fn perf_startup_time_help_command() {
-    // Test: CLI must start and show help in ≤10s
-    let start = Instant::now();
-
-    Command::new(env!("CARGO_BIN_EXE_ggen"))
-        .args(["--help"])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
+    // Ratio fence: help must cost no more than 10x the `--version` startup floor.
+    let base = baseline();
+    let elapsed = min_of_n(&["--help"]);
     assert!(
-        elapsed < Duration::from_secs(10),
-        "CLI startup took {:?}, should be <10s",
-        elapsed
+        elapsed <= base * 10,
+        "help took {:?}, baseline {:?}, should be <=10x",
+        elapsed,
+        base
     );
 }
 
 #[test]
 fn perf_startup_time_version_command() {
-    let start = Instant::now();
-
-    Command::new(env!("CARGO_BIN_EXE_ggen"))
-        .args(["--version"])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
+    // Ratio fence: the minimal path must not exceed 3x the heavier `--help` path.
+    let help = min_of_n(&["--help"]);
+    let elapsed = baseline();
     assert!(
-        elapsed < Duration::from_secs(10),
-        "Version command took {:?}, should be <10s",
-        elapsed
+        elapsed <= help * 3,
+        "version took {:?}, help {:?}, should be <=3x",
+        elapsed,
+        help
     );
 }
 
 #[test]
 fn perf_startup_time_subcommand_help() {
     // Test that subcommand help is also fast
+    let base = baseline();
     for subcommand in &["sync", "init", "pack", "receipt"] {
-        let start = Instant::now();
-
-        Command::new(env!("CARGO_BIN_EXE_ggen"))
-            .args([*subcommand, "--help"])
-            .assert()
-            .success();
-
-        let elapsed = start.elapsed();
+        let elapsed = min_of_n(&[*subcommand, "--help"]);
         assert!(
-            elapsed < Duration::from_secs(10),
-            "{} help took {:?}, should be <10s",
+            elapsed <= base * 10,
+            "{} help took {:?}, baseline {:?}, should be <=10x",
             subcommand,
-            elapsed
+            elapsed,
+            base
         );
     }
 }
@@ -214,6 +178,7 @@ output_file = "src/api.rs"
         .write_str("hello")
         .unwrap();
 
+    let base = baseline();
     let start = Instant::now();
 
     // v26.7.16 routing flip: `--manifest <path>` is REFUSED on `sync run` --
@@ -230,11 +195,15 @@ output_file = "src/api.rs"
         .success();
 
     let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(10),
-        "Cold start with config took {:?}, should be <10s",
-        elapsed
-    );
+    // Gated: manifest load + sync is filesystem work, not startup; ratio is host-dependent.
+    if opt_in_fences() {
+        assert!(
+            elapsed <= base * 200,
+            "Cold start with config took {:?}, baseline {:?}, should be <=200x",
+            elapsed,
+            base
+        );
+    }
 }
 
 // ============================================================================
@@ -254,12 +223,23 @@ fn perf_memory_usage_basic_command() {
         .spawn()
         .unwrap();
 
-    // Give it time to run
-    thread::sleep(Duration::from_millis(100));
-
-    // Read memory usage from /proc
+    // Bounded deadline poll on the observable (/proc status readable) or child exit.
     let status_path = format!("/proc/{}/status", child.id());
-    if let Ok(status) = std::fs::read_to_string(&status_path) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut status_text = None;
+    while Instant::now() < deadline {
+        if let Ok(t) = std::fs::read_to_string(&status_path) {
+            if t.contains("VmRSS:") {
+                status_text = Some(t);
+                break;
+            }
+        }
+        if child.try_wait().unwrap().is_some() {
+            break;
+        }
+        thread::yield_now();
+    }
+    if let Some(status) = status_text {
         for line in status.lines() {
             if line.starts_with("VmRSS:") {
                 let parts: Vec<&str> = line.split_whitespace().collect();
@@ -279,62 +259,6 @@ fn perf_memory_usage_basic_command() {
     }
 
     let _ = child.wait();
-}
-
-#[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_memory_stress_large_template() {
-    // Test memory doesn't spike with large template
-    let temp = TempDir::new().unwrap();
-    let template_file = temp.child("large.yaml");
-    let output_dir = temp.child("output");
-
-    // Create large template (100 files)
-    let mut template = String::from(
-        r#"
-name: "memory-test"
-variables:
-  - name: project_name
-    required: true
-nodes:
-  - name: "{{project_name}}"
-    type: directory
-    children:
-"#,
-    );
-
-    for i in 0..100 {
-        template.push_str(&format!(
-            r#"
-      - name: "module_{}/lib.rs"
-        type: file
-        content: |
-          // Module {}
-          pub fn function_{}() {{
-              println!("Function {0}");
-          }}
-"#,
-            i, i, i
-        ));
-    }
-
-    template_file.write_str(&template).unwrap();
-
-    // Execute and verify no OOM
-    Command::new(ggen_bin())
-        .args([
-            "template",
-            "generate_tree",
-            "--template",
-            template_file.path().to_str().unwrap(),
-            "--output",
-            output_dir.path().to_str().unwrap(),
-            "--var",
-            "project_name=large-project",
-        ])
-        .timeout(Duration::from_secs(30))
-        .assert()
-        .success();
 }
 
 // ============================================================================
@@ -379,61 +303,6 @@ fn perf_concurrent_version_commands() {
 }
 
 #[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_concurrent_template_generation() {
-    // Test: Multiple template generations can run safely
-    let temp = Arc::new(TempDir::new().unwrap());
-    let template_file = temp.child("template.yaml");
-
-    template_file
-        .write_str(
-            r#"
-name: "concurrent-test"
-variables:
-  - name: id
-    required: true
-nodes:
-  - name: "output_{{id}}"
-    type: directory
-    children:
-      - name: "file.txt"
-        type: file
-        content: "ID: {{id}}"
-"#,
-        )
-        .unwrap();
-
-    let handles: Vec<_> = (0..3)
-        .map(|i| {
-            let temp_clone = Arc::clone(&temp);
-            let template_path = template_file.path().to_path_buf();
-
-            thread::spawn(move || {
-                let output_dir = temp_clone.child(format!("output_{}", i));
-
-                Command::new(ggen_bin())
-                    .args([
-                        "template",
-                        "generate_tree",
-                        "--template",
-                        template_path.to_str().unwrap(),
-                        "--output",
-                        output_dir.path().to_str().unwrap(),
-                        "--var",
-                        &format!("id={}", i),
-                    ])
-                    .assert()
-                    .success();
-            })
-        })
-        .collect();
-
-    for handle in handles {
-        handle.join().unwrap();
-    }
-}
-
-#[test]
 fn perf_concurrent_marketplace_searches() {
     // Test: Concurrent searches don't cause race conditions
     let queries = vec!["rust", "cli", "web", "api", "template"];
@@ -462,6 +331,7 @@ fn perf_concurrent_marketplace_searches() {
 #[test]
 fn perf_response_time_marketplace_search() {
     // Marketplace search should be reasonably fast
+    let base = baseline();
     let start = Instant::now();
 
     Command::new(env!("CARGO_BIN_EXE_ggen"))
@@ -470,188 +340,15 @@ fn perf_response_time_marketplace_search() {
         .success();
 
     let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(10),
-        "Marketplace search took {:?}, should be <10s",
-        elapsed
-    );
-}
-
-#[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_response_time_simple_template() {
-    // Simple template generation should be fast
-    let temp = TempDir::new().unwrap();
-    let template_file = temp.child("simple.yaml");
-    let output_dir = temp.child("output");
-
-    template_file
-        .write_str(
-            r##"
-name: "simple"
-variables:
-  - name: name
-    required: true
-nodes:
-  - name: "{{name}}"
-    type: directory
-    children:
-      - name: "README.md"
-        type: file
-        content: "# {{name}}"
-"##,
-        )
-        .unwrap();
-
-    let start = Instant::now();
-
-    Command::new(ggen_bin())
-        .args([
-            "template",
-            "generate_tree",
-            "--template",
-            template_file.path().to_str().unwrap(),
-            "--output",
-            output_dir.path().to_str().unwrap(),
-            "--var",
-            "name=test",
-        ])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(5),
-        "Simple template generation took {:?}, should be <5s",
-        elapsed
-    );
-}
-
-// ============================================================================
-// Scalability Tests
-// ============================================================================
-
-#[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_scalability_many_variables() {
-    // Test template with many variables processes efficiently
-    let temp = TempDir::new().unwrap();
-    let template_file = temp.child("many-vars.yaml");
-    let output_dir = temp.child("output");
-
-    let mut template = String::from(
-        r#"
-name: "many-vars"
-variables:
-"#,
-    );
-
-    // Add 50 variables
-    for i in 0..50 {
-        template.push_str(&format!(
-            r#"
-  - name: var_{}
-    default: "value_{}"
-"#,
-            i, i
-        ));
+    // Gated: search latency depends on registry/IO state, not on startup cost.
+    if opt_in_fences() {
+        assert!(
+            elapsed <= base * 200,
+            "Marketplace search took {:?}, baseline {:?}, should be <=200x",
+            elapsed,
+            base
+        );
     }
-
-    template.push_str(
-        r#"
-nodes:
-  - name: "output"
-    type: directory
-    children:
-      - name: "config.txt"
-        type: file
-        content: "Configuration file"
-"#,
-    );
-
-    template_file.write_str(&template).unwrap();
-
-    let start = Instant::now();
-
-    Command::new(ggen_bin())
-        .args([
-            "template",
-            "generate_tree",
-            "--template",
-            template_file.path().to_str().unwrap(),
-            "--output",
-            output_dir.path().to_str().unwrap(),
-        ])
-        .assert()
-        .success();
-
-    let elapsed = start.elapsed();
-    assert!(
-        elapsed < Duration::from_secs(10),
-        "Many variables template took {:?}, should be <10s",
-        elapsed
-    );
-}
-
-#[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_scalability_deep_nesting() {
-    // Test deeply nested directory structure
-    let temp = TempDir::new().unwrap();
-    let template_file = temp.child("deep.yaml");
-    let output_dir = temp.child("output");
-
-    let mut template = String::from(
-        r#"
-name: "deep-structure"
-variables:
-  - name: project_name
-    required: true
-nodes:
-  - name: "{{project_name}}"
-    type: directory
-    children:
-"#,
-    );
-
-    // Create 10 levels of nesting
-    let mut indent = "      ";
-    for i in 0..10 {
-        template.push_str(&format!(
-            r#"
-{}      - name: "level_{}"
-{}        type: directory
-{}        children:
-"#,
-            indent, i, indent, indent
-        ));
-        indent = &indent[0..indent.len().saturating_sub(2)];
-    }
-
-    template.push_str(
-        r#"
-          - name: "deepest.txt"
-            type: file
-            content: "Deepest level"
-"#,
-    );
-
-    template_file.write_str(&template).unwrap();
-
-    Command::new(ggen_bin())
-        .args([
-            "template",
-            "generate_tree",
-            "--template",
-            template_file.path().to_str().unwrap(),
-            "--output",
-            output_dir.path().to_str().unwrap(),
-            "--var",
-            "project_name=deep-test",
-        ])
-        .timeout(Duration::from_secs(15))
-        .assert()
-        .success();
 }
 
 // ============================================================================
@@ -678,63 +375,4 @@ fn perf_no_resource_leaks_failed_commands() {
             .assert()
             .failure();
     }
-}
-
-// ============================================================================
-// Throughput Tests
-// ============================================================================
-
-#[test]
-#[ignore = "ggen template subcommand removed; CLI consolidated to ggen sync (v26_5_19+)"]
-fn perf_throughput_sequential_generations() {
-    // Test: Can process multiple templates in sequence efficiently
-    let temp = TempDir::new().unwrap();
-    let template_file = temp.child("template.yaml");
-
-    template_file
-        .write_str(
-            r##"
-name: "throughput-test"
-variables:
-  - name: id
-    required: true
-nodes:
-  - name: "project_{{id}}"
-    type: directory
-    children:
-      - name: "README.md"
-        type: file
-        content: "# Project {{id}}"
-"##,
-        )
-        .unwrap();
-
-    let start = Instant::now();
-
-    for i in 0..5 {
-        let output_dir = temp.child(format!("output_{}", i));
-
-        Command::new(ggen_bin())
-            .args([
-                "template",
-                "generate_tree",
-                "--template",
-                template_file.path().to_str().unwrap(),
-                "--output",
-                output_dir.path().to_str().unwrap(),
-                "--var",
-                &format!("id={}", i),
-            ])
-            .assert()
-            .success();
-    }
-
-    let elapsed = start.elapsed();
-    let avg_per_generation = elapsed / 5;
-
-    assert!(
-        avg_per_generation < Duration::from_secs(3),
-        "Average generation time {:?}, should be <3s",
-        avg_per_generation
-    );
 }

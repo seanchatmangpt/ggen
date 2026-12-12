@@ -24,7 +24,9 @@ the cited receipt files, not here.
 - ZP-12 EXECUTED (arcus receipt `zp-12-supervisor`)
 - ZP-13 EXECUTED (arcus receipt `zp-13-blake3-abb`)
 - ZP-14 EXECUTED (cgap receipt `zp-14-cbmqs-cli`)
-- ZP-15 UNVERIFIED (no receipt found in ggen/cgap/arcus v26.11.4 trees)
+- ZP-15 PASS per cgap receipt `zp-15-foreign-subject-projection` (court exit 0, 5 passed,
+  recorded 2026-11-05; not re-run 2026-12-05; receipt:
+  /Users/sac/cgap/docs/jira/v26.11.4/receipts/)
 - ZP-16 VERIFIED-LANDED (ggen receipt `zp-16-publish-automation`, fa7c47faa;
   the earlier NO-OP finding is RETRACTED as terminal). ggen-engine sibling
   dep reqs pinned `=26.11.4` on all edges (crates/ggen-engine/Cargo.toml:118,
@@ -47,12 +49,14 @@ the cited receipt files, not here.
   passing Gate-09.
 - ZP-21 UNVERIFIED (no receipt; ZP-14/CBP coordination home not decided in
   writing)
-- ZP-22 UNVERIFIED (no receipt; FIPS-204 signer not witnessed)
+- ZP-22 PARTIAL_ALIVE (ggen receipts `zp-22-mldsa65-increment` 2026-11-05: ggen-dsa wraps
+  RustCrypto ml-dsa 0.1.2, 8/8 tests exit 0 recorded; `oi3-mldsa-phase1` Standing PASS,
+  Phase 1 param scaffold + witness corpus only; FS-abort sign-loop falsifier NOT
+  discharged; not re-run 2026-12-05)
 - ZP-23 EXECUTED (ggen `docs/jira/v26.11.4/PRD.md` MATERIALIZED)
-- ZP-24 PARTIAL (F2 census + poisoned-fixture render law landed,
-  `crates/ggen-engine/tests/tera_whitespace_census.rs` 3 tests green
-  2026-11-04; dual-engine render-diff leg deferred — tera 2.4.0 dev-dep
-  Cargo.toml edit outside F2 lane ownership)
+- ZP-24 PASS per ggen receipt `zp-24-tera-whitespace-census` (census 3 passed, exit
+  recorded; dual-engine leg landed; `tera2 = { package = "tera", version = "2.4" }`
+  dev-dep at crates/ggen-engine/Cargo.toml:184-189; not re-run 2026-12-05)
 
 ## Membrane (PRD-01)
 
@@ -132,8 +136,11 @@ the cited receipt files, not here.
   named INSIDE the sealed artifact; disk-tamper court with anti-vacuity
   legs (delete/corrupt sidecar → exit 2; RunSeqCollision law);
   timestamp stays NONE (three grounds, argued).
-- ZP-22 (FIPS-204 signer): 5-phase build reusing the landed field kernel
-  (fips203/fips202); the real risk mass = branchless SampleInBall/SampleMask
+- ZP-22 (FIPS-204 signer): 5-phase build; premise "reuse fips203/fips202 kernel" is FALSE
+  (no such kernel in-tree per `zp-22-mldsa65-increment` receipt); first increment wraps
+  RustCrypto ml-dsa 0.1.2 in crates/ggen-dsa instead of hand-rolling. Hand-rolled phases
+  (SampleInBall/FS-abort loop/serializer) NOT landed; the real risk mass =
+  branchless SampleInBall/SampleMask
   (fixed-trip + ct-select), the FS-abort sign loop (constant candidate
   count + masked index fold), and the 2420-B serializer onto the FROZEN
   Receipt shape ("derive from the spec; the const assert is the fence");

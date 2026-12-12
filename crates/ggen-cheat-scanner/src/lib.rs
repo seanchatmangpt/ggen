@@ -23,6 +23,7 @@
 //! [`find_mock_substitutes`], run once per crate root by the binary (and
 //! directly by tests).
 
+#![forbid(unsafe_code)]
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))] // Chicago TDD (.claude/rules/rust/testing.md): unwrap/expect/panic allowed in test code
 
 use std::path::{Path, PathBuf};

@@ -1,11 +1,9 @@
 //! `ggen_query_preview` — the flagship tool. Direct fix for the verified
-//!
 //! failure that motivated this crate: a SPARQL query with a mandatory
 //! (non-OPTIONAL) triple on a predicate used zero times in the graph
 //! silently returned 0 of 113 expected rows, with no tool able to ask
 //! "does my query return rows, and how many" before it was committed to a
 //! template. See crates/ggen-mcp/README.md.
-//!
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -118,17 +116,30 @@ pub fn query_preview(params: &QueryPreviewParams) -> Result<QueryPreviewResult, 
 
     // Syntax gate FIRST, always, before graph load -- a malformed query
     // must never be attempted against the graph.
-    if let Err(parse_err) = check_sparql_syntax(&params.sparql) {
-        return Err(McpError::new(ErrorCategory::SyntaxError, parse_err));
+    // The parser is recursive; run it on a dedicated 8 MiB stack so deeply
+    // nested input yields a typed error, not a process abort.
+    // Stack overflow aborts (it is not a catchable panic), so bound bracket
+    // nesting before the recursive parser ever sees the text.
+    if max_nesting_depth(&params.sparql) > MAX_SPARQL_NESTING {
+        return Err(McpError::new(
+            ErrorCategory::InputTooLarge,
+            format!("sparql nesting depth exceeds {MAX_SPARQL_NESTING}"),
+        ));
     }
+    let sparql = params.sparql.clone();
+    on_big_stack(move || check_sparql_syntax(&sparql))?
+        .map_err(|parse_err| McpError::new(ErrorCategory::SyntaxError, parse_err))?;
     let kind = sparql_kind(&params.sparql);
 
     let root = resolve_root(&params.root)?;
     let graph = load_graph(&root)?;
 
-    let results = graph
-        .query(&params.sparql)
-        .map_err(|e| McpError::new(ErrorCategory::GraphLoadError, e.to_string()))?;
+    let sparql = params.sparql.clone();
+    let results = on_big_stack(move || {
+        graph
+            .query(&sparql)
+            .map_err(|e| McpError::new(ErrorCategory::GraphLoadError, e.to_string()))
+    })??;
 
     let response = match results {
         EngineQueryResults::Boolean(b) => QueryPreviewResult {
@@ -151,11 +162,11 @@ pub fn query_preview(params: &QueryPreviewParams) -> Result<QueryPreviewResult, 
             let truncated = row_count > cap;
             let mut touched_predicates = BTreeSet::new();
             let rows: Vec<_> = all_rows
-                .iter()
+                .into_iter()
                 .take(cap)
                 .map(|row| {
                     let mut obj = serde_json::Map::new();
-                    for (var, value) in row {
+                    for (var, value) in &row {
                         if let EngineValue::String(s) = value {
                             if s.starts_with("http://") || s.starts_with("https://") {
                                 touched_predicates.insert(s.clone());
@@ -185,15 +196,12 @@ pub fn query_preview(params: &QueryPreviewParams) -> Result<QueryPreviewResult, 
                 .unwrap_or(MAX_QUERY_RESULT_ROWS)
                 .min(MAX_QUERY_RESULT_ROWS);
             let truncated = row_count > cap;
-            let touched_predicates: BTreeSet<String> = triples
-                .iter()
-                .take(cap)
-                .map(|t| t.predicate.clone())
-                .collect();
+            let mut touched_predicates: BTreeSet<String> = BTreeSet::new();
             let rows = triples
                 .iter()
                 .take(cap)
                 .map(|t| {
+                    touched_predicates.insert(t.predicate.clone());
                     let mut obj = serde_json::Map::new();
                     obj.insert(
                         "subject".into(),
@@ -226,6 +234,139 @@ pub fn query_preview(params: &QueryPreviewParams) -> Result<QueryPreviewResult, 
     Ok(response)
 }
 
+const PARSE_STACK_BYTES: usize = 8 << 20;
+
+/// Maximum bracket (`(`, `[`, `{`) nesting accepted in SPARQL text.
+pub const MAX_SPARQL_NESTING: usize = 512;
+
+/// Peak open-bracket depth of `text`. Invariant: only constructs that are
+/// provably closed are skipped, so the result can only OVER-count real
+/// nesting. Skipped: a single-line terminated `"..."`/`'...'`, a terminated
+/// `"""..."""`/`'''...'''`, an IRIREF `<...>` (no whitespace or `<"{}|^`\`
+/// inside, and `<` not preceded by an alphanumeric/`)`/`]`/`?`/`$`), and a
+/// `#` comment (only at line start or after whitespace) to end of line. An
+/// unterminated quote, or a `<` that is not a well-formed IRIREF, is treated
+/// as an ordinary byte and counting continues; after such a `<`, literal
+/// skipping is disabled to the end of that line (over-count is fail-closed).
+fn max_nesting_depth(text: &str) -> usize {
+    let bytes = text.as_bytes();
+    let (mut depth, mut peak) = (0usize, 0usize);
+    let mut i = 0usize;
+    let mut no_literal_skip = false;
+    while i < bytes.len() {
+        let b = bytes[i];
+        match b {
+            b'(' | b'[' | b'{' => {
+                depth += 1;
+                peak = peak.max(depth);
+                i += 1;
+            }
+            b')' | b']' | b'}' => {
+                depth = depth.saturating_sub(1);
+                i += 1;
+            }
+            b'#' if i == 0 || bytes[i - 1].is_ascii_whitespace() => {
+                while i < bytes.len() && bytes[i] != b'\n' {
+                    i += 1;
+                }
+            }
+            b'<' => match skip_iriref(bytes, i) {
+                Some(next) => i = next,
+                None => {
+                    // Ambiguous `<`: quotes on the rest of this line may be
+                    // inside an unrecognised token, so stop skipping literals.
+                    no_literal_skip = true;
+                    i += 1;
+                }
+            },
+            b'"' | b'\'' => {
+                i = if no_literal_skip {
+                    i + 1
+                } else {
+                    skip_terminated_literal(bytes, i, b).unwrap_or(i + 1)
+                };
+            }
+            b'\n' => {
+                no_literal_skip = false;
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    peak
+}
+
+/// If `bytes[start] == b'<'` begins an IRIREF, return the index just past its
+/// closing `>`. Returns `None` when `<` is a comparison operator or the span
+/// to the next `>` contains a character illegal in an IRIREF (caller then
+/// treats `<` as ordinary and keeps counting).
+fn skip_iriref(bytes: &[u8], start: usize) -> Option<usize> {
+    let prev = bytes[..start]
+        .iter()
+        .rev()
+        .find(|c| !c.is_ascii_whitespace());
+    if let Some(&p) = prev {
+        if p.is_ascii_alphanumeric() || matches!(p, b')' | b']' | b'?' | b'$') {
+            return None;
+        }
+    }
+    for (off, &c) in bytes[start + 1..].iter().enumerate() {
+        match c {
+            b'>' => return Some(start + 1 + off + 1),
+            c if c.is_ascii_whitespace() => return None,
+            b'<' | b'"' | b'{' | b'}' | b'|' | b'^' | b'`' | b'\\' => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// If a quote `q` at `start` opens a literal that is TERMINATED (short: on
+/// the same line; long `"""`/`'''`: anywhere later), return the index just
+/// past the terminator. `None` means "unsure": the caller treats the quote as
+/// an ordinary byte and keeps counting.
+fn skip_terminated_literal(bytes: &[u8], start: usize, q: u8) -> Option<usize> {
+    let long = bytes.get(start + 1) == Some(&q) && bytes.get(start + 2) == Some(&q);
+    let mut j = if long { start + 3 } else { start + 1 };
+    while j < bytes.len() {
+        let c = bytes[j];
+        if c == b'\\' && bytes.get(j + 1).is_some_and(|&n| long || n != b'\n') {
+            j += 2;
+        } else if long {
+            if c == q && bytes.get(j + 1) == Some(&q) && bytes.get(j + 2) == Some(&q) {
+                return Some(j + 3);
+            }
+            j += 1;
+        } else if c == b'\n' {
+            return None;
+        } else if c == q {
+            return Some(j + 1);
+        } else {
+            j += 1;
+        }
+    }
+    None
+}
+
+/// Run `f` on a thread with an 8 MiB stack and join. A panic in `f` (or a
+/// failure to spawn) becomes a typed `Internal` error.
+fn on_big_stack<T, F>(f: F) -> Result<T, McpError>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    let handle = std::thread::Builder::new()
+        .stack_size(PARSE_STACK_BYTES)
+        .spawn(f)
+        .map_err(|e| McpError::new(ErrorCategory::Internal, format!("spawn failed: {e}")))?;
+    handle.join().map_err(|_| {
+        McpError::new(
+            ErrorCategory::Internal,
+            "query parse/evaluation panicked (input likely too deeply nested)",
+        )
+    })
+}
+
 fn engine_value_to_json(value: &EngineValue) -> serde_json::Value {
     match value {
         EngineValue::Bool(b) => serde_json::Value::Bool(*b),
@@ -240,4 +381,35 @@ fn engine_value_to_json(value: &EngineValue) -> serde_json::Value {
 fn load_graph(root: &Path) -> Result<std::sync::Arc<dyn GraphEngine>, McpError> {
     ggen_engine::project_graph::load_for_query(root)
         .map_err(|e| McpError::new(ErrorCategory::GraphLoadError, e.to_string()))
+}
+
+#[cfg(test)]
+mod nesting_tests {
+    use super::*;
+
+    fn hostile() -> String {
+        format!("SELECT * WHERE {{ ?s ?p <a'b>{}' }}", "{".repeat(600))
+    }
+
+    #[test]
+    fn ambiguous_lt_then_quote_does_not_hide_braces() {
+        assert!(max_nesting_depth(&hostile()) > MAX_SPARQL_NESTING);
+    }
+
+    #[test]
+    fn query_preview_refuses_hostile_input() {
+        let err = query_preview(&QueryPreviewParams {
+            root: ".".into(),
+            sparql: hostile(),
+            max_rows: None,
+        })
+        .expect_err("hostile nesting must be refused");
+        assert!(matches!(err.category, ErrorCategory::InputTooLarge));
+    }
+
+    #[test]
+    fn well_formed_literal_still_skipped() {
+        let q = format!("SELECT * WHERE {{ ?s ?p \"{}\" }}", "{".repeat(600));
+        assert_eq!(max_nesting_depth(&q), 1);
+    }
 }

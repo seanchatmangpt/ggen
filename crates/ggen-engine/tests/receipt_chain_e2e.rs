@@ -1322,6 +1322,10 @@ fn verify_accepts_a_legacy_head_when_no_record_declared_a_rule() {
     scaffold(dir.path(), &["alice"]);
     sync_now(dir.path()).expect("sync 1");
     make_tail_legacy_base_sealed(dir.path());
+    // A genuinely pre-signing root has no verifying key; the real sync above
+    // provisioned one, so remove it (the strip guard refuses unsigned heads
+    // whenever a key resolves, regardless of standing).
+    std::fs::remove_file(dir.path().join(".ggen/keys/verifying.key")).expect("remove vk");
     let verify = ggen_engine::verbs::handlers::handle_receipt_verify_in(dir.path())
         .expect("pre-F1 legacy head verifies");
     assert_eq!(verify["valid"], serde_json::json!(true));

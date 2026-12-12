@@ -101,6 +101,7 @@ fn wait_for_content(out: &Path, needle: &str, deadline: Duration) -> bool {
                 return true;
             }
         }
+        // SLEEP-CLASS: POLL-STEP
         thread::sleep(Duration::from_millis(50));
     }
     false
@@ -227,6 +228,7 @@ fn rapid_writes_within_debounce_window_coalesce() {
                 observed.push(s);
             }
         }
+        // SLEEP-CLASS: SCHEDULING — negative-observation sampling interval
         thread::sleep(Duration::from_millis(20));
     }
 
@@ -270,9 +272,11 @@ fn genv2_only_writes_do_not_resync() {
         .expect("mtime");
 
     // Let any armed-watcher latency pass, then write only under .ggen-v2.
+    // SLEEP-CLASS: SCHEDULING — negative-observation: watcher arm latency has no observable
     thread::sleep(DEBOUNCE * 2);
     fs::create_dir_all(root.join(".ggen-v2")).expect("mkdir .ggen-v2");
     fs::write(root.join(".ggen-v2/receipt.json"), b"{\"probe\":true}").expect("write receipt");
+    // SLEEP-CLASS: SCHEDULING — negative-observation window (> debounce + sync time)
     thread::sleep(DEBOUNCE * 4);
 
     let after = fs::metadata(&out)

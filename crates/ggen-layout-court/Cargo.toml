@@ -1,0 +1,46 @@
+[package]
+name = "ggen-layout-court"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+description = "AOT Flexbox/Grid bbox court — wraps taffy; stay-in-bounds + pairwise non-overlap"
+publish = false
+# Primary: full court (overflow + metrics + text_spacing) on built-in fixtures.
+# JSON subject path: `cargo run -p ggen-layout-court --bin layout_court -- <subject.json>`
+# OI-14 falsifier: `--bin overflow_viewport_sweep`
+autobins = false
+default-run = "ggen-layout-court"
+
+[features]
+default = ["cli"]
+# JSON subject CLI (`layout_court`). Lib stays no_std + alloc without linking serde
+# when `--no-default-features` is used for lib-only builds.
+cli = ["dep:serde", "dep:serde_json"]
+
+[[bin]]
+name = "ggen-layout-court"
+path = "src/bin/ggen-layout-court.rs"
+
+[[bin]]
+name = "overflow_viewport_sweep"
+path = "src/bin/overflow_viewport_sweep.rs"
+
+[[bin]]
+name = "layout_court"
+path = "src/bin/layout_court.rs"
+required-features = ["cli"]
+
+[dependencies]
+# default-features off: we enable alloc-capable tree + flex/grid without pulling
+# taffy's `std` feature. Taffy itself is `#![no_std]` when `std` is disabled;
+# slotmap runs on alloc alone. Our crate mirrors that with `#![no_std]` + `alloc`.
+taffy = { version = "0.15", default-features = false, features = [
+  "taffy_tree",
+  "flexbox",
+  "flexbox_balance",
+  "grid",
+] }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }

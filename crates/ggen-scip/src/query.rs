@@ -1,4 +1,4 @@
-//! Query layer: load `.ggen/scip.json` once (memory-mapped), build
+//! Query layer: load `.ggen/scip.json` once (`std::fs::read`, capped at 256 MiB),build
 //! symbol -> occurrence maps, answer `def` / `refs` with zero re-parse.
 //!
 //! NOTE: this file was stubbed by the R80-04 lane as a compile-freeze SLA
@@ -9,7 +9,10 @@ use crate::{Index, Occurrence, ROLE_DEFINITION};
 use std::collections::HashMap;
 use std::path::Path;
 
-/// A loaded index handle. Parse-once: the JSON is memory-mapped,
+/// Maximum accepted index file size (256 MiB).
+pub const MAX_INDEX_BYTES: u64 = 256 << 20;
+
+/// A loaded index handle. Parse-once: the JSON is read via `std::fs::read`,
 /// deserialized once, and indexed into hash maps for O(1) symbol lookup.
 pub struct Query {
     index: Index,
@@ -20,12 +23,19 @@ pub struct Query {
 }
 
 impl Query {
-    /// Load and index the JSON at `path`. The file is memory-mapped for the
-    /// deserialization pass; nothing is re-parsed afterward.
+    /// Load and index the JSON at `path`. The file is read whole with
+    /// `std::fs::read` (refused with `InvalidData` when larger than
+    /// [`MAX_INDEX_BYTES`]); nothing is re-parsed afterward.
     pub fn open(path: &Path) -> std::io::Result<Self> {
-        let file = std::fs::File::open(path)?;
-        let mmap = unsafe { memmap2::Mmap::map(&file)? };
-        let text = std::str::from_utf8(&mmap)
+        let len = std::fs::metadata(path)?.len();
+        if len > MAX_INDEX_BYTES {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("index file is {len} bytes, exceeds cap of {MAX_INDEX_BYTES} bytes"),
+            ));
+        }
+        let bytes = std::fs::read(path)?;
+        let text = std::str::from_utf8(&bytes)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
         let index: Index = serde_json::from_str(text)?;
         Ok(Self::from_index(index))

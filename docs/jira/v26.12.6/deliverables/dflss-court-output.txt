@@ -1,0 +1,88 @@
+Date: 2026-12-07
+Subject: fmam 75c949f | lith ec82e4a | tai cf7d984 | wafer 105599593 B
+Tools: python 3.9.6 (/Applications/Xcode.app/Contents/Developer/usr/bin/python3) | elixir Elixir 1.19.5 (compiled with Erlang/OTP 28) | node v26.13.1 | pyshacl present | toml tomli
+Command: dflss_reticle_court.py --report dflss-court-report.json
+
+== S1 projection == source
+HEALTH   S1.P1 reticle == essay-15 turtle block       dflss-exploit-27-1.ttl
+HEALTH   S1.P2 doe config == essay-15 toml block      doe_l16_adversarial.toml
+HEALTH   S1.P3 HoQ input json == essay-14 matrix table 6 customer rows x 6 CTQs
+HEALTH   S1.P4 essay-14 score rows and +/-1 table parsed 16 runs; essay raw [280, 192, 368, 298, 304, 310]; essay rel [16.0, 11.0, 21.0, 17.0, 17.4, 17.7]
+
+== S2 wafer kernel (fmam dist/fmam.wasm via hosts/js/fmam_host.mjs)
+HEALTH   S2.H0 wafer loaded                           105599593 B sha256 fa3e5a87703eef1b
+HEALTH   S2.H1 0x0415 status 0                        0x0 receipt 1f5908d51270b325
+HEALTH   S2.H2 0x0432 status 0                        0x0 receipt 25e25263046262fe
+HEALTH   S2.H3 positive control: relationship 5 refused 0xe508 
+HEALTH   S2.H4 positive control: dependent generators refused 0xe508 
+PASS     S2.K1 kernel absolute == independent recompute kernel [280, 202, 368, 308, 324, 310] | python [280, 202, 368, 308, 324, 310]
+PASS     S2.K2 kernel relative == absolute / total    total 1792
+PASS     S2.K3 kernel ranks are descending-by-absolute CTQ-1#5 CTQ-2#6 CTQ-3#1 CTQ-4#4 CTQ-5#2 CTQ-6#3
+REFUTED  S2.K4 essay-14 raw scores (280/192/368/298/304/310) refuted columns (CTQ, essay, kernel): [(2, 192, 202), (4, 298, 308), (5, 304, 324)]
+REFUTED  S2.K5 essay-14 relative weights (16.0/11.0/21.0/17.0/17.4/17.7 %) refuted (CTQ, essay %, kernel %): [(1, 16.0, 15.62), (2, 11.0, 11.27), (3, 21.0, 20.54), (4, 17.0, 17.19), (5, 17.4, 18.08), (6, 17.7, 17.3)]
+REFUTED  S2.K6 'CTQ-6 is the #2 engineering priority' (reticle comment) kernel order: CTQ-3 > CTQ-5 > CTQ-6
+PASS     S2.K7 kernel 2^(7-3) design == independent recompute 16 runs
+PASS     S2.K8 resolution IV, 16 runs, 7 words of length 4 I = +ABCE I = +BCDF I = +ADEF I = +ACDG I = +BDEG I = +ABFG I = +CEFG
+PASS     S2.K9 defining relation == independent recompute kernel ['ABCE', 'ABFG', 'ACDG', 'ADEF', 'BCDF', 'BDEG', 'CEFG'] | python ['ABCE', 'ABFG', 'ACDG', 'ADEF', 'BCDF', 'BDEG', 'CEFG']
+REFUTED  S2.K10 essay-15 '3 aliased 2FI contrast columns' kernel: 7 three-member chains: AB = CE = FG; AC = BE = DG; AD = CG = EF; AE = BC = DF; AF = BG = DE; AG = BF = CD; BD = CF = EG
+REFUTED  S2.K11 essay-15 'a fold-over probe isolates the offending 2FI pair' full-reversal foldover (32 runs, res 4) keeps the identical defining relation - every word has even length, so sign reversal de-aliases no 2FI
+REFUTED  S2.K12 essay-14 header defining relation I = ABCD = ABFG = CDEFG kernel ['ABCE', 'ABFG', 'ACDG', 'ADEF', 'BCDF', 'BDEG', 'CEFG']
+HEALTH   S2.H5 0x043A on array L16 refuses 0xE502 (the wafer has no L16 array) 0xe502 payload 0 B
+HEALTH   S2.H6 0x0438 dfa without t_assembly refuses 0xE502 0xe502 payload 0 B
+
+== S3 SHACL: SprintWorkItemShape
+HEALTH   S3.H7 conform-1 conforms                     conforms=True codes=[]
+HEALTH   S3.H7 conform-2 conforms                     conforms=True codes=[]
+HEALTH   S3.H8 violate-no-ctq is refused with ['0xE538'] conforms=False codes=['0xE538']
+HEALTH   S3.H8 violate-ctq-outside-sh-in is refused with ['0xE538'] conforms=False codes=['0xE538']
+HEALTH   S3.H8 violate-positive-fastener-delta is refused with ['0xE539'] conforms=False codes=['0xE539']
+HEALTH   S3.H8 violate-both is refused with ['0xE538', '0xE539'] conforms=False codes=['0xE538', '0xE539']
+FINDING  S3.F1 a work item that is not rdf:type pplan:Step is never checked sh:targetClass scopes the gate to self-declared Steps: conforms
+HEALTH   S3.H9 lith reticle shape: conformant conforms / no-CTQ refused / delta refused {"lith-conform": {"conforms": true, "codes": []}, "lith-no-ctq": {"conforms": false, "codes": ["0xE538"]}, "lith-fastener-delta": {"conforms": false, "codes": ["0xE539"]}}
+PASS     S3.K13 lith reticle dx:rawScore == kernel 0x0415 lith [280, 202, 368, 308, 324, 310]
+PASS     S3.K14 lith reticle dx:truePct == kernel relative lith [rdflib.term.Literal('15.6', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal')), rdflib.term.Literal('11.3', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal')), rdflib.term.Literal('20.5', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal')), rdflib.term.Literal('17.2', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal')), rdflib.term.Literal('18.1', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal')), rdflib.term.Literal('17.3', datatype=rdflib.term.URIRef('http://www.w3.org/2001/XMLSchema#decimal'))]
+REFUTED  S3.K15 lith reticle comment 'ranking unchanged' kernel ranks CTQ-1..6 = [5, 6, 1, 4, 2, 3] (essay order had CTQ-6 #2, CTQ-5 #3; corrected order swaps them)
+
+== S4 refusal codes vs lith/ontology/refusal.ttl
+REFUTED  S4.C1 essay reticle: the two shape/ban codes are unambiguous in the registry collisions: ['0xE538=FrozenBuildBudgetMiss', '0xE539=VacuityCourtFailure']
+FINDING  S4.F2 essay reticle CTQ refusal codes resolved by lith's registry CTQ_1->0xE502=RefusedBadEnvelope; CTQ_2->0xE508=FmamExecutionError; CTQ_3->0xE511=UNREGISTERED; CTQ_4->0xE521=UNREGISTERED; CTQ_5->0xE534=ShaclAdmissionDenied; CTQ_6->0xE536=ReplayNullifierCollision
+FINDING  S4.F3 free lith-local codes (0xE530..=0xE53F, per refusal.ttl) 0xE537 0xE53B 0xE53C 0xE53D 0xE53E
+FINDING  S4.F4 lith reticle shape/ban codes that already name something else in lith's own refusal.ttl 0xE538=FrozenBuildBudgetMiss; 0xE539=VacuityCourtFailure
+
+== S5 DOE config
+PASS     S5.T1 16 runs R01..R16, 7 levels each in {0,1} 16 runs
+PASS     S5.T2 matrix == generators (independent recompute) E=ABC F=BCD G=ACD
+PASS     S5.T3 matrix == kernel 0x0432 design         16 x 7
+PASS     S5.T4 essay-14 +/-1 table == TOML matrix     runs 01..16
+PASS     S5.T5 balance (column sums 0) and pairwise orthogonality (21 dot products 0) sums [0, 0, 0, 0, 0, 0, 0] max|dot| 0
+PASS     S5.T6 defining_relation string == independent recompute == kernel I = ABCE = BCDF = ACDG = ADEF = BDEG = CEFG = ABFG
+PASS     S5.T7 resolution declared 4 == shortest word 4 IV
+PASS     S5.T8 16 x 270 min == 72.0 h                 4320 min = 72 h
+PASS     S5.T9 factor levels == the factor definitions in the essay text E 8/16 MiB, F 8/128, A 4096/1048576, B 5 %, C 25 %
+PASS     S5.T10 response thresholds == reticle CTQ bounds (y5/y4/y7) y5 250 / y4 0.001 / y7 2.0
+
+== S6 essay-16 governor
+HEALTH   S6.H0 governor source block extracted        264 lines
+HEALTH   S6.G1 essay generator executed verbatim on the real toolchain /opt/homebrew/bin/elixir rc 0, 16 rows
+PASS     S6.G2 generator run ids 1..16 and levels in {-1,+1} 
+PASS     S6.G3 essay test's balance assertion (every factor sums to 0) {"a_cache": 0, "b_align": 0, "c_shacl": 0, "d_replay": 0, "e_wasm": 0, "f_beam": 0, "g_smalt": 0}
+PASS     S6.G4 generator matrix == DOE TOML matrix    16 x 7
+PASS     S6.G5 generator matrix == kernel 0x0432 design 16 x 7
+REFUTED  S6.G6 ':DOWN monitors reclaim System-2 leases on supervised worker exit' is reachable active_monitors occurs 4x; writes seen = ['%{}', 'remaining_monitors'] - only the %{} init and the Map.pop remainder exist; dispatch_wave keeps mon_ref in a local, demonitor(mon_ref, [:flush])s it and deletes the lease inline, so handle_info(:DOWN) only ever takes the {nil, _} branch
+HEALTH   S6.H10 the G6 predicate flips on an injected population site (self-court) dispatched=False shim=True empty=False
+REFUTED  S6.G7 'Factor F = 128 bursty lanes' dispatches lanes concurrently dispatch_wave is Enum.map_reduce with a blocking await_execution per lane: concurrency 1 at every factor level
+REFUTED  S6.G8 governor observes state rather than waiting on a clock (no-sleep law) receive_pending_downs drains :DOWN on a 25 ms receive timeout - time as a proxy for state
+REFUTED  S6.G9 'Delta RSS <= 0.1 %' is an OS-RSS measurement rss = :erlang.memory(:total) (VM allocator total, not resident set); baseline is the global init value, so drift accumulates across all 16 cells
+REFUTED  S6.G10 responses y7 (tail ratio) and y8 (orphaned PGIDs) are computed by the governor neither appears: evaluate_wave_invariants gates max per-refusal latency (y5) only; y7/y8 of the hardened config have no reader
+REFUTED  S6.G11 soak test carries an adversarial falsifier (a defect must drive {:fail_closed, _}) 1 test(s), 0 negative-control reference(s)
+REFUTED  S6.G12 every aliased collaborator exists as a real module missing: ['StarToml', 'Tai.Ocel2ArrowSink', 'Tai.LaneSupervisor', 'Tai.SeamWorker', 'Aleph.ArrowSlab', 'Aleph.SeamPipeline', 'Aleph.PmuCounter']
+FINDING  S6.F13 tai mix.exs TOML dependency           none declared - StarToml.decode_file/1 cannot resolve
+
+== S7 charter tolerance arithmetic
+PASS     S7.A1 charter stage budget sums to '<= 57 us' 57.2644 us
+REFUTED  S7.A2 CTQ-E1 limits are jointly satisfiable (p50 <= 57.26 us, p99.9/p50 <= 2.0, p99.9 USL 65 us) 2.0 x 57.2644 = 114.53 us > 65 us; the USL implies p99.9/p50 <= 1.135; both hold only if p50 <= 32.50 us
+FINDING  S7.F3 sigma budget for Cpk >= 2.0 one-sided at USL 65 us sigma <= (65 - 57.26) / 6 = 1.289 us
+
+Standing: FAIL  (claims pass 23 / refuted 16 / findings 6 / broken-or-blocked 0)
+REFUSED 0xE56B DFLSS_CLAIM_REFUTED: 16 claim(s) refuted - the court is healthy (0 broken/blocked), the artifacts as dispatched do not hold
+report -> dflss-court-report.json

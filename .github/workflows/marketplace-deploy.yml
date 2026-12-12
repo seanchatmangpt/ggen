@@ -153,10 +153,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install mdbook
+        env:
+          MDBOOK_SHA256: ${{ vars.MDBOOK_SHA256 }}
         run: |
           set -euo pipefail
-          curl -L https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz | tar xz
-          sudo mv mdbook /usr/local/bin/
+          : "${MDBOOK_SHA256:?repo variable MDBOOK_SHA256 must be set (sha256 of mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz)}"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/mdbook.tgz" \
+            https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz
+          echo "${MDBOOK_SHA256}  $RUNNER_TEMP/mdbook.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/mdbook.tgz" -C "$RUNNER_TEMP" mdbook
+          sudo install -m 0755 "$RUNNER_TEMP/mdbook" /usr/local/bin/mdbook
           mdbook --version
 
       - name: Build mdbook

@@ -6,3 +6,7 @@ description = "Generates typed clap-noun-verb routes, noun registrations, argume
 [capabilities]
 provides = ["urn:ggen:pack:clap-noun-verb-routing-pack"]
 requires = []
+
+[graph]
+depends_on = ["clap-noun-verb-schema-pack"]
+requires = ["cnv-schema"]

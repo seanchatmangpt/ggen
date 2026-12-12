@@ -12,6 +12,7 @@
 // shipped in this crate before. Make the second writer to stdout unconstructable:
 // it cannot compile. Route output through tracing (stderr) or eprintln!.
 #![deny(clippy::print_stdout)]
+#![forbid(unsafe_code)]
 
 pub mod analyzers;
 #[path = "check_ext.rs"]

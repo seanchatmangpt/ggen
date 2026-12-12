@@ -1,0 +1,31 @@
+{
+  "customer": [
+    {"name": "Zero Hallucination Verification Tax", "importance": 10},
+    {"name": "Am Law 100 / Enterprise Data Isolation", "importance": 9},
+    {"name": "DoW / Navy DDIL Tactical Edge Survivability", "importance": 9},
+    {"name": "2027-2028 EU AI Act (Art. 12/14) & CRA Compliance", "importance": 8},
+    {"name": "5x-15x Compute & Cloud Cost Compression", "importance": 8},
+    {"name": "Architect Sovereign Margin Protection", "importance": 10}
+  ],
+  "technical": [
+    "CTQ-1 64B Arrow Zero-Copy Pointer Identity",
+    "CTQ-2 L1/L2 Seam Efficiency",
+    "CTQ-3 Fail-Closed Admission (graphlaw / planlaw)",
+    "CTQ-4 352B Receipt (affidavit BLAKE3 + ML-DSA-65)",
+    "CTQ-5 72h BEAM/VSM Zero-Leak Soak (OCEL 2.0)",
+    "CTQ-6 Zero-Egress 16 MiB WASM + smalt Loopback"
+  ],
+  "relationships": [
+    [1, 1, 9, 9, 3, 1],
+    [3, 1, 3, 9, 3, 9],
+    [9, 9, 9, 3, 9, 9],
+    [0, 0, 9, 9, 9, 3],
+    [9, 9, 1, 1, 3, 3],
+    [9, 3, 9, 3, 9, 9]
+  ],
+  "roof": [
+    [0, 1, 1],
+    [2, 5, 1],
+    [3, 1, -1]
+  ]
+}

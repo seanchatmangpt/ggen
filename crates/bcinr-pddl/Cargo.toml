@@ -20,9 +20,6 @@ categories = ["algorithms"]
 pddl = { version = "0.2", features = ["parser"] }
 # BLAKE3 for receipt chaining
 blake3 = "1"
-# Prolog8 kernel — admission gate (R ⊢ A). Pulled from crates.io, not a
-# local path, so only one copy of the crate is ever resolved workspace-wide.
-prolog8 = { version = "26.7.1" }
 # wasm4pm-compat — canonical OCEL types + PDDL types.
 # The prior path-pin exception (published 26.6.28 was missing fn_values/
 # preferences/metric/object_types/typed_params/condition/effects/

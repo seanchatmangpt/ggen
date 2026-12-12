@@ -398,10 +398,18 @@ fn word_at(source: &str, line: u32, character: u32) -> Option<String> {
 fn local_vars(template: &str) -> BTreeSet<String> {
     let mut locals = BTreeSet::new();
     for (start, _) in template.match_indices("{%") {
-        let Some(rel_end) = template[start..].find("%}") else {
+        // Search from after the opening `{%` so its own `%` can never pair
+        // with a following `}` (`{%}`), which would invert the slice bounds.
+        let body_start = start + 2;
+        let Some(after_open) = template.get(body_start..) else {
             continue;
         };
-        let inner = template[start + 2..start + rel_end].trim();
+        let Some(rel_end) = after_open.find("%}") else {
+            continue;
+        };
+        let Some(inner) = after_open.get(..rel_end).map(str::trim) else {
+            continue;
+        };
         if let Some(rest) = inner.strip_prefix("for ") {
             // `for X in …` or `for K, V in …`
             if let Some(in_idx) = rest.find(" in ") {

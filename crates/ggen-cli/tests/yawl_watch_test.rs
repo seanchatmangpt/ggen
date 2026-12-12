@@ -23,8 +23,6 @@
 
 use std::fs;
 use std::path::PathBuf;
-use std::thread;
-use std::time::Duration;
 use tempfile::TempDir;
 
 // ============================================================================
@@ -198,7 +196,7 @@ mod debouncing_tests {
         let mut regeneration_count = 0;
 
         for (content, delay_ms) in changes {
-            thread::sleep(Duration::from_millis(delay_ms));
+            // delay_ms is a virtual clock offset used only in the debounce arithmetic below
             fs::write(&ontology, content).expect("Failed to write change");
 
             // Simulate debounced regeneration
@@ -267,7 +265,6 @@ mod regeneration_tests {
         assert_eq!(gen_result.unwrap().files_generated, 1);
 
         // Modify file
-        thread::sleep(Duration::from_millis(100));
         let new_content = r#"@prefix : <http://example.org/test#> .
 :ModifiedWorkflow a owl:Class ;
     rdfs:label "Modified Workflow" .

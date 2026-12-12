@@ -450,6 +450,11 @@ gen:G5 a gen:Generation ;
     gen:inspects gen:G4 ;
     gen:producedBy "ggen@26.15.0 release binary built from the bridge commit (generation N, feat/g5-behavioral-boundary); candidate rebuilt from the just-synced tree (generation N+1)" ;
     gen:commit "19c0d3713e3de3dd6693550c4997295ef6a3ff89" ;
+    # SUPERSESSION (append-only): the gen:commit above is the pre-squash head of
+    # PR #344, absent from this repository's object store. The real squash commit
+    # is db978ed4 (2026-07-20); the guard accepts the unresolvable value only
+    # because this verified, HEAD-ancestor resolvedCommit supersedes it.
+    gen:resolvedCommit "db978ed4dbe13b12b715710105c8ee663e029c7e" ;
     gen:workspaceVersion "26.15.0" ;
     gen:toolchain "nightly-2026-06-22" ;
     gen:producerBinarySha256 "f7bff268b147b03a62547f07c6acb1c59fec2d021cde603080b65f8a0c46848c" ;

@@ -12,7 +12,10 @@ PREFIX cmx: <http://ggen.org/combinatorial#>
 
 
 ASK {
-  
+  # true = invariant holds: no violating action exists (runner: ASK true = pass).
+  # Non-vacuous guard: at least one action must exist.
+  ?some a cmx:Action .
+  FILTER NOT EXISTS {
     ?act a cmx:Action .
     {
       FILTER NOT EXISTS { ?gen cmx:hasAction ?act }
@@ -21,6 +24,6 @@ ASK {
       ?gen2 cmx:hasAction ?act .
       FILTER(?gen1 != ?gen2)
     }
-    
+  }
 }
 

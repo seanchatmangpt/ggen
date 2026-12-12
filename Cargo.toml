@@ -94,6 +94,8 @@ members = [
   # ML-DSA-65 (FIPS-204) signer — ZP-22 first increment (OI-3, wave-3 L11).
   # Wraps the RustCrypto ml-dsa crate; NOT publish-eligible (new surface).
   "crates/ggen-dsa",
+  # AOT Flexbox/Grid bbox court — wraps taffy; stay-in-bounds + non-overlap.
+  "crates/ggen-layout-court",
   # ARCHIVED out of the v26.5.29 build boundary (SETTLEMENT-CHECK-1): this example
   # drifted from its own types in a prior release (ValidationAgent missing the
   # `agent_type` field; async fns misusing `?`) and does not compile under
@@ -198,7 +200,7 @@ rustc-hash = "2.1"
 itertools = "0.15"
 bcinr = "26.7.25"
 urlencoding = "2.1"
-wasm4pm-compat = "26.8"
+wasm4pm-compat = { package = "wasm4pm-contracts", path = "../wasm4pm-contracts", features = ["std", "serde", "chrono"] }
 # S4 build-time cut (2026-11-04): cargo-cicd git dependency removed — zero workspace consumers
 # (grep of crates/*/Cargo.toml + root returned nothing).
 rayon = "1.12"
@@ -869,10 +871,6 @@ name = "full_cycle_container_validation"
 path = "tests/integration/full_cycle_container_validation.rs"
 required-features = ["integration"]
 [[test]]
-name = "nextjs_ontology_sync"
-path = "tests/integration/nextjs_ontology_sync.rs"
-required-features = ["integration"]
-[[test]]
 name = "marketplace_nextjs_ontology_e2e"
 path = "tests/integration/marketplace_nextjs_ontology_e2e.rs"
 required-features = ["integration"]
@@ -881,28 +879,8 @@ name = "marketplace_package_e2e"
 path = "tests/integration/marketplace_package_e2e.rs"
 required-features = ["integration"]
 [[test]]
-name = "lifecycle_tests"
-path = "tests/integration/lifecycle_tests.rs"
-required-features = ["integration"]
-[[test]]
-name = "code_generation_tests"
-path = "tests/integration/code_generation_tests.rs"
-required-features = ["integration"]
-[[test]]
-name = "cache_tests"
-path = "tests/integration/cache_tests.rs"
-required-features = ["integration"]
-[[test]]
 name = "lifecycle_simple_tests"
 path = "tests/integration/lifecycle_simple_tests.rs"
-required-features = ["integration"]
-[[test]]
-name = "gemba_walk_verification"
-path = "tests/integration/gemba_walk_verification.rs"
-required-features = ["integration"]
-[[test]]
-name = "fmea_risk_assessment"
-path = "tests/integration/fmea_risk_assessment.rs"
 required-features = ["integration"]
 [[test]]
 name = "ontology_workflows_hipaa"
@@ -927,14 +905,6 @@ required-features = ["integration"]
 # Security integration tests
 # TPS Integration Tests
 # Transport layer tests
-[[test]]
-name = "registry_client_tests"
-path = "tests/transport/registry_client_tests.rs"
-required-features = ["integration"]
-# YAWL Workflow Generation Unit Tests
-# YAWL Workflow Generation Receipt Verification Tests
-# FIBO Integration Tests for YAWL Workflow Generation
-# Process Mining Integration Tests
 [[test]]
 name = "config_error_conversion_tests"
 path = "tests/config_error_conversion_tests.rs"

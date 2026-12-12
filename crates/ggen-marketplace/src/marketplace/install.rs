@@ -14,7 +14,7 @@ use flate2::read::GzDecoder;
 use semver::Version;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
-use std::io::BufWriter;
+use std::io::{BufWriter, Read};
 use std::path::{Path, PathBuf};
 use tar::Archive;
 use tracing::{debug, info, instrument, span, warn};
@@ -39,6 +39,401 @@ pub struct Installer<R: AsyncRepository> {
 /// Progress callback for batch installation
 /// Called with (installed_count, total_count, current_package_id)
 pub type ProgressCallback = Box<dyn Fn(usize, usize, &str) + Send + Sync>;
+
+/// Maximum accepted size of a downloaded pack body (256 MiB).
+pub const MAX_PACK_BYTES: u64 = 256 * 1024 * 1024;
+/// Maximum number of entries accepted in one archive.
+pub const MAX_ARCHIVE_ENTRIES: u64 = 50_000;
+/// Maximum declared/actual size of a single archive entry (256 MiB).
+pub const MAX_ENTRY_BYTES: u64 = 256 * 1024 * 1024;
+/// Maximum total expanded size of one archive (2 GiB).
+pub const MAX_EXPANDED_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+
+/// Archive-bomb bounds enforced before bytes are written to disk.
+#[derive(Debug, Clone, Copy)]
+pub struct ArchiveLimits {
+    /// Maximum entry count.
+    pub max_entries: u64,
+    /// Maximum size of any single entry.
+    pub max_entry_bytes: u64,
+    /// Maximum total expanded bytes.
+    pub max_total_bytes: u64,
+}
+
+impl Default for ArchiveLimits {
+    fn default() -> Self {
+        Self {
+            max_entries: MAX_ARCHIVE_ENTRIES,
+            max_entry_bytes: MAX_ENTRY_BYTES,
+            max_total_bytes: MAX_EXPANDED_BYTES,
+        }
+    }
+}
+
+fn install_err(reason: String) -> Error {
+    Error::InstallationFailed { reason }
+}
+
+/// Validate a pack id before it is used to build a filesystem path.
+///
+/// Accepts `/`-separated segments (`acme/base`) and registry-prefixed ids
+/// (`npm:@scope/pkg`). Each segment must match
+/// `^[A-Za-z0-9@][A-Za-z0-9._:@+-]{0,127}$` and must not be `.` or `..`;
+/// backslashes, NUL, absolute paths and empty segments are refused.
+///
+/// # Errors
+/// Returns [`Error::InstallationFailed`] describing the refused id.
+pub fn validate_pack_id(id: &str) -> Result<()> {
+    if id.is_empty() || id.len() > 256 {
+        return Err(install_err(format!(
+            "Invalid pack id: length {} outside 1..=256",
+            id.len()
+        )));
+    }
+    for segment in id.split('/') {
+        let mut chars = segment.chars();
+        let first_ok = chars
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || c == '@');
+        let rest_ok = segment.len() <= 128
+            && chars.all(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '@' | '+' | '-')
+            });
+        if !first_ok || !rest_ok || segment == "." || segment == ".." {
+            return Err(install_err(format!(
+                "Invalid pack id '{}': segment '{}' is not permitted (path traversal or \
+                 illegal characters)",
+                id.escape_debug(),
+                segment.escape_debug()
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Refuse `candidate` unless it is lexically and (where it exists) physically under `root`.
+fn ensure_path_under(root: &Path, candidate: &Path) -> Result<()> {
+    use std::path::Component;
+    let rel = candidate.strip_prefix(root).map_err(|_| {
+        install_err(format!(
+            "Install path '{}' escapes packs root '{}'",
+            candidate.display(),
+            root.display()
+        ))
+    })?;
+    if rel.components().any(|c| !matches!(c, Component::Normal(_))) {
+        return Err(install_err(format!(
+            "Install path '{}' contains non-normal components",
+            candidate.display()
+        )));
+    }
+    let mut ancestor = candidate;
+    while !ancestor.exists() {
+        match ancestor.parent() {
+            Some(p) => ancestor = p,
+            None => return Ok(()),
+        }
+    }
+    let real_root = root.canonicalize().map_err(|e| {
+        install_err(format!(
+            "Cannot canonicalize packs root '{}': {e}",
+            root.display()
+        ))
+    })?;
+    let real_anc = ancestor.canonicalize().map_err(|e| {
+        install_err(format!(
+            "Cannot canonicalize install path ancestor '{}': {e}",
+            ancestor.display()
+        ))
+    })?;
+    if !real_anc.starts_with(&real_root) {
+        return Err(install_err(format!(
+            "Install path '{}' resolves outside packs root '{}'",
+            candidate.display(),
+            root.display()
+        )));
+    }
+    Ok(())
+}
+
+/// Read an HTTP response body, refusing anything beyond `cap` bytes.
+///
+/// Honours `Content-Length` early and enforces the cap while streaming.
+///
+/// # Errors
+/// Returns [`Error::InstallationFailed`] on oversize or transport failure.
+pub async fn read_body_capped(mut response: reqwest::Response, cap: u64) -> Result<Vec<u8>> {
+    if let Some(len) = response.content_length() {
+        if len > cap {
+            return Err(install_err(format!(
+                "Download refused: Content-Length {len} exceeds cap {cap} bytes"
+            )));
+        }
+    }
+    let mut buf: Vec<u8> = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) => {
+                if (buf.len() as u64).saturating_add(chunk.len() as u64) > cap {
+                    return Err(install_err(format!(
+                        "Download refused: body exceeds cap {cap} bytes"
+                    )));
+                }
+                buf.extend_from_slice(&chunk);
+            }
+            Ok(None) => break,
+            Err(e) => return Err(install_err(format!("Failed to read response body: {e}"))),
+        }
+    }
+    Ok(buf)
+}
+
+/// Extract a tar.gz archive into `dest` with traversal, link, and bomb refusals.
+///
+/// Symlink and hardlink entries are refused; entry count, per-entry size and
+/// total expanded size are checked (from the tar header) before each write.
+///
+/// # Errors
+/// Returns [`Error::InstallationFailed`] on any refusal or I/O failure.
+pub fn extract_tar_gz_bounded(data: &[u8], dest: &Path, limits: &ArchiveLimits) -> Result<()> {
+    let mut archive = Archive::new(GzDecoder::new(data));
+    let mut count: u64 = 0;
+    let mut total: u64 = 0;
+
+    for entry in archive
+        .entries()
+        .map_err(|e| install_err(format!("Failed to read tar.gz entries: {e}")))?
+    {
+        let mut entry =
+            entry.map_err(|e| install_err(format!("Failed to read tar.gz entry: {e}")))?;
+
+        count = count.saturating_add(1);
+        if count > limits.max_entries {
+            return Err(install_err(format!(
+                "Archive bomb refused: more than {} entries",
+                limits.max_entries
+            )));
+        }
+
+        let entry_path = entry
+            .path()
+            .map_err(|e| install_err(format!("Invalid path in tar.gz entry: {e}")))?
+            .into_owned();
+
+        let entry_type = entry.header().entry_type();
+        if entry_type.is_symlink() || entry_type.is_hard_link() {
+            return Err(install_err(format!(
+                "Link entry refused in tar.gz: {}",
+                entry_path.display()
+            )));
+        }
+
+        // PAX global headers ('g') begin `git archive` / GitHub tarballs; they
+        // carry metadata only and are never unpacked to disk.
+        if entry_type.is_pax_global_extensions() {
+            continue;
+        }
+
+        let is_regular =
+            entry_type == tar::EntryType::Regular || entry_type == tar::EntryType::Continuous;
+        let is_dir = entry_type == tar::EntryType::Directory;
+        if !is_regular && !is_dir {
+            // Allowlist: tar's unpack path writes unknown typeflags (sparse,
+            // char, block, fifo, ...) as regular files, bypassing the caps.
+            return Err(install_err(format!(
+                "Archive entry type refused in tar.gz: {} (type {:?})",
+                entry_path.display(),
+                entry_type
+            )));
+        }
+
+        {
+            // Stream the entry ourselves so caps apply to ACTUAL bytes read
+            // (a PAX size extension can exceed the raw ustar header size).
+            let mut rel = PathBuf::new();
+            for comp in entry_path.components() {
+                match comp {
+                    std::path::Component::Normal(c) => rel.push(c),
+                    std::path::Component::CurDir => {}
+                    _ => {
+                        return Err(install_err(format!(
+                            "Path traversal detected in tar.gz: {}",
+                            entry_path.display()
+                        )))
+                    }
+                }
+            }
+            if rel.as_os_str().is_empty() {
+                if is_dir {
+                    continue; // "." / "./" root directory entry
+                }
+                return Err(install_err(format!(
+                    "Path traversal detected in tar.gz: {}",
+                    entry_path.display()
+                )));
+            }
+            let target = dest.join(&rel);
+            // Containment check on the lexically-joined path BEFORE any
+            // directory is created (walks to the deepest existing ancestor).
+            ensure_path_under(dest, &target)?;
+            let dir_to_create = if is_dir {
+                Some(target.as_path())
+            } else {
+                target.parent()
+            };
+            if let Some(dir) = dir_to_create {
+                fs::create_dir_all(dir).map_err(|e| {
+                    install_err(format!(
+                        "Failed to create directory for {}: {e}",
+                        entry_path.display()
+                    ))
+                })?;
+            }
+            // Re-check canonically now that the path exists.
+            ensure_path_under(dest, &target)?;
+            if is_dir {
+                continue;
+            }
+
+            let remaining_total = limits.max_total_bytes.saturating_sub(total);
+            let cap = limits.max_entry_bytes.min(remaining_total);
+            let mut out = File::create(&target).map_err(|e| {
+                install_err(format!("Failed to create {}: {e}", entry_path.display()))
+            })?;
+            let copied = std::io::copy(&mut (&mut entry).take(cap.saturating_add(1)), &mut out)
+                .map_err(|e| {
+                    install_err(format!(
+                        "Failed to extract tar.gz entry {}: {e}",
+                        entry_path.display()
+                    ))
+                });
+            drop(out);
+            let copied = match copied {
+                Ok(n) => n,
+                Err(e) => {
+                    let _ = fs::remove_file(&target);
+                    return Err(e);
+                }
+            };
+            if copied > cap {
+                let _ = fs::remove_file(&target);
+                return Err(install_err(format!(
+                    "Archive bomb refused: entry {} exceeds cap {} bytes (actual bytes counted; \
+                     entry cap {}, total cap {})",
+                    entry_path.display(),
+                    cap,
+                    limits.max_entry_bytes,
+                    limits.max_total_bytes
+                )));
+            }
+            total = total.saturating_add(copied);
+
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let header_mode = entry.header().mode().unwrap_or(0o644);
+                let mode = if header_mode & 0o111 != 0 {
+                    0o755
+                } else {
+                    0o644
+                };
+                fs::set_permissions(&target, fs::Permissions::from_mode(mode)).map_err(|e| {
+                    install_err(format!(
+                        "Failed to set permissions on {}: {e}",
+                        entry_path.display()
+                    ))
+                })?;
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Extract a ZIP archive into `dest` with traversal, symlink, and bomb refusals.
+///
+/// # Errors
+/// Returns [`Error::InstallationFailed`] on any refusal or I/O failure.
+pub fn extract_zip_bounded(data: &[u8], dest: &Path, limits: &ArchiveLimits) -> Result<()> {
+    use zip::ZipArchive;
+
+    let cursor = std::io::Cursor::new(data);
+    let mut archive = ZipArchive::new(cursor)
+        .map_err(|e| install_err(format!("Failed to open ZIP archive: {e}")))?;
+
+    if (archive.len() as u64) > limits.max_entries {
+        return Err(install_err(format!(
+            "Archive bomb refused: {} entries exceeds cap {}",
+            archive.len(),
+            limits.max_entries
+        )));
+    }
+
+    let mut total: u64 = 0;
+    for i in 0..archive.len() {
+        let mut file = archive
+            .by_index(i)
+            .map_err(|e| install_err(format!("Failed to read ZIP entry {i}: {e}")))?;
+
+        let raw_name = file
+            .name()
+            .map_err(|e| install_err(format!("Failed to decode ZIP entry {i} name: {e}")))?
+            .into_owned();
+
+        let entry_name = file.enclosed_name().ok_or_else(|| {
+            install_err(format!("Path traversal detected in ZIP entry: {raw_name}"))
+        })?;
+
+        if file.unix_mode().is_some_and(|m| m & 0o170_000 == 0o120_000) {
+            return Err(install_err(format!(
+                "Symlink entry refused in ZIP: {raw_name}"
+            )));
+        }
+
+        if file.size() > limits.max_entry_bytes {
+            return Err(install_err(format!(
+                "Archive bomb refused: ZIP entry {raw_name} declares {} bytes (cap {})",
+                file.size(),
+                limits.max_entry_bytes
+            )));
+        }
+
+        let target = dest.join(entry_name);
+
+        if file.is_dir() {
+            fs::create_dir_all(&target)
+                .map_err(|e| install_err(format!("Failed to create directory {target:?}: {e}")))?;
+        } else {
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent).map_err(|e| {
+                    install_err(format!("Failed to create parent dir {parent:?}: {e}"))
+                })?;
+            }
+            let mut out = fs::File::create(&target)
+                .map_err(|e| install_err(format!("Failed to create file {target:?}: {e}")))?;
+            // Declared sizes can lie: bound the real copy too.
+            let mut limited =
+                std::io::Read::take(&mut file, limits.max_entry_bytes.saturating_add(1));
+            let written = std::io::copy(&mut limited, &mut out)
+                .map_err(|e| install_err(format!("Failed to write ZIP entry {target:?}: {e}")))?;
+            if written > limits.max_entry_bytes {
+                return Err(install_err(format!(
+                    "Archive bomb refused: ZIP entry {raw_name} expands past {} bytes",
+                    limits.max_entry_bytes
+                )));
+            }
+            total = total.saturating_add(written);
+            if total > limits.max_total_bytes {
+                return Err(install_err(format!(
+                    "Archive bomb refused: expanded size exceeds {} bytes",
+                    limits.max_total_bytes
+                )));
+            }
+        }
+    }
+
+    Ok(())
+}
 
 /// Transaction state snapshot for rollback support
 #[derive(Clone, Debug)]
@@ -524,13 +919,7 @@ impl<R: AsyncRepository> Installer<R> {
             });
         }
 
-        let data = response
-            .bytes()
-            .await
-            .map_err(|e| Error::InstallationFailed {
-                reason: format!("Failed to read response body from {}: {}", url, e),
-            })?
-            .to_vec();
+        let data = read_body_capped(response, MAX_PACK_BYTES).await?;
 
         let duration = start.elapsed();
         span::Span::current().record("duration_ms", duration.as_millis());
@@ -773,62 +1162,7 @@ impl<R: AsyncRepository> Installer<R> {
     ///
     /// * [`Error::InstallationFailed`] - When extraction fails or path traversal detected
     fn extract_tar_gz(&self, data: &[u8], dest: &Path) -> Result<()> {
-        use tar::Archive;
-
-        let decoder = GzDecoder::new(data);
-        let mut archive = Archive::new(decoder);
-
-        for entry in archive.entries().map_err(|e| Error::InstallationFailed {
-            reason: format!("Failed to read tar.gz entries: {}", e),
-        })? {
-            let mut entry = entry.map_err(|e| Error::InstallationFailed {
-                reason: format!("Failed to read tar.gz entry: {}", e),
-            })?;
-
-            let entry_path = entry
-                .path()
-                .map_err(|e| Error::InstallationFailed {
-                    reason: format!("Invalid path in tar.gz entry: {}", e),
-                })?
-                .into_owned();
-
-            // Zip Slip / symlink-escape prevention: use tar's own hardened
-            // `unpack_in`, not the raw per-entry `unpack`. A manual
-            // component-by-component check of the entry *name* (rejecting
-            // literal ".."/absolute components) is not sufficient: a
-            // malicious archive can plant a symlink entry (e.g. `evil ->
-            // /home/user`) whose *name* contains no ".." at all, then a
-            // later entry named `evil/pwned.txt` writes through that
-            // symlink to escape `dest`. `unpack_in` canonicalizes each
-            // entry's resolved parent directory (`validate_inside_dst`,
-            // following symlinks) and refuses to write anything whose real
-            // location falls outside `dest`.
-            let unpacked = entry
-                .unpack_in(dest)
-                .map_err(|e| Error::InstallationFailed {
-                    reason: format!(
-                        "Failed to extract tar.gz entry {}: {}",
-                        entry_path.display(),
-                        e
-                    ),
-                })?;
-
-            if !unpacked {
-                // `unpack_in` returns `Ok(false)` (rather than `Err`) for
-                // entries it silently skips as unsafe (e.g. a literal ".."
-                // path component). Treat that the same as a hard failure so
-                // a crafted archive can't have entries quietly dropped while
-                // the overall extraction still reports success.
-                return Err(Error::InstallationFailed {
-                    reason: format!(
-                        "Path traversal detected in tar.gz: {}",
-                        entry_path.display()
-                    ),
-                });
-            }
-        }
-
-        Ok(())
+        extract_tar_gz_bounded(data, dest, &ArchiveLimits::default())
     }
 
     /// Extract ZIP archive
@@ -837,56 +1171,7 @@ impl<R: AsyncRepository> Installer<R> {
     ///
     /// * [`Error::InstallationFailed`] - When extraction fails or path traversal detected
     fn extract_zip(&self, data: &[u8], dest: &Path) -> Result<()> {
-        use zip::ZipArchive;
-
-        let cursor = std::io::Cursor::new(data);
-        let mut archive = ZipArchive::new(cursor).map_err(|e| Error::InstallationFailed {
-            reason: format!("Failed to open ZIP archive: {}", e),
-        })?;
-
-        for i in 0..archive.len() {
-            let mut file = archive.by_index(i).map_err(|e| Error::InstallationFailed {
-                reason: format!("Failed to read ZIP entry {}: {}", i, e),
-            })?;
-
-            // zip 9: name() is fallible (decode can fail); resolve it once so the
-            // traversal-error path doesn't borrow `file` while `enclosed_name()` holds it.
-            let raw_name = file
-                .name()
-                .map_err(|e| Error::InstallationFailed {
-                    reason: format!("Failed to decode ZIP entry {} name: {}", i, e),
-                })?
-                .into_owned();
-
-            // enclosed_name() rejects path traversal (..) and absolute paths.
-            let entry_name = file
-                .enclosed_name()
-                .ok_or_else(|| Error::InstallationFailed {
-                    reason: format!("Path traversal detected in ZIP entry: {}", raw_name),
-                })?;
-
-            let target = dest.join(entry_name);
-
-            if file.is_dir() {
-                fs::create_dir_all(&target).map_err(|e| Error::InstallationFailed {
-                    reason: format!("Failed to create directory {:?}: {}", target, e),
-                })?;
-            } else {
-                if let Some(parent) = target.parent() {
-                    fs::create_dir_all(parent).map_err(|e| Error::InstallationFailed {
-                        reason: format!("Failed to create parent dir {:?}: {}", parent, e),
-                    })?;
-                }
-                let mut out = fs::File::create(&target).map_err(|e| Error::InstallationFailed {
-                    reason: format!("Failed to create file {:?}: {}", target, e),
-                })?;
-                std::io::copy(&mut file, &mut out).map_err(|e| Error::InstallationFailed {
-                    reason: format!("Failed to write ZIP entry {:?}: {}", target, e),
-                })?;
-            }
-        }
-
-        Ok(())
+        extract_zip_bounded(data, dest, &ArchiveLimits::default())
     }
 
     /// Update lockfile with installed packages
@@ -1577,7 +1862,21 @@ fn collect_files_sorted(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> Resu
 
     for entry in entries {
         let path = entry.path();
-        if path.is_dir() {
+        // symlink_metadata: never follow links. A symlink in an installed pack
+        // is refused outright (it could point outside the pack and pull
+        // arbitrary host content into the digest or loop forever).
+        let meta = fs::symlink_metadata(&path).map_err(|e| Error::InstallationFailed {
+            reason: format!("Failed to stat '{}': {}", path.display(), e),
+        })?;
+        if meta.file_type().is_symlink() {
+            return Err(Error::InstallationFailed {
+                reason: format!(
+                    "Refusing symlink '{}' in installed pack (digest walk does not follow links)",
+                    path.display()
+                ),
+            });
+        }
+        if meta.is_dir() {
             collect_files_sorted(root, &path, out)?;
         } else {
             let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
@@ -1739,6 +2038,9 @@ pub async fn install_pack_by_id(input: &InstallByIdInput) -> Result<InstallByIdO
 pub async fn install_pack_by_id_with_profile(
     input: &InstallByIdInput, profile: Option<&Profile>,
 ) -> Result<InstallByIdOutput> {
+    // 0. Refuse hostile pack ids before any lookup or filesystem use.
+    validate_pack_id(&input.pack_id)?;
+
     // 1. Resolve pack metadata (+ external registry-reported checksum, if any).
     let (pack, expected_checksum): (crate::packs_registry::types::Pack, Option<String>) =
         if input.pack_id.contains(':') {
@@ -1787,12 +2089,18 @@ pub async fn install_pack_by_id_with_profile(
         &registry_class,
     )?;
 
-    // 2. Determine install path
-    let install_path = input.target_dir.clone().unwrap_or_else(|| {
-        dirs::home_dir()
-            .map(|p| p.join(".ggen").join("packs").join(&input.pack_id))
-            .unwrap_or_else(|| PathBuf::from(".ggen").join("packs").join(&input.pack_id))
-    });
+    // 2. Determine install path (pack_id was validated at entry).
+    let packs_root = dirs::home_dir()
+        .map(|p| p.join(".ggen").join("packs"))
+        .unwrap_or_else(|| PathBuf::from(".ggen").join("packs"));
+    let install_path = match input.target_dir.clone() {
+        Some(dir) => dir,
+        None => {
+            let candidate = packs_root.join(&input.pack_id);
+            ensure_path_under(&packs_root, &candidate)?;
+            candidate
+        }
+    };
 
     if install_path.exists() && !input.force {
         return Err(Error::InstallationFailed {
@@ -2000,40 +2308,43 @@ async fn unpack_external_pack(
         });
     }
 
-    let file = fs::File::open(&artifact_path).map_err(|e| Error::InstallationFailed {
-        reason: format!("Failed to open artifact: {}", e),
+    let artifact_bytes = fs::read(&artifact_path).map_err(|e| Error::InstallationFailed {
+        reason: format!("Failed to read artifact: {}", e),
     })?;
-    let tar = GzDecoder::new(file);
-    let mut archive = Archive::new(tar);
 
-    // Extract to the install path
-    archive
-        .unpack(install_path)
-        .map_err(|e| Error::InstallationFailed {
-            reason: format!("Failed to unpack artifact: {}", e),
-        })?;
+    // Same hardened, bounded extraction as the registry install path.
+    extract_tar_gz_bounded(&artifact_bytes, install_path, &ArchiveLimits::default())?;
 
-    // Generate package.toml for compatibility
+    // Generate package.toml for compatibility. Built as a TOML table so
+    // registry-supplied strings are escaped by the serializer, never spliced
+    // into a format string (quote/newline injection).
     let package_toml_path = install_path.join("package.toml");
     let registry_type = match pack.registry_type.as_deref() {
         Some("cratesio" | "crates.io") => "crates.io",
         Some(other) => other,
         None => "ggen",
     };
-    let package_toml_content = format!(
-        r#"[package]
-name = "{}"
-version = "{}"
-description = "{}"
-license = "{}"
-registry_type = "{}"
-"#,
-        pack.name,
-        pack.version,
-        pack.description.replace('"', "\\\""),
-        pack.license.as_deref().unwrap_or("MIT"),
-        registry_type
+    let mut package_table = toml::Table::new();
+    package_table.insert("name".into(), toml::Value::String(pack.name.clone()));
+    package_table.insert("version".into(), toml::Value::String(pack.version.clone()));
+    package_table.insert(
+        "description".into(),
+        toml::Value::String(pack.description.clone()),
     );
+    package_table.insert(
+        "license".into(),
+        toml::Value::String(pack.license.as_deref().unwrap_or("MIT").to_string()),
+    );
+    package_table.insert(
+        "registry_type".into(),
+        toml::Value::String(registry_type.to_string()),
+    );
+    let mut root_table = toml::Table::new();
+    root_table.insert("package".into(), toml::Value::Table(package_table));
+    let package_toml_content =
+        toml::to_string(&root_table).map_err(|e| Error::InstallationFailed {
+            reason: format!("Failed to serialize package.toml: {}", e),
+        })?;
 
     fs::write(package_toml_path, package_toml_content).map_err(|e| Error::InstallationFailed {
         reason: format!("Failed to write package.toml: {}", e),

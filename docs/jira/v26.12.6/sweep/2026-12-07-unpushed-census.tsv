@@ -1,0 +1,469 @@
+/Users/sac/.claude/v26.9.26-receipts	main	871fead82a	36	0	0	CLEAN			-
+/Users/sac/A2A	main	d5b64f8159	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/A2A	verified
+/Users/sac/a2a-rs	master	c5ab143038	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/a2a-rs	no-push
+/Users/sac/a2a-rs/vendors/.github	main	31ec16db40	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/.github.git	-
+/Users/sac/a2a-rs/vendors/A2A	main	fe182ee3c0	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/A2A.git	-
+/Users/sac/a2a-rs/vendors/a2a-cli	main	eaf167835d	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-cli.git	-
+/Users/sac/a2a-rs/vendors/a2a-dotnet	main	67ccd744ff	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-dotnet.git	-
+/Users/sac/a2a-rs/vendors/a2a-gateway	NO-COMMITS						CLEAN		
+/Users/sac/a2a-rs/vendors/a2a-go	main	534a60fc01	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-go.git	-
+/Users/sac/a2a-rs/vendors/a2a-inspector	main	8aa064639a	0	21	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-inspector.git	-
+/Users/sac/a2a-rs/vendors/a2a-itk	main	b57c5332aa	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-itk.git	-
+/Users/sac/a2a-rs/vendors/a2a-java	main	a6cbb0a310	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-java.git	-
+/Users/sac/a2a-rs/vendors/a2a-js	main	29417a5bb4	0	3	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-js.git	-
+/Users/sac/a2a-rs/vendors/a2a-python	main	e649325e04	0	3	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-python.git	-
+/Users/sac/a2a-rs/vendors/a2a-rs	main	2f722e393b	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-rs.git	-
+/Users/sac/a2a-rs/vendors/a2a-samples	main	6603ba3f2c	0	18	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-samples.git	-
+/Users/sac/a2a-rs/vendors/a2a-tck	main	7d092e326b	1	0	0	COMMITTED	a2aproject	https://github.com/a2aproject/a2a-tck.git	no-push-third-party
+/Users/sac/a2a-rs/vendors/adk-docs	main	7f7e59e090	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/adk-docs.git	-
+/Users/sac/a2a-rs/vendors/experimental-cpb-slimrpc	main	1328426d32	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/experimental-cpb-slimrpc.git	-
+/Users/sac/a2a-rs/vendors/experimental-ext-oid4vp-auth	main	e86356d4a3	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/experimental-ext-oid4vp-auth.git	-
+/Users/sac/a2a-rs/vendors/winget-pkgs	master	2a54448223	0	2	0	CLEAN	a2aproject	https://github.com/a2aproject/winget-pkgs.git	-
+/Users/sac/a2a-tck	(detached)	7aff7506cf	1	0	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a-tck.git	-
+/Users/sac/A2A/.erlang.mk.build	master	f440744985	0	1	0	CLEAN	ninenines	https://github.com/ninenines/erlang.mk.git	-
+/Users/sac/A2A/erlang/a2a_erl/examples/a2a_hotci_demo	master	77e2ccb99a	1	0	0	CLEAN			-
+/Users/sac/A2A/erlang/a2a_erl/examples/api_service	master	c87e36d206	1	0	0	CLEAN			-
+/Users/sac/A2A/third_party/googleapis	master	6466465f07	1	0	0	COMMITTED	googleapis	https://github.com/googleapis/googleapis.git	no-push-third-party
+/Users/sac/A2A/vendors/HotCI	main	a429c9d2b7	1	0	0	COMMITTED	ahzed11	https://github.com/Ahzed11/HotCI.git	no-push-third-party
+/Users/sac/a2aproject-a2a	(detached)	1ba5a2943d	2	0	0	CLEAN	a2aproject	https://github.com/a2aproject/a2a.git	-
+/Users/sac/affidavit	main	5926566792	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/affidavit.git	-
+/Users/sac/ai	main	3025460442	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ai	-
+/Users/sac/ai-chatbot	main	a89d10920d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ai-chatbot.git	-
+/Users/sac/anti-cheat-scorecard	main	26dc6857ec	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/anti-cheat-scorecard.git	-
+/Users/sac/anti-llm-cheat	main	302516c1e7	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/anti-llm-cheat.git	-
+/Users/sac/anti-llm-cheat-lsp	main	8b3b0de57a	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/anti-llm-cheat-lsp.git	-
+/Users/sac/arazzo_benchmark	main	f7bbee6577	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/arazzo_benchmark.git	-
+/Users/sac/arcus	main	d98d38920c	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/arcus.git	-
+/Users/sac/aries	master	b551538a51	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/aries	-
+/Users/sac/ash_a2a	main	a83b70685d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_a2a	-
+/Users/sac/ash_affidavit	main	3171ac91a0	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_affidavit.git	-
+/Users/sac/ash_atlassian	main	9310c83a40	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_atlassian.git	-
+/Users/sac/ash_autofde	main	4e087c55f9	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_autofde.git	-
+/Users/sac/ash_dspy	feat/v26926-ashdspy-abb-sbb-seed	962f2cea35	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_dspy.git	-
+/Users/sac/ash_ex4pm	main	b474deefe9	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_ex4pm	-
+/Users/sac/ash_expo	test/end-to-end-codegen	57a65c97d7	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_expo.git	-
+/Users/sac/ash_graphlaw	main	494ae16029	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_graphlaw	-
+/Users/sac/ash_kudzu	main	f48b812246	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_kudzu.git	-
+/Users/sac/ash_planning_center	main	cac3b5ef00	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_planning_center.git	-
+/Users/sac/ash_pplan	main	f97a8d2c9e	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_pplan.git	-
+/Users/sac/ash_r2rml	main	ae58a8240d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_r2rml	-
+/Users/sac/ash_surface	main	959bd3f0b5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_surface.git	-
+/Users/sac/ash_typescript	main	9d58bcb2ad	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ash_typescript	-
+/Users/sac/autofde-lab	vince-os-solver-fixes	8dbccdc8e3	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/autofde-lab.git	no-push
+/Users/sac/autoloop-fixture	main	44d4c38be1	1	0	0	CLEAN			-
+/Users/sac/autotel	main	145dde1d51	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/autotel.git	-
+/Users/sac/autotel/spiff-example-cli	main	98fb4c0568	1	0	0	CLEAN	sartography	https://github.com/sartography/spiff-example-cli.git	-
+/Users/sac/avec	main	343027947e	59	0	0	COMMITTED_LOCAL_ORPHAN	local:/Users/sac/.cargo/git/db/avec-e65d6b6a74	/Users/sac/.cargo/git/db/avec-e65d6b6a749ee8f4	no-remote
+/Users/sac/bcinr	bench/rdtsc-tick-tables	f05a40a33f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/bcinr.git	-
+/Users/sac/bcinr/oracles/vendor/powl	(detached)	d2bae89b4f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/POWL.git	-
+/Users/sac/bcinr/oracles/vendor/val	master	3c7a1f330b	0	1	0	CLEAN	kcl-planning	https://github.com/KCL-Planning/VAL.git	-
+/Users/sac/beam4pm	main	e0b1a45a6e	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/beam4pm.git	no-push
+/Users/sac/bicep-types-az	main	f7ecb68ff2	1	0	0	CLEAN	azure	https://github.com/Azure/bicep-types-az	-
+/Users/sac/bitstar	main	6e3078a435	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/bitstar.git	-
+/Users/sac/bytestar	master	8216a84cb9	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/bytestar.git	-
+/Users/sac/bytestar/dogplatform-production	master	cf8936b333	2	0	0	CLEAN			-
+/Users/sac/bytestar/factplusplus	master	650a50ce78	0	1	0	CLEAN	local:https://bitbucket.org/dtsarkov/factplusp	https://bitbucket.org/dtsarkov/factplusplus.git	-
+/Users/sac/bytestar/vendor/pqclean	master	2cc6471604	0	1	0	CLEAN	pqclean	https://github.com/PQClean/PQClean.git	-
+/Users/sac/cai/app	main	f78bf5fff1	1	0	0	CLEAN	courtroomai	https://github.com/CourtroomAI/app.git	-
+/Users/sac/cai/athena	main	35f231498d	0	1	0	CLEAN	courtroomai	https://github.com/CourtroomAI/athena	-
+/Users/sac/cai/Athena-Frontend-AZ-Migration	feature/smalt-azure-stack-swap	33054dc13a	0	1	0	CLEAN	courtroomai	https://github.com/CourtroomAI/Athena-Frontend-AZ-Migration.git	-
+/Users/sac/cai/courtroom-platform-az	feature/run-on-smalt-arcus	b1e1086a62	0	1	0	CLEAN	courtroomai	https://github.com/CourtroomAI/courtroom-platform-az	-
+/Users/sac/capability-map	main	e72995e68e	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/capability-map.git	-
+/Users/sac/cargo-cicd	main	b6baa698b7	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/cargo-cicd.git	-
+/Users/sac/castle	main	78b3e26130	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/castle	-
+/Users/sac/cgap	main	aab1cec13c	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/cgap.git	-
+/Users/sac/cgap/vendor/nanoarrow	main	65d2067606	0	1	0	CLEAN	apache	https://github.com/apache/arrow-nanoarrow	-
+/Users/sac/chatgpt-cloud-elixir	feat/xaas-fabric-elixir	b3c923e2fb	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/chatgpt-cloud-elixir	-
+/Users/sac/chatgpt-cloud-elixir/vendors/swarmsh	main	745008438b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/swarmsh.git	-
+/Users/sac/chatgpt-cloud-elixir/vendors/swarmsh-v2	master	02e5eaae14	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/swarmsh-v2.git	-
+/Users/sac/chatman-ecosystem	docs/v27927-closed-manufacture-loop	ae8340cedd	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/chatman-ecosystem.git	-
+/Users/sac/chatmangpt	main	b8deb629bf	0	2	620	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/chatmangpt.git	no-push
+/Users/sac/chatmangpt/BusinessOS	main	3bb4e708c0	1	0	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/BusinessOS.git	no-push
+/Users/sac/chatmangpt/canopy	(detached)	03ad6eb28c	14	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/canopy.git	-
+/Users/sac/chatmangpt/knhk	fix/rust-compilation-errors-resolved	9f4d80dc91	6	0	0	CLEAN	local:/Users/sac/knhk	/Users/sac/knhk	-
+/Users/sac/chatmangpt/miniml	main	51ba33511b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/miniml.git	-
+/Users/sac/chatmangpt/OSA	(detached)	72d6a5c550	30	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/OSA.git	-
+/Users/sac/chatmangpt/ostar	fix/ostar-round3-critical	f6abfae144	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ostar.git	-
+/Users/sac/chatmangpt/pm4py	feature/powl-choice-graph	9715c1c40c	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/pm4py	-
+/Users/sac/chatmangpt/pm4py-rust-src	main	0b3aea9824	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/chatmangpt.git	no-push
+/Users/sac/chatmangpt/pm4wasm	main	fe7c2df770	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/pm4wasm.git	-
+/Users/sac/chatmangpt/wasm4pm	feat/adversarial-final	dc76701a8b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/wasm4pm.git	-
+/Users/sac/chatmangpt/yawlv6	main	f370999fbb	0	2	1154	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/yawlv6.git	MISMATCH
+/Users/sac/chicago-tdd-tools	main	d13e8cdbb2	29	0	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/chicago-tdd-tools.git	GATE-BLOCKED
+/Users/sac/chicago-tdd-tools/registry	(detached)	d85a61e015	2	0	0	CLEAN	open-telemetry	https://github.com/open-telemetry/semantic-conventions.git	-
+/Users/sac/cindy	main	0923de34fd	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/cindy.git	-
+/Users/sac/citty-test-utils	master	4642b969a3	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/citty-test-utils.git	-
+/Users/sac/clap-noun-verb	fix/v26.8.8-feature-closure	e8b1f9d16d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/clap-noun-verb.git	-
+/Users/sac/claude-code-config-lsp	main	bda900c27f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/claude-code-config-lsp.git	-
+/Users/sac/claude-desktop-context	master	a37868b213	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/claude-desktop-context.git	-
+/Users/sac/claude-desktop-context/semantic-chat-ui	main	7e9897eb0a	1	0	0	CLEAN	nuxt-ui-pro	https://github.com/nuxt-ui-pro/chat.git	-
+/Users/sac/claude-desktop-context/web-ui	main	4a77b9c2e4	1	0	0	CLEAN	nuxt-ui-pro	https://github.com/nuxt-ui-pro/dashboard.git	-
+/Users/sac/clawd	master	82e24407a2	1	0	0	CLEAN			-
+/Users/sac/clawdbot	main	80adf06729	1	0	0	CLEAN	clawdbot	https://github.com/clawdbot/clawdbot.git	-
+/Users/sac/clnrm	fix/port-allocator-hermetic-test	65b5c875b1	0	1	348	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/clnrm.git	no-push
+/Users/sac/clnrm_prototype	master	d221746b81	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/clnrm_prototype.git	-
+/Users/sac/clnrm-backup-20251015-224552	master	e1f4a9647a	0	13	28	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/clnrm.git	-
+/Users/sac/clnrm-backup-20251015-233810	master	e1f4a9647a	0	13	51	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/clnrm.git	-
+/Users/sac/clnrm-dogfood-innovations	NO-COMMITS						NOT-IN-RECEIPT		
+/Users/sac/clnrm.bak/cleanroom	NO-COMMITS						SKIPPED		
+/Users/sac/clnrm.bak/clnrm-cli	NO-COMMITS						SKIPPED		
+/Users/sac/clnrm.bak/clnrm-core	NO-COMMITS						SKIPPED		
+/Users/sac/clnrm.bak/clnrm-lifecycle	NO-COMMITS						SKIPPED		
+/Users/sac/clnrm.bak/clnrm-market	NO-COMMITS						SKIPPED		
+/Users/sac/clnrm/vendors/weaver	main	e5605e31dd	1	0	0	COMMITTED	open-telemetry	https://github.com/open-telemetry/weaver.git	no-push-third-party
+/Users/sac/cmms	main	2e4282c9ba	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/cmms.git	-
+/Users/sac/cns	master	b652ca23a9	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/chatman-nano-stack.git	-
+/Users/sac/cns/bitstar-saas/modules/nuxt-bit-supa	master	eb13a41954	2	0	0	COMMITTED			no-origin
+/Users/sac/compiled-cognition-hub	master	f5be609f58	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/compiled-cognition-hub.git	-
+/Users/sac/construct8	main	04ec98d417	1	0	0	CLEAN			-
+/Users/sac/cre	otp27/ssl-hardening	524bd8124a	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/cre.git	verified
+/Users/sac/cre-pre-reset-backup-20260206-175352	master	90dfec379e	0	15	207	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/cre.git	-
+/Users/sac/cre/vendors/vendors/wf-substrate	main	cf796b78c5	1	0	0	COMMITTED	jmanhype	https://github.com/jmanhype/wf-substrate.git	no-push-third-party
+/Users/sac/cre/vendors/wf-substrate	main	0b3dee1c22	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/wf-substrate.git	verified
+/Users/sac/cre/vendors/yawl	stateful-engine-observability-validation	316a8ba182	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/yawl	verified
+/Users/sac/deepwiki-rs	main	10e2d534f5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/deepwiki-rs	-
+/Users/sac/dev-fresh/xaas	main	9fc37a711c	4	0	0	CLEAN			-
+/Users/sac/dev/.ostar-proto.bak	main	35ba425160	2	0	84	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/ostar.git	-
+/Users/sac/dev/.qlever	master	4daee453c9	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/qlever.git	no-push
+/Users/sac/dev/.spec-kit.bak	ralph/close-all-loops	2b9d5697c4	3	0	11	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/spec-kit.git	-
+/Users/sac/dev/aidgen	main	afaae5ab3a	1	0	0	CLEAN			-
+/Users/sac/dev/aistd/my-app	main	7c3a9cdc3e	3	0	0	COMMITTED			no-origin
+/Users/sac/dev/backstage	main	84fec5ea29	2	0	0	CLEAN			-
+/Users/sac/dev/baif/become-ai-first	main	4743f1c389	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/become-ai-first.git	-
+/Users/sac/dev/baif/vue-gpt-playground	master	c1cd48feb1	1	0	0	COMMITTED	kypaku	https://github.com/Kypaku/vue-gpt-playground.git	no-push-third-party
+/Users/sac/dev/bak/back	chapter-7	55ae60b469	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/tunez.git	verified
+/Users/sac/dev/bak/tunez	main	e827595593	1	0	0	COMMITTED	sevenseacat	https://github.com/sevenseacat/tunez	no-push-third-party
+/Users/sac/dev/bookgen	main	0b84b9c408	1	0	0	CLEAN			-
+/Users/sac/dev/claude-squad-self-play	master	4ab9ad8038	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-claude-squad-self-play.git	-
+/Users/sac/dev/content-app	main	ee04643830	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-content-app.git	-
+/Users/sac/dev/cracking-coding-platform	main	7cb779e84f	1	0	0	CLEAN			-
+/Users/sac/dev/dash	main	ce844c7653	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-dash.git	-
+/Users/sac/dev/demo/helpdesk/n8n-nodes-helpdesk	main	2729cba42a	0	2	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/n8n-nodes-helpdesk.git	-
+/Users/sac/dev/demo/helpdesk/tutorials	main	1ef3519b9f	1	0	0	COMMITTED	nativescript	https://github.com/NativeScript/tutorials.git	no-push-third-party
+/Users/sac/dev/designing-elixir/GettingStarted/counter	main	c5bb6427bd	3	0	0	COMMITTED			no-origin
+/Users/sac/dev/dora	main	b1b610667f	1	0	0	CLEAN			-
+/Users/sac/dev/dslmodel-evolution-demo	NO-COMMITS						NOT-IN-RECEIPT		
+/Users/sac/dev/dspygen	main	d2d8fab2ce	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dspygen.git	-
+/Users/sac/dev/edu/tunez	main	55651791c5	2	0	0	NOTHING-STAGED	sevenseacat	https://github.com/sevenseacat/tunez	no-push
+/Users/sac/dev/fjman/ash_swarm	docker/add-docker-compose	148b972e1e	1	0	0	COMMITTED	jmanhype	https://github.com/jmanhype/ash_swarm.git	no-push-third-party
+/Users/sac/dev/hello_world	main	815d11be77	5	0	0	CLEAN			-
+/Users/sac/dev/hygen-nuxt-module	main	d144ff9677	1	0	0	CLEAN			-
+/Users/sac/dev/igp-comps	main	adabb8e7d8	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-igp-comps.git	-
+/Users/sac/dev/infinite-agentic-cli	main	b07821b7ce	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-infinite-agentic-cli.git	-
+/Users/sac/dev/interface	main	d66ee0e4f4	1	0	0	CLEAN	hextropian	https://github.com/hextropian/interface.git	-
+/Users/sac/dev/intvw/frontend	main	87d3fc970a	1	0	0	CLEAN			-
+/Users/sac/dev/lexi	main	469f78b6fd	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-lexi.git	-
+/Users/sac/dev/lvn/myapp	main	866378bb07	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/myapp.git	verified
+/Users/sac/dev/marcus-campbell-landing	main	c5fefc4606	1	0	0	CLEAN			-
+/Users/sac/dev/marcus-campbell-web	main	e9412f0543	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-marcus-campbell-web.git	-
+/Users/sac/dev/mcp-server	main	7d0e743ddf	1	0	0	CLEAN			-
+/Users/sac/dev/mq6	main	b41fbad2aa	1	0	0	CLEAN			-
+/Users/sac/dev/my-workspace	main	534d53115b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-my-workspace.git	-
+/Users/sac/dev/neuromancer-matrix	main	7a49f3ad23	1	0	0	CLEAN			-
+/Users/sac/dev/npilot	main	fa188a2bf4	2	0	0	CLEAN			-
+/Users/sac/dev/nuxt-helpdesk	main	15cafd9b66	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-nuxt-helpdesk.git	-
+/Users/sac/dev/nuxt-json-server	main	b0382664d8	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-nuxt-json-server.git	-
+/Users/sac/dev/nuxt-phoenix	main	ac65e44a71	1	0	0	CLEAN			-
+/Users/sac/dev/nuxt-py	main	23ace8c018	1	0	0	CLEAN			-
+/Users/sac/dev/nuxtgen	main	ac81915804	1	0	0	CLEAN			-
+/Users/sac/dev/ocr-demo	main	1075051fb3	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-ocr-demo.git	-
+/Users/sac/dev/org	main	73091e8d91	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-org.git	-
+/Users/sac/dev/petstore	main	d472ab50af	1	0	0	CLEAN			-
+/Users/sac/dev/pnet	main	2c2130cf39	57	0	0	CLEAN			-
+/Users/sac/dev/proof_of_commit/generator	main	ae2e651792	1	0	0	COMMITTED	commanded	https://github.com/commanded/generator.git	no-push-third-party
+/Users/sac/dev/pyai-examples	main	48c096782a	1	0	0	CLEAN			-
+/Users/sac/dev/pyn8n2	main	134eb0075c	1	0	0	CLEAN			-
+/Users/sac/dev/rag	main	3bdd5000a8	1	0	0	CLEAN			-
+/Users/sac/dev/ranchr/infra/Learn-Ansible-Second-Edition	main	ea30c92249	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/Learn-Ansible-Second-Edition.git	verified
+/Users/sac/dev/remindly/liboqs	main	23360d41be	0	1	0	CLEAN	open-quantum-safe	https://github.com/open-quantum-safe/liboqs.git	-
+/Users/sac/dev/render	main	de380b81bc	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-render.git	-
+/Users/sac/dev/rrnuxt	main	fb07b3ca50	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-rrnuxt.git	-
+/Users/sac/dev/test/devui	main	19a32864aa	1	0	0	COMMITTED			no-origin
+/Users/sac/dev/test/formkit-app	main	d1c3a87dd4	1	0	0	COMMITTED			no-origin
+/Users/sac/dev/trialbase.bak	NO-COMMITS						SKIPPED		
+/Users/sac/dev/ttl_forge	master	b332be8c0d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-ttl_forge.git	-
+/Users/sac/dev/unovis_live_demo/unovis_live_demo	main	207d570129	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/unovis_live_demo.git	-
+/Users/sac/dev/uvmgr-hello-world-e2e	NO-COMMITS						NOT-IN-RECEIPT		
+/Users/sac/dev/ux-demo copy	main	7c5218f571	3	0	0	CLEAN	hextropian	https://github.com/hextropian/ux-demo	-
+/Users/sac/dev/web	main	c0f1a2c727	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-web.git	-
+/Users/sac/dev/wkflo-module	main	5b3e25dfc3	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dev-wkflo-module.git	-
+/Users/sac/dev/wvr	main	5ac032852e	2	0	0	CLEAN			-
+/Users/sac/dfcm-autonomous	main	ff5bde7f02	13147	0	0	CLEAN			-
+/Users/sac/dis/astro	001-ui-foundation	ebe57b1340	0	2	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/astro.git	-
+/Users/sac/dis/astro-mock	007-cli-scenario-coverage	ee15a1eff3	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/astro.git	-
+/Users/sac/dis/figex	master	5d8d68f8d4	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/figex.git	no-push
+/Users/sac/dissertation	main	49b2fbacae	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dissertation.git	-
+/Users/sac/doctester	master	5e55793d86	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/doctester	-
+/Users/sac/Documents/Papers	main	f9be9de135	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/papers.git	-
+/Users/sac/dogturk	main	81bc477fae	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dogturk.git	-
+/Users/sac/dteam	main	87dcea4c76	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dteam.git	-
+/Users/sac/dtr	docs-update-2026.4.1	40df762e84	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/dtr.git	-
+/Users/sac/eds	main	57691d02d0	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/eds.git	-
+/Users/sac/eds-registry	main	c2f91d9bfe	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/eds-registry.git	-
+/Users/sac/elvz	main	47776ccbb4	2	0	0	CLEAN			-
+/Users/sac/empire	main	d8ef9566ef	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/empire.git	-
+/Users/sac/engineering-standards	rfc/aloop-0005-autonomous-loop	4b70f681b4	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/engineering-standards.git	-
+/Users/sac/erlmcp	otp27/ssl-followups	b32ba9c6b2	0	1	856	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/erlmcp.git	no-push
+/Users/sac/ex_noun_verb_cli	main	67fe050ac1	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ex_noun_verb_cli.git	-
+/Users/sac/ex4pm	main	c4e14ee79d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ex4pm.git	-
+/Users/sac/expo-supabase-ai-template	main	e157b97b01	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/expo-supabase-ai-template.git	-
+/Users/sac/fast-downward-repo	main	318a7cdac6	1	0	0	CLEAN	aibasel	https://github.com/aibasel/downward.git	-
+/Users/sac/ferroplan	main	9cea4c1ce8	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ferroplan	-
+/Users/sac/fgn	main	df04d98679	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/fgn.git	-
+/Users/sac/five-layer-agents	main	9dd3728ab7	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/five-layer-agents.git	-
+/Users/sac/fmam	main	c994667710	0	1	3	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/fmam.git	-
+/Users/sac/fnox	main	c2104120f3	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/fnox.git	-
+/Users/sac/frozen-duckdb	master	bd2e0e040d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/frozen-duckdb.git	-
+/Users/sac/full-stack-rubric	main	a9ba9b5700	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/full-stack-rubric.git	-
+/Users/sac/gcp-mcp	main	258995cf46	1	0	0	CLEAN	eniayomi	https://github.com/eniayomi/gcp-mcp.git	-
+/Users/sac/ggen	main	7074cbbd23	0	1	1	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen.git	-
+/Users/sac/ggen_igniter	main	1653683918	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen_igniter.git	-
+/Users/sac/ggen-create	feat/rust-dspy-kernel-20260812	cacb9a5cb5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen-create	-
+/Users/sac/ggen-ecosystem	main	17959b7135	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen-ecosystem	-
+/Users/sac/ggen-legacy	fix/v26.9.29-ci-gates	a8765a01f8	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen-legacy	-
+/Users/sac/ggen-marketplace	packs/htn-fond-powl2-compiler-pack	67be1297aa	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen-marketplace	-
+/Users/sac/ggen-marketplace/vendors/a2a	main	fe182ee3c0	0	1	0	CLEAN	a2aproject	https://github.com/a2aproject/A2A.git	-
+/Users/sac/ggen-marketplace/vendors/agent-router	main	06dd32cbf1	0	1	0	CLEAN	theagentrouter	https://github.com/theagentrouter/agent-router.git	-
+/Users/sac/ggen-marketplace/vendors/agentgateway	main	61dd06b4cd	0	1	0	CLEAN	agentgateway	https://github.com/agentgateway/agentgateway.git	-
+/Users/sac/ggen-marketplace/vendors/agents-md	main	d001185d79	0	1	0	CLEAN	agentsmd	https://github.com/agentsmd/agents.md.git	-
+/Users/sac/ggen-marketplace/vendors/goose	main	591edd47cf	0	1	0	CLEAN	aaif-goose	https://github.com/aaif-goose/goose.git	-
+/Users/sac/ggen-marketplace/vendors/mcp-spec	main	75db1e987c	0	1	0	CLEAN	modelcontextprotocol	https://github.com/modelcontextprotocol/specification.git	-
+/Users/sac/ggen-spec-kit	main	10d75676a4	0	1	20	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/ggen-spec-kit.git	no-push
+/Users/sac/ggen-spec-kit/vendors/uvmgr	main	0d63cdafe1	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/uvmgr.git	-
+/Users/sac/ggen/vendor-refs/auto-lsp	main	0a4060d39a	0	1	0	CLEAN	adclz	https://github.com/adclz/auto-lsp.git	-
+/Users/sac/ggen/vendor-refs/tower-lsp	master	49e1ce5454	0	1	0	CLEAN	ebkalderon	https://github.com/ebkalderon/tower-lsp.git	-
+/Users/sac/gitvan	fix/pnpm-only-built-dependencies	e248f6bbcb	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/gitvan.git	-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/demo-git-native-1758255942794	master	c72c76e561	1	0	2	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/packs/nextjs-github-pack	main	342cd08909	0	1	7	NOT-IN-RECEIPT	seanchatmangpt	https://github.com/seanchatmangpt/gitvan-nextjs-pack.git	-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-breaking-point-benchmark	master	21ccb00e23	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-dark-matter-workloads	master	b1c3f6aac6	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-extreme-breaking-point	master	7366c2bacf	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-stress	master	b77cb03cc1	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-knowledge-hooks-timer-stress	master	416564d359	14	0	3	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-one-million-breaking-point	master	4017155f68	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/test-real-breaking-point	master	777b4d7868	1	0	1	SKIPPED			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/tests/git-native/test-locks-1758255904938	master	f9c5381a2c	1	0	0	NOT-IN-RECEIPT			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/tests/hooks/test-jtbd-hooks	master	1e164455f0	1	0	0	NOT-IN-RECEIPT			-
+/Users/sac/gitvan-recent-changes-backup-20250919-091930/tests/hooks/test-knowledge-hooks-stress	master	1691a838e2	1	0	0	NOT-IN-RECEIPT			-
+/Users/sac/gitvan/test-hooks-validation	master	93aaa563cf	3	0	0	SKIPPED			-
+/Users/sac/gitvan/test-locks-1761800270421	master	95f13337ab	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-locks-1764781022887	master	4ab30b81bd	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-phase1-1774404354409	master	f1962cef7c	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-phase1-1774404632574	master	98dcb85e0f	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-phase1-1774405346900	master	1e775c59d6	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-phase1-1789394680991	main	480ee4f143	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-phase1-1789400308423	main	7b7a38e9b8	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1774404357240	master	eccec28866	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1774404634140	master	250de28fc9	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1774405348870	master	af3b78f060	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789394635804	main	8c622b69a1	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396700243	main	a9da53b8f2	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396759016	main	e09dcabd47	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396771718	main	02692e6b45	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396781981	main	5c1e9f35fc	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396802064	main	24881e72fb	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396822147	main	b8ad716e53	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396842382	main	bbc12454b8	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396852507	main	6cdec1502e	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396862657	main	557f58e4d4	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396872811	main	db3ce24e73	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396882925	main	aabfa9e3ef	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396893251	main	c12ee41b98	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396913364	main	224f88901e	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396923561	main	01232fc85d	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396933738	main	73772cd760	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-rdf-locks-1789396959037	main	614a3a997f	1	0	0	SKIPPED			-
+/Users/sac/gitvan/test-snapshots-1761798300870	master	e938c935f2	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-snapshots-1761801060832	master	acdfcae66b	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334272486	master	0224e963b7	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334295745	master	fce85c4347	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334314575	master	f3e6032364	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334329619	master	635dec5166	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334340967	master	f1311778a5	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334488351	master	9c64959ccd	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758334517031	master	eccb8c23ff	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411453225	master	b873a8b757	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411468511	master	5e66a3e88c	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411484602	master	db44304bf9	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411495447	master	39975f2202	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411506572	master	c341549f31	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411567414	master	3e11bda61f	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411579134	master	ee868cf0b9	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411620660	master	48be60879b	2	0	0	SKIPPED			-
+/Users/sac/gitvan/test-workers-1758411663489	master	b1ed04974f	2	0	0	SKIPPED			-
+/Users/sac/gitvan/workflow-inspection	master	7b807c8a2c	2	0	0	COMMITTED			no-origin
+/Users/sac/gno	test/increase-chicago-coverage	f746896929	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/gno.git	-
+/Users/sac/graphlaw	main	53978617a9	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/graphlaw	-
+/Users/sac/gym-ecosystem	chore/crown-submodule-sync-ggen	63b8b3d0d2	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/gym-ecosystem	no-push
+/Users/sac/gymact	main	c1263423ef	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/gymact.git	-
+/Users/sac/homebrew-clnrm	master	416b4cd363	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/homebrew-clnrm.git	-
+/Users/sac/insa	main	1c47ea376e	0	1	143	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/insa.git	no-push
+/Users/sac/intvw	master	4206709a99	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/intvw.git	-
+/Users/sac/java-maven-template	feature/otp-patterns-tests	b83a9e0f61	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/java-maven-template	-
+/Users/sac/java-maven-template/yawl	(detached)	10289e3019	1	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/yawl	-
+/Users/sac/jotp	validate-fault-tolerance	bc5fa8ab3a	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/jotp.git	-
+/Users/sac/kanban	main	88690a726b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/kanban	-
+/Users/sac/kgc-sidecar	main	ff60a3ad46	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/kgc-sidecar.git	-
+/Users/sac/kgn	feature-test	86d4f8b795	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/kgn.git	-
+/Users/sac/kgn/vendors/citty	main	f2a221719b	1	0	0	COMMITTED	unjs	https://github.com/unjs/citty.git	no-push-third-party
+/Users/sac/knhk	fix/workspace-compilation-2026-12-06	a0eaca0f2b	1	0	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/knhk.git	verified
+/Users/sac/knhk/.lh	fix/workspace-compilation-2026-12-06	a0eaca0f2b	1	0	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/knhk.git	verified
+/Users/sac/knhk/playground/dod-validator	fix/workspace-compilation-2026-12-06	a0eaca0f2b	1	0	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/knhk.git	verified
+/Users/sac/knhk/rust	fix/workspace-compilation-2026-12-06	a0eaca0f2b	1	0	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/knhk.git	verified
+/Users/sac/knhk/spec-kit	main	52bd3c85df	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/spec-kit.git	-
+/Users/sac/knhk/vendors/clap-noun-verb	main	46c35b87b4	0	2	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/clap-noun-verb.git	MISMATCH
+/Users/sac/knhk/vendors/simdjson	master	d0e841d3e9	0	1	0	CLEAN	simdjson	https://github.com/simdjson/simdjson.git	-
+/Users/sac/knhk/vendors/weaver	main	68d5a3cc6c	1	0	0	COMMITTED	open-telemetry	https://github.com/open-telemetry/weaver.git	no-push-third-party
+/Users/sac/knhk/vendors/yawl	master	0d6c5a01d1	0	1	0	CLEAN	yawlfoundation	https://github.com/yawlfoundation/yawl.git	-
+/Users/sac/knowd	main	8754b48033	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/knowd.git	-
+/Users/sac/knowtro	v3	50e235ac75	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/knowtro.git	-
+/Users/sac/koala-planner	main	be5b53af01	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/koala-planner	-
+/Users/sac/linkedin-public-canon	main	b8c389aaec	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/linkedin-public-canon.git	-
+/Users/sac/lith	main	7a4055e755	0	1	61	SKIPPED	seanchatmangpt	https://github.com/seanchatmangpt/lith.git	-
+/Users/sac/lsp-max	master	84472c0b90	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/lsp-max	-
+/Users/sac/lsp-max/vendors/lsif-node	main	12a49d7028	1	0	0	COMMITTED	microsoft	https://github.com/microsoft/lsif-node	no-push-third-party
+/Users/sac/lsp-max/vendors/vscode-languageserver-node	main	e6e21e8f73	1	0	0	COMMITTED	microsoft	https://github.com/Microsoft/vscode-languageserver-node	no-push-third-party
+/Users/sac/lsp-types-max	master	54d1bc57a6	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/lsp-types-max.git	-
+/Users/sac/mac-artifact-cleaner	main	60d87b24a1	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/mac-artifact-cleaner.git	-
+/Users/sac/mcp-for-beginners	main	b96b96499a	1	0	0	CLEAN	microsoft	https://github.com/microsoft/mcp-for-beginners	-
+/Users/sac/mcp-mqtt-erl	main	c20ae46b51	7	0	0	CLEAN	emqx	https://github.com/emqx/mcp-mqtt-erl.git	-
+/Users/sac/mcpp	master	c11f5eeced	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/mcpp.git	-
+/Users/sac/mfact	main	16d21daf27	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/mfact.git	no-push
+/Users/sac/mfact/batteries	(detached)	bdc4e5879e	1	0	0	CLEAN	leanprover-community	https://github.com/leanprover-community/batteries	-
+/Users/sac/mfact/mathlib_temp	master	8699c0f77f	1	0	0	NOT-IN-RECEIPT	leanprover-community	https://github.com/leanprover-community/mathlib4	-
+/Users/sac/mfact/mathlib-temp	NO-COMMITS						NOT-IN-RECEIPT		
+/Users/sac/mfact/web/mfact-ui	main	7520ed6bc7	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/mfact-command-center.git	-
+/Users/sac/mfw	agent/aggregate-2026-07-30	1b46abce69	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/mfw.git	no-push
+/Users/sac/mfw/mfw-pddl-exploration/upstream/aries	master	50f62d0e8d	0	1	0	CLEAN	plaans	https://github.com/plaans/aries.git	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/ferroplan	(detached)	02a11dc944	1	0	0	COMMITTED	hhh42	https://github.com/hhh42/ferroplan.git	no-push-detached
+/Users/sac/mfw/mfw-pddl-exploration/upstream/miniplan	main	a90edffad0	0	4	0	CLEAN	sunsided	https://github.com/sunsided/miniplan.git	-
+/Users/sac/mfw/mfw-pddl-exploration/upstream/pddl-rs	main	4e8e7d0d89	1	0	0	COMMITTED	sunsided	https://github.com/sunsided/pddl-rs.git	no-push-third-party
+/Users/sac/mfw/mfw-pddl-exploration/upstream/VAL	master	3c7a1f330b	0	1	0	CLEAN	kcl-planning	https://github.com/KCL-Planning/VAL.git	-
+/Users/sac/mmdio	main	1aa0554f8d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/mmdio.git	-
+/Users/sac/napoleon	main	54647a9e27	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/napoleon.git	-
+/Users/sac/natfac	main	cd58961f52	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/natfac.git	-
+/Users/sac/neako	main	190b651de0	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/neako.git	verified
+/Users/sac/neako/vendors/nuxt-ui-chat	main	4916231bb7	1	0	0	COMMITTED	nuxt-ui-templates	https://github.com/nuxt-ui-templates/chat.git	no-push-third-party
+/Users/sac/neako/vendors/nuxt-ui-dashboard	main	bbc57d2586	0	3	0	CLEAN	nuxt-ui-templates	https://github.com/nuxt-ui-templates/dashboard.git	-
+/Users/sac/nehemiah-52	main	9b5cce1946	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/nehemiah-52.git	-
+/Users/sac/nuxt-layer	main	1d3935b9c5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/nuxt-layer.git	-
+/Users/sac/nuxt-ui-pro-landing	main	6d8fdad46b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/nuxt-ui-pro-landing.git	-
+/Users/sac/obsr	main	85e1fe022b	4	0	0	CLEAN	hashdjdhhd	https://github.com/hashdjdhhd/RustAPI	-
+/Users/sac/ocpq	main	674bbd9fe1	1	0	0	CLEAN			-
+/Users/sac/open-ontologies	main	6b92275fa7	11	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/open-ontologies.git	-
+/Users/sac/optimus	main	0d3f9a96d6	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/optimus.git	verified
+/Users/sac/optimus/vendors/vue-storybook-test	main	464f84b963	0	2	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/vue-storybook-test.git	MISMATCH
+/Users/sac/osx-clnr	main	67cdab2e34	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/mac-artifact-cleaner.git	-
+/Users/sac/oxigraph-local	(detached)	791ac37a20	2	0	0	NOTHING-STAGED	oxigraph	https://github.com/oxigraph/oxigraph.git	no-push
+/Users/sac/pcp	main	4d70291a77	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/pcp.git	-
+/Users/sac/pigsty-supabase-osx/supabase	master	fe47ee7857	1	0	0	CLEAN	supabase	https://github.com/supabase/supabase	-
+/Users/sac/planlaw	main	2fdf490614	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/planlaw.git	-
+/Users/sac/planlaw-v26.12.1	feat/planlaw-v26.12.1-clean-room	e08d26d6a4	1	0	0	CLEAN			-
+/Users/sac/pm4exunit	main	45497d2a87	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/pm4exunit.git	-
+/Users/sac/POWL	agent/lean4-formalization	d79e35c5fc	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/POWL	-
+/Users/sac/powlv2lsp	main	abb905333f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/powlv2lsp.git	-
+/Users/sac/powlv2lsp/vendors/powl	main	7666589c80	1	0	0	COMMITTED	fit-process-mining	https://github.com/fit-process-mining/POWL.git	no-push-third-party
+/Users/sac/practice	main	3993665755	2	0	0	CLEAN			-
+/Users/sac/praxis	main	0fc311df27	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/praxis.git	-
+/Users/sac/process-intelligence	main	4f2b1eaca5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/process-intelligence.git	-
+/Users/sac/purrdf	main	720d03af19	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/purrdf	-
+/Users/sac/rea	main	55c2f9c0b4	1	0	0	CLEAN	morluto	https://github.com/morluto/rea.git	-
+/Users/sac/react-use	pr/use-web-locks	fda6467f59	2	0	0	CLEAN	streamich	https://github.com/streamich/react-use	-
+/Users/sac/rel4r/duckdb-src	(detached)	17d6b6d17a	1	0	0	CLEAN	duckdb	https://github.com/duckdb/duckdb.git	-
+/Users/sac/remo	main	e421ae18b6	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/remo.git	-
+/Users/sac/repop	main	5851e9290b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/repop.git	-
+/Users/sac/rocket-craft	claude/pre-ue4-admission-unblock	73b15a31cd	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/rocket-craft.git	-
+/Users/sac/s4-mk1	main	7126cadb70	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/s4-mk1.git	verified
+/Users/sac/scikit-decide-wasm	main	151c0bb608	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/scikit-decide-wasm.git	-
+/Users/sac/scratch-f6/repo	NO-COMMITS						SKIPPED		
+/Users/sac/scratch-wg2/repo	NO-COMMITS						SKIPPED		
+/Users/sac/semantic_bit	main	c462324c99	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/semantic_bit.git	-
+/Users/sac/seth/neako-web	main	0f6fe0e92b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/neako-web.git	-
+/Users/sac/seth/neako-web/nuxt-supabase	main	a9b3bdc02b	0	5	0	CLEAN	nuxt-modules	https://github.com/nuxt-modules/supabase.git	-
+/Users/sac/seth/neako-web/vendors/nuxt-storybook-module-demo	master	c565114785	1	0	0	COMMITTED	storybook-vue	https://github.com/storybook-vue/nuxt-storybook-module-demo.git	no-push-third-party
+/Users/sac/seth/neako-web/vendors/nuxt-supabase	main	8624c8ec1a	1	0	0	COMMITTED	nuxt-modules	https://github.com/nuxt-modules/supabase.git	no-push-third-party
+/Users/sac/seth/vue-storybook-test	main	5b90abc0e2	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/vue-storybook-test.git	-
+/Users/sac/seth/vue-storybook-test/vendors/ggen	master	c2a5153f56	0	2	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/ggen.git	MISMATCH
+/Users/sac/seth/vue-storybook-test/vendors/nuxt-ui-dashboard	main	98d13564e3	0	1	0	CLEAN	nuxt-ui-templates	https://github.com/nuxt-ui-templates/dashboard-vue.git	-
+/Users/sac/smalt	main	ebc78c644e	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/smalt.git	-
+/Users/sac/sos	main	e54f449b64	1	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/sos.git	-
+/Users/sac/SparsePrimingRepresentations	main	e9f174a92f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/SparsePrimingRepresentations.git	-
+/Users/sac/specification	main	8a3248f7be	7	0	0	CLEAN	modelcontextprotocol	https://github.com/modelcontextprotocol/specification	-
+/Users/sac/speckit-ralph	065-semanticos-full-stack	ea6344e126	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/speckit-ralph.git	-
+/Users/sac/SREGym	sota-trial-runner	0e513e0686	3	0	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/SREGym.git	no-push
+/Users/sac/SREGym/SREGym-applications	(detached)	8dd5371481	1	0	0	NOTHING-STAGED	sregym	https://github.com/SREGym/SREGym-applications.git	no-push
+/Users/sac/srve	main	fe1d4dff32	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/srve.git	-
+/Users/sac/srve-original-audit/onengine-backend-development	main	5f87a98bcc	1	0	0	CLEAN			-
+/Users/sac/srve-original-audit/servengine-frontend-dev	main	51d8965d22	2	0	0	CLEAN			-
+/Users/sac/srve/legacy	(detached)	1a1be24136	0	1	0	CLEAN	local:/Users/sac/srve/servengine-frontend	/Users/sac/srve/servengine-frontend	-
+/Users/sac/srve/onengine-backend	main	e78330aa20	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/onengine-backend.git	-
+/Users/sac/srve/servengine-frontend	main	a0c3812e51	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/servengine-frontend.git	-
+/Users/sac/srve/xaas	main	cc5f191a36	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/xaas.git	preserve-branch
+/Users/sac/srve/xaas-deploy-tip	deploy/crud-root-accept-court	bf7fa12706	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/xaas.git	-
+/Users/sac/srve/xaas-eec7556a-court	(detached)	b5abaa803a	1	0	1	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/xaas.git	no-push
+/Users/sac/srve/xaas-tip-eec7556a	(detached)	8d4bb88bd1	2	0	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/xaas.git	no-push
+/Users/sac/srve/xaas/vendor/ash_pplan	main	fd95b4bbc2	0	2	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/ash_pplan.git	MISMATCH
+/Users/sac/star-toml	wip/sweep-preserve-2026-12-06	16a162b85e	0	1	0	COMMITTED-WIP-BRANCH	seanchatmangpt	https://github.com/seanchatmangpt/star-toml.git	verified
+/Users/sac/star-toml-wasm	main	b000e1c7bf	6	0	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/star-toml-wasm.git	-
+/Users/sac/stardf	main	d1c9a0e3ac	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/stardf.git	-
+/Users/sac/storehouse-infrastructure	main	00bce54389	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/storehouse-infrastructure.git	-
+/Users/sac/stpnt	main	d6632c8e4d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/stpnt.git	-
+/Users/sac/strata	fix/kg-42-status-code	40b5905049	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/strata.git	-
+/Users/sac/tai	main	cf7d984f4c	84	0	0	COMMITTED			no-origin
+/Users/sac/tai-surface	main	5cc855c21f	18	0	0	CLEAN			-
+/Users/sac/tcps	main	486b71903b	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/tcps	-
+/Users/sac/teamwork_projects/ue4_html5_upgrade/Source/ThirdParty/ue4_rust_core	main	4367e172a3	1	0	0	COMMITTED			no-origin
+/Users/sac/teleport/ggen	master	fbe328d2f6	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/ggen.git	-
+/Users/sac/teleport/knhk	claude/expert-testing-patterns-01PPUsWi3U7hDj2FwdqWTwBJ	a545cbc6e8	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/knhk.git	-
+/Users/sac/tower-lsp-composition	main	60601b3f9f	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/tower-lsp-composition.git	-
+/Users/sac/truex	main	d455956e48	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/truex.git	-
+/Users/sac/truex/vendors/antigravity-cli	main	25b04d2f14	0	3	0	CLEAN	google-antigravity	https://github.com/google-antigravity/antigravity-cli.git	-
+/Users/sac/truex/vendors/POWL	main	e3812e7a64	0	1	0	CLEAN	fit-process-mining	https://github.com/fit-process-mining/POWL	-
+/Users/sac/truex/vendors/ReactiveMessagingPatterns_ActorModel	master	6cc24764ae	0	1	0	CLEAN	vaughnvernon	https://github.com/VaughnVernon/ReactiveMessagingPatterns_ActorModel	-
+/Users/sac/turbo-fieldfare	main	3500678f34	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/turbo-fieldfare	verified
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/dspy	main	919540f50e	1	0	0	COMMITTED	stanfordnlp	https://github.com/stanfordnlp/dspy.git	no-push-third-party
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/open_agent_traces	main	08099c2ba8	0	1	0	CLEAN	juliensimon	https://github.com/juliensimon/ocel-generator.git	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/opql	master	3f3a74fe1c	0	1	0	CLEAN	local:https://gitlab.com/p.mai/opql.git	https://gitlab.com/p.mai/opql.git	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/r4pm	main	382e1ce17f	0	1	0	CLEAN	aarkue	https://github.com/aarkue/r4pm.git	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/rust4pm	main	dbd6defa2e	0	1	0	CLEAN	aarkue	https://github.com/aarkue/rust4pm.git	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/scikit_decide	master	92dbe907a8	0	1	0	CLEAN	airbus	https://github.com/airbus/scikit-decide.git	-
+/Users/sac/turbo-fieldfare/kcj-mustar/vendors/tpot2	main	eeb6182de2	0	1	0	CLEAN	epistasislab	https://github.com/EpistasisLab/tpot2.git	-
+/Users/sac/un-test-utils	main	88cf66efb5	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/un-test-utils.git	-
+/Users/sac/unibit	main	c921356f20	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/unibit.git	-
+/Users/sac/unibit/ostar_ref/vendors/open-ontologies	main	03889b09f4	1	0	0	COMMITTED	fabio-rovai	https://github.com/fabio-rovai/open-ontologies	no-push-third-party
+/Users/sac/universe-chain	master	8104766895	1	0	0	CLEAN			-
+/Users/sac/unjucks	main	80d92bb0e2	0	1	0	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/unjucks.git	no-push
+/Users/sac/unjucks/features/fixtures/projects/basic-git-repo	master	15939da22c	4	0	0	CLEAN			-
+/Users/sac/unlsp	main	c8e986341d	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/unlsp.git	-
+/Users/sac/unrdf	v26926/unrdf-113-court2	995c08e0f8	0	1	1	NOTHING-STAGED	seanchatmangpt	https://github.com/seanchatmangpt/unrdf.git	no-push
+/Users/sac/unrdf-clean	main	57875cafb4	0	11	164	COMMIT-REFUSED	local:file:///Users/sac/unrdf	file:///Users/sac/unrdf	no-push
+/Users/sac/unrdf/docs/archive/legacy-pre-2030/nextra-repo	main	2995376649	1	0	0	COMMITTED	shuding	https://github.com/shuding/nextra.git	no-push-third-party
+/Users/sac/unrdf/open-ontologies	main	de5695287d	1	0	0	CLEAN	fabio-rovai	https://github.com/fabio-rovai/open-ontologies	-
+/Users/sac/unrdf/packages/wasm4pm	chore/swarm-benchmark-upgrade	d3b2eb4624	0	1	1430	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/wasm4pm.git	no-push
+/Users/sac/VAL	master	0d83459149	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/VAL	-
+/Users/sac/vaos-ledger	feat/ecosystem-replacement	0219e44ce6	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/vaos-ledger.git	-
+/Users/sac/wasm4games	main	3029a77aa4	0	1	0	CLEAN	seanchatmangpt	https://github.com/seanchatmangpt/wasm4games.git	-
+/Users/sac/wasm4pm	main	a7ea2ce0fd	25	0	1205	OWNED-ELSEWHERE	seanchatmangpt	https://github.com/seanchatmangpt/wasm4pm.git	no-push
+/Users/sac/wasm4pm-cognition	main	265dd936f4	1	0	0	COMMITTED			no-origin
+/Users/sac/wasm4pm-compat	main	54ae3d2654	0	2	0	BLOCKED-MERGE-CONFLICT	seanchatmangpt	https://github.com/seanchatmangpt/wasm4pm-compat.git	no-push
+/Users/sac/wasm4pm-contracts	main	75d229d1a9	1	0	0	COMMITTED			no-origin
+/Users/sac/wasm4pm-typelaw	main	52679a4904	1	0	0	COMMITTED			no-origin
+/Users/sac/wasm4pm/vendors/pm4py	release	13db599b75	1	0	0	COMMITTED	process-intelligence-solutions	https://github.com/process-intelligence-solutions/pm4py	no-push-third-party
+/Users/sac/wasm4pm/vendors/POWL	main	6738060657	1	0	0	COMMITTED	fit-process-mining	https://github.com/fit-process-mining/POWL.git	no-push-third-party
+/Users/sac/wasm4pm/vendors/proxyable	main	81b192aed4	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/proxyable	verified
+/Users/sac/wf	main	00f0f6051a	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/yaml-cloud.git	verified
+/Users/sac/wt/zocel-runs/fresh	fin/consumer-hardening	9d9ae5ae7d	0	1	0	CLEAN	local:/Users/sac/wt/z-consumer-hardening	/Users/sac/wt/z-consumer-hardening	-
+/Users/sac/xaas	main	21c7b7eba7	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/xaas.git	verified
+/Users/sac/xaas/tmp_out/failover-verify-epoch1	main	f5bd3bfa0e	2	0	0	CLEAN			-
+/Users/sac/xaas/tmp_out/repro2-b7d87048	main	3ab5255240	2	0	0	CLEAN			-
+/Users/sac/xaas/tmp_out/subagent-b7d87048-glm-failover	main	afe2c30693	1	0	0	CLEAN			-
+/Users/sac/xaas/vendor/ash_pplan	main	968d83113b	0	2	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/ash_pplan.git	MISMATCH
+/Users/sac/yaml-cloud-clean	main	9ffd5ca67d	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/ycloud.git	verified
+/Users/sac/yaml-server	master	2263d6730f	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/yaml-server.git	verified
+/Users/sac/yawl	claude/oracle-cloud-ralph-loop-v7-oci	7e775ac473	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/yawl/	verified
+/Users/sac/zcode-cli	main	3e4686f128	0	1	66	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/zcode-cli	verified
+/Users/sac/zod-to-from	main	84d68f0917	0	1	0	BLOCKED-MERGE-CONFLICT	seanchatmangpt	https://github.com/seanchatmangpt/zod-to-from.git	no-push
+/Users/sac/zoe-yth-pwa	main	2595cb3a81	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/zoe-yth-pwa.git	verified
+/Users/sac/zoeapp	chore/dx-qol-testing	8124b7cea3	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/zoeapp.git	verified
+/Users/sac/zoela	feat/v26.9.25-godslaw-vision-2027	6b764a32e0	0	1	1	COMMIT-REFUSED	seanchatmangpt	https://github.com/seanchatmangpt/zoela.git	no-push
+/Users/sac/zoela_phx	exp/keyed-receipt-digest	c2e6b923f7	0	1	0	COMMITTED	seanchatmangpt	https://github.com/seanchatmangpt/zoela_phx.git	verified

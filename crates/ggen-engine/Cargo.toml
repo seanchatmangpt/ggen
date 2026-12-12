@@ -155,6 +155,10 @@ clap-noun-verb-macros = { workspace = true }
 linkme = "0.3" # required by clap-noun-verb's #[verb] for distributed verb registration
 Inflector = "0.11.4"
 
+# V2611-3748: flock(2) for the per-target lease lock in write.rs.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 # Build-time provenance hashing (build.rs): BLAKE3 over commit SHA +
 # strata pack digests + ontology triple count.
 [build-dependencies]

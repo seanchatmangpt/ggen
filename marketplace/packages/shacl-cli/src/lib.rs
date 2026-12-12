@@ -1,18 +1,28 @@
-use anyhow::{Context, Result};
+//! SHACL CLI library for validation, constraint enforcement, and reporting
+//!
+//! This library provides functionality for:
+//! - Shape management (create, list, show, compile)
+//! - Constraint definition and enforcement
+//! - Data validation against SHACL shapes
+//! - Report generation and visualization
+
+use anyhow::Context;
 use std::path::Path;
 
+pub use anyhow::{Error, Result};
+
+#[path = "shape.rs"]
 pub mod shapes;
+#[path = "constraint.rs"]
 pub mod constraints;
 pub mod validation;
+pub mod validator;
+#[path = "report.rs"]
 pub mod reports;
 
-/// SHACL CLI library for validation, constraint enforcement, and reporting
-///
-/// This library provides functionality for:
-/// - Shape management (create, list, show, compile)
-/// - Constraint definition and enforcement
-/// - Data validation against SHACL shapes
-/// - Report generation and visualization
+pub use constraints::{Constraint, ConstraintType, Severity};
+pub use shapes::{Shape, ShapeType, Target};
+pub use validator::{ValidationResult, Validator};
 
 /// Initialize the SHACL engine
 pub fn init() -> Result<()> {

@@ -204,5 +204,29 @@ mod generated_route_proofs {
         // Proves per-command wiring, not just that a seam exists somewhere:
         // each cnv:CustomBehavior command must call the one handler function
         // named after ITS OWN noun and verb, not a neighboring command's.
+        assert!(
+            !routes_only().contains("custom_handlers::item_create("),
+            "item create is not admitted as custom and must not route to a custom handler"
+        );
+        assert!(
+            !routes_only().contains("custom_handlers::item_list("),
+            "item list is not admitted as custom and must not route to a custom handler"
+        );
+        assert!(
+            !routes_only().contains("custom_handlers::math_add("),
+            "math add is not admitted as custom and must not route to a custom handler"
+        );
+        assert!(
+            !routes_only().contains("custom_handlers::system_echo("),
+            "system echo is not admitted as custom and must not route to a custom handler"
+        );
+        assert!(
+            !routes_only().contains("custom_handlers::system_ping("),
+            "system ping is not admitted as custom and must not route to a custom handler"
+        );
+        assert!(
+            !routes_only().contains("custom_handlers::system_refuse("),
+            "system refuse is not admitted as custom and must not route to a custom handler"
+        );
     }
 }

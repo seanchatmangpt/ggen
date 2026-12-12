@@ -1,0 +1,59 @@
+[doe]
+id = "ALEPH-DOE-L16-RES4-27.1.1"
+design = "2^(7-3)_fractional_factorial"
+resolution = 4
+defining_relation = "I = ABCE = BCDF = ACDG = ADEF = BDEG = CEFG = ABFG"
+generators = ["E = A*B*C", "F = B*C*D", "G = A*C*D"]
+soak_minutes_per_run = 270 # 16 runs x 4.5h = 72.0h continuous autonomous soak
+governor = "Tai.ViableCliGovernor"
+port_reaper = "Tai.PortReaper" # perl setpgrp(0,0) + kill -SIG -PGID + </dev/null
+mock_collaborators = false
+
+[preconditions]
+require_clean_git_trees = true          # |S_pre| == 0 across all canonical checkouts
+require_fixed_point_blake3 = true       # Stage-1 == Stage-2 wafer parity
+kingman_utilization_clamp = [0.20, 0.92]
+max_os_build_concurrency = 4            # S4-02 16-core thermal/ExUnit anti-starvation bound
+max_host_loadavg_1m = 15.0
+reusable_build_slots = ["_build-slot1", "_build-slot2", "_build-slot3", "_build-slot4"]
+isolated_cargo_target = ".lith/target"
+
+[factors]
+A_cache_rows     = { low = 4096, high = 1048576 }
+B_unaligned_pct  = { low = 0.00, high = 0.05, stage_a_reject_us_max = 5 }
+C_shacl_mut_pct  = { low = 0.00, high = 0.25, mutants = "inv_01..inv_20" }
+D_lease_attack   = { low = "monotonic_phi", high = "dup_nullifier_expired_ttl_1bit_mldsa65" }
+E_wasm_mem_bytes = { low = 8388608, high = 16777216, probe_oob = true }
+F_beam_actors    = { low = 8, high = 128, inject_kill_storm = true }
+G_smalt_loopback = { low = "clean_local", high = "tcp_half_open_cmk_rotate_http429" }
+
+# Orthogonal L16 (A B C D E F G): 0 = Normal (-1), 1 = Adversarial (+1)
+[matrix]
+runs = [
+  { id = "R01", levels = [0, 0, 0, 0, 0, 0, 0] },
+  { id = "R02", levels = [1, 0, 0, 0, 1, 0, 1] },
+  { id = "R03", levels = [0, 1, 0, 0, 1, 1, 0] },
+  { id = "R04", levels = [1, 1, 0, 0, 0, 1, 1] },
+  { id = "R05", levels = [0, 0, 1, 0, 1, 1, 1] },
+  { id = "R06", levels = [1, 0, 1, 0, 0, 1, 0] },
+  { id = "R07", levels = [0, 1, 1, 0, 0, 0, 1] },
+  { id = "R08", levels = [1, 1, 1, 0, 1, 0, 0] },
+  { id = "R09", levels = [0, 0, 0, 1, 0, 1, 1] },
+  { id = "R10", levels = [1, 0, 0, 1, 1, 1, 0] },
+  { id = "R11", levels = [0, 1, 0, 1, 1, 0, 1] },
+  { id = "R12", levels = [1, 1, 0, 1, 0, 0, 0] },
+  { id = "R13", levels = [0, 0, 1, 1, 1, 0, 0] },
+  { id = "R14", levels = [1, 0, 1, 1, 0, 0, 1] },
+  { id = "R15", levels = [0, 1, 1, 1, 0, 1, 0] },
+  { id = "R16", levels = [1, 1, 1, 1, 1, 1, 1] },
+]
+
+[responses]
+y1_false_admissions       = { target = 0,   defect_above = 0 }
+y2_cross_seam_heap_allocs = { target = 0,   defect_above = 0 }
+y3_leaked_ets_leases      = { target = 0,   defect_above = 0 }
+y4_rss_drift_ratio        = { target = 0.0, defect_above = 0.001 }
+y5_p99_refusal_latency_us = { target = 120, defect_above = 250 }
+y6_conservation_mismatch  = { target = 0,   formula = "(delta_s + phi_lease - r_receipt) mod sigma_pqc" }
+y7_tail_ratio_p999_p50    = { target = 1.4, defect_above = 2.0 }
+y8_orphaned_os_pgids      = { target = 0,   defect_above = 0 }

@@ -100,7 +100,7 @@ warning: `ggen-engine` (lib) generated 13 warnings (run `cargo fix --lib -p ggen
 
 That run reused a partially warm `target/` directory (already 51G from earlier same-day builds),
 so 1m08s is **not** a from-empty-`target/` number — a genuinely cold build was not measured. This
-workspace is large (17 crates, several vendored dependency crates including a native SPARQL/SHACL
+workspace is large (many crates, several vendored dependency crates including a native SPARQL/SHACL
 engine) — budget more time on a first, truly clean checkout, especially without a warm
 [`sccache`](https://github.com/mozilla/sccache) cache (this repo's `.cargo/config.toml` wires
 `sccache` in as the `rustc-wrapper` by default).

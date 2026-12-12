@@ -127,12 +127,11 @@ pub fn pack_capabilities(
     let has_ontology = ontology_path.is_file();
 
     let (classes, contract_predicates) = if has_ontology {
-        let ttl = std::fs::read_to_string(&ontology_path).map_err(|e| {
-            McpError::new(
-                ErrorCategory::GraphLoadError,
-                format!("{} unreadable: {e}", ontology_path.display()),
-            )
-        })?;
+        let ttl = crate::tools::capped_read::read_capped(
+            &ontology_path,
+            crate::tools::capped_read::MAX_TTL_BYTES,
+        )
+        .map_err(|e| e.into_mcp(ErrorCategory::GraphLoadError))?;
         let graph = DeterministicGraph::new().map_err(|e| {
             McpError::new(
                 ErrorCategory::GraphLoadError,
@@ -267,6 +266,9 @@ fn query_contract_predicate(
     })
 }
 
+/// Maximum directory entries scanned in a pack's gates directory.
+const MAX_GATE_DIR_ENTRIES: usize = 10_000;
+
 fn read_gates(gates_dir: &Path) -> Result<(bool, Vec<GateSummary>), McpError> {
     if !gates_dir.is_dir() {
         return Ok((false, Vec::new()));
@@ -278,7 +280,16 @@ fn read_gates(gates_dir: &Path) -> Result<(bool, Vec<GateSummary>), McpError> {
         )
     })?;
     let mut gates = Vec::new();
-    for entry in entries {
+    for (seen, entry) in entries.enumerate() {
+        if seen >= MAX_GATE_DIR_ENTRIES {
+            return Err(McpError::new(
+                ErrorCategory::InputTooLarge,
+                format!(
+                    "{} has more than {MAX_GATE_DIR_ENTRIES} entries",
+                    gates_dir.display()
+                ),
+            ));
+        }
         let entry = entry.map_err(|e| {
             McpError::new(
                 ErrorCategory::Internal,
@@ -293,12 +304,11 @@ fn read_gates(gates_dir: &Path) -> Result<(bool, Vec<GateSummary>), McpError> {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
-        let content = std::fs::read_to_string(&path).map_err(|e| {
-            McpError::new(
-                ErrorCategory::Internal,
-                format!("{} unreadable: {e}", path.display()),
-            )
-        })?;
+        let content = crate::tools::capped_read::read_capped(
+            &path,
+            crate::tools::capped_read::MAX_GATE_BYTES,
+        )
+        .map_err(|e| e.into_mcp(ErrorCategory::Internal))?;
         let first_line = content.lines().next().unwrap_or("");
         let message = first_line
             .strip_prefix("# MESSAGE:")

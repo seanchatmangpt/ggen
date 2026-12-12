@@ -118,11 +118,10 @@ async_test_with_timeout!(test_marketplace_search_emits_spans_to_collector, 30, a
         String::from_utf8_lossy(&output.stderr)
     );
 
-    // Wait for spans to be exported
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    // Wait for spans to be exported (bounded poll on the collector counter)
+    let current_spans = wait_for_spans_above(baseline_spans, EXPORT_DEADLINE).await;
 
     // Assert
-    let current_spans = get_collector_span_count().await;
 
     assert!(
         current_spans > baseline_spans,
@@ -160,10 +159,9 @@ async_test_with_timeout!(test_p2p_operations_emit_trace_context, 30, async {
         return;
     }
 
-    tokio::time::sleep(Duration::from_secs(3)).await;
+    let current = wait_for_spans_above(baseline + 2, EXPORT_DEADLINE).await;
 
     // Assert
-    let current = get_collector_span_count().await;
 
     // P2P should emit multiple spans (network init, DHT query, etc.)
     assert!(
@@ -179,6 +177,7 @@ async_test_with_timeout!(test_p2p_operations_emit_trace_context, 30, async {
 async_test_with_timeout!(test_span_attributes_contain_operation_metadata, 30, async {
     // Arrange & Act
     // Run operation
+    let baseline = get_collector_span_count().await;
     let _output = Command::new("cargo")
         .args(["run", "--bin", "ggen", "--features", "otel", "--",
                 "marketplace", "search", "test-package"])
@@ -187,7 +186,7 @@ async_test_with_timeout!(test_span_attributes_contain_operation_metadata, 30, as
         .output()
         .expect("Failed to run search");
 
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    wait_for_spans_above(baseline, EXPORT_DEADLINE).await;
 
     // Query Jaeger for traces
     let traces = query_jaeger_traces(SERVICE_NAME).await;
@@ -237,6 +236,7 @@ async_test_with_timeout!(test_span_attributes_contain_operation_metadata, 30, as
 async_test_with_timeout!(test_parent_child_span_relationships_preserved, 30, async {
     // Arrange & Act
     // Run operation that should create nested spans
+    let baseline = get_collector_span_count().await;
     let _output = Command::new("cargo")
         .args(["run", "--bin", "ggen", "--features", "otel", "--",
                 "marketplace", "search", "test"])
@@ -245,7 +245,7 @@ async_test_with_timeout!(test_parent_child_span_relationships_preserved, 30, asy
         .output()
         .expect("Failed to run search");
 
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    wait_for_spans_above(baseline, EXPORT_DEADLINE).await;
 
     let traces = query_jaeger_traces(SERVICE_NAME).await;
 
@@ -282,6 +282,7 @@ async_test_with_timeout!(test_parent_child_span_relationships_preserved, 30, asy
 #[ignore = "requires a live OTEL collector reachable via docker-compose (OTLP HTTP :4318, health :13133 — see file header 'Prerequisites'); not part of the fast test loop"]
 async_test_with_timeout!(test_trace_context_propagates_across_operations, 30, async {
     // Arrange & Act
+    let baseline = get_collector_span_count().await;
     let _output = Command::new("cargo")
         .args(["run", "--bin", "ggen", "--features", "otel", "--",
                 "marketplace", "search", "propagation-test"])
@@ -290,7 +291,7 @@ async_test_with_timeout!(test_trace_context_propagates_across_operations, 30, as
         .output()
         .expect("Failed to run search");
 
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    wait_for_spans_above(baseline, EXPORT_DEADLINE).await;
 
     let traces = query_jaeger_traces(SERVICE_NAME).await;
 
@@ -336,6 +337,7 @@ async_test_with_timeout!(test_trace_context_propagates_across_operations, 30, as
 #[ignore = "requires a live OTEL collector reachable via docker-compose (OTLP HTTP :4318, health :13133 — see file header 'Prerequisites'); not part of the fast test loop"]
 async_test_with_timeout!(test_spans_have_correct_service_name, 30, async {
     // Arrange & Act
+    let baseline = get_collector_span_count().await;
     let _output = Command::new("cargo")
         .args(["run", "--bin", "ggen", "--features", "otel", "--",
                 "marketplace", "search", "service-test"])
@@ -344,7 +346,7 @@ async_test_with_timeout!(test_spans_have_correct_service_name, 30, async {
         .output()
         .expect("Failed to run search");
 
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    wait_for_spans_above(baseline, EXPORT_DEADLINE).await;
 
     let traces = query_jaeger_traces(SERVICE_NAME).await;
 
@@ -450,11 +452,9 @@ async_test_with_timeout!(test_collector_handles_burst_of_spans, 30, async {
         let _ = handle.await;
     }
 
-    tokio::time::sleep(Duration::from_secs(3)).await;
+    let current = wait_for_spans_above(baseline, EXPORT_DEADLINE).await;
 
     // Assert
-    let current = get_collector_span_count().await;
-
     assert!(
         current > baseline,
         "Collector should have received spans from burst operations"
@@ -469,6 +469,24 @@ async_test_with_timeout!(test_collector_handles_burst_of_spans, 30, async {
 // =============================================================================
 // HELPER FUNCTIONS
 // =============================================================================
+
+/// Upper bound for span export to become visible at the collector.
+const EXPORT_DEADLINE: Duration = Duration::from_secs(10);
+
+/// Bounded poll: returns the collector span count as soon as it exceeds
+/// `baseline`, or the last observed count once `deadline` elapses (callers
+/// assert on the returned value, so a timeout surfaces as their typed failure).
+async fn wait_for_spans_above(baseline: u64, deadline: Duration) -> u64 {
+    let start = std::time::Instant::now();
+    loop {
+        let count = get_collector_span_count().await;
+        if count > baseline || start.elapsed() >= deadline {
+            return count;
+        }
+        // SLEEP-CLASS: POLL-STEP
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
 
 /// Get current span count from collector metrics
 async fn get_collector_span_count() -> u64 {

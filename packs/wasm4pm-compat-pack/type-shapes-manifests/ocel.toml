@@ -1,0 +1,20 @@
+[project]
+name = "wasm4pm-compat-type-shapes-ocel"
+version = "26.10.12"
+description = "ggen projection of the ocel SHACL type-shape ontology into Rust"
+authors = ["Sean Chatman"]
+license = "MIT OR Apache-2.0"
+
+[ontology]
+source = "ggen/ontology/type-shapes/ocel.ttl"
+standard_only = false
+
+[generation]
+output_dir = "."
+
+[[generation.rules]]
+name = "rust-types-ocel"
+query = { file = "ggen/queries/extract-type-shapes.rq" }
+template = { file = "ggen/templates/rust-types.rs.tera" }
+output_file = "src/ocel_ontology.rs"
+mode = "Overwrite"

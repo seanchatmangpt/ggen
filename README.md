@@ -6,7 +6,7 @@
 ontology + templates + ggen.toml → 5-stage sync → generated artifacts → receipt
 ```
 
-MIT licensed. Rust workspace (14 crates). Pinned nightly toolchain (`rust-toolchain.toml`).
+MIT licensed. Rust workspace (14 crates: 13 members + root). Pinned nightly toolchain (`rust-toolchain.toml`).
 
 <<<<<<< GENERATED
 Current version: `26.11.5` (workspace version in `Cargo.toml`; nightly Rust toolchain
@@ -53,7 +53,7 @@ Author-time diagnostics (`ggen-lsp`): `GGEN-TPL-001`, `GGEN-OUT-001`, `GGEN-YIEL
 
 ## Packs
 
-A pack is a reusable manufacturing unit: ontology + templates + gates + metadata. The repo ships **95 packs** (`packs/*/pack.toml`) — agent/workflow codegen, TCPS, domain catalogs, release/CI. `ggen packs` manages lockfile-oriented multi-pack projects; `ggen pack` is the singular alias.
+A pack is a reusable manufacturing unit: ontology + templates + gates + metadata. The repo ships **101 packs** (`packs/*/pack.toml`) — agent/workflow codegen, TCPS, domain catalogs, release/CI. `ggen packs` manages lockfile-oriented multi-pack projects; `ggen pack` is the singular alias.
 
 ## Commands
 
@@ -73,8 +73,7 @@ There is no bare `ggen validate` noun. MCP introspection ships separately (`ggen
 ## Known limitations
 
 - Two incompatible `ggen.toml` schemas exist by raw-text pre-parse; no drift guard.
-- `just sync` / `just sync-dry` recipes are broken — use `ggen sync run` directly.
-- `wizard`/`sigma`/`inverse_sync` were removed from the default path.
+- `sigma` and `inverse_sync` were removed; `wizard` is registered ungated (`crates/ggen-cli/src/cmds/mod.rs`).
 - Requires a pinned nightly toolchain; generated/manual merge targets require their markers intact.
 
 ## Documentation

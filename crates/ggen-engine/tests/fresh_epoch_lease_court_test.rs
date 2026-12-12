@@ -158,11 +158,10 @@ fn nominal_fresh_receipt_admits() {
     // Second UNCHANGED sync (fresh generation 2, byte-identical render):
     // the lease gate passes (2 > 1) and the unchanged-content skip admits —
     // a nominal re-run is never refused. (Integration lane I1: the baseline
-    // bump law is `prev+1` on an actual write — the landed
-    // `fresh_lease_write_test` pins it, including gen-3 first writes
-    // recording 1 — so an unchanged skip admits but does not move the
-    // baseline; the original "baseline follows the admitted run" assertion
-    // contradicted that pinned law and never passed.)
+    // moves only on an actual write, by the W61 slot law
+    // `max(prev+1, receipt_generation, receipt-log floor)` — pinned in
+    // `fresh_lease_write_test`, where a gen-3 first write records 3 — so an
+    // unchanged skip admits but does not move the baseline.)
     let out2 = plan_write(
         root,
         "gen/alpha.rs",

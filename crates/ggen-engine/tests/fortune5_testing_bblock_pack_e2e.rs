@@ -49,6 +49,8 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "common_python.rs"]
+mod common_python;
 mod support;
 
 use std::path::{Path, PathBuf};
@@ -355,6 +357,9 @@ fn generated_suite_scripts_are_syntactically_valid_bash() {
 /// real subprocess-boundary crossing (success + nonzero-exit cases).
 #[test]
 fn generated_verifier_self_test_actually_passes_as_a_real_subprocess() {
+    if !common_python::require_python3() {
+        return;
+    }
     let (_dir, project) = scaffold_consumer();
     let _ = CliHarness::from_path(ggen_bin())
         .args(["sync", "run"])

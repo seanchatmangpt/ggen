@@ -16,6 +16,28 @@ use std::process::Command;
 // For chicago-tdd-tools testcontainers, see marketplace_nextjs_ontology_e2e.rs
 use testcontainers::{core::WaitFor, runners::SyncRunner, GenericImage, ImageExt};
 
+/// True when the docker daemon answers `docker ps` (same probe as
+/// `tests/common/mod.rs::docker_available`, inlined because this file is a standalone target).
+fn docker_available() -> bool {
+    Command::new("docker")
+        .args(["ps", "--format", "{{.ID}}"])
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
+/// Gate: true when docker is usable. Otherwise LOUD_SKIP, or panic when
+/// `GGEN_REQUIRE_DOCKER=1`.
+fn require_docker() -> bool {
+    if docker_available() {
+        return true;
+    }
+    if std::env::var("GGEN_REQUIRE_DOCKER").is_ok_and(|v| v == "1") {
+        panic!("BLOCKED:DOCKER_ABSENT: docker daemon unavailable and GGEN_REQUIRE_DOCKER=1");
+    }
+    eprintln!("LOUD_SKIP[3]: docker daemon unavailable (prerequisite: docker)");
+    false
+}
+
 /// Configuration constants
 const RUST_IMAGE: &str = "rust";
 const RUST_TAG: &str = "1.83-slim-bookworm";
@@ -24,6 +46,9 @@ const GGEN_REPO: &str = "https://github.com/seanchatmangpt/ggen.git";
 #[test]
 #[ignore = "requires Docker and takes ~10 minutes: builds ggen from source inside a Rust-toolchain container, then exercises the marketplace+git-hooks workflow (see file header); run via `cargo test --test testcontainer_marketplace_git_hooks -- --ignored`"]
 fn test_marketplace_project_with_git_hooks() {
+    if !require_docker() {
+        return;
+    }
     println!("🐳 Starting testcontainer integration test...");
 
     // Step 1: Create Rust container
@@ -265,8 +290,11 @@ fn test_marketplace_project_with_git_hooks() {
 }
 
 #[test]
-#[ignore = "test_container_basic_setup requires Docker (GenericImage::start + `docker exec`); same category as this file's other Docker-gated test (see the reason at line 25)"]
+#[ignore = "test_container_basic_setup requires a running Docker daemon; LOUD_SKIP[3] when absent, GGEN_REQUIRE_DOCKER=1 to fail"]
 fn test_container_basic_setup() {
+    if !require_docker() {
+        return;
+    }
     println!("🐳 Testing basic container setup...");
 
     let image = GenericImage::new(RUST_IMAGE, RUST_TAG);
@@ -289,21 +317,16 @@ fn test_container_basic_setup() {
 
 #[test]
 fn test_docker_available() {
-    let output = Command::new("docker").arg("--version").output();
-
-    match output {
-        Ok(out) => {
-            println!(
-                "Docker version: {}",
-                String::from_utf8_lossy(&out.stdout).trim()
-            );
-            assert!(out.status.success(), "Docker command failed");
-        }
-        Err(e) => {
-            panic!(
-                "Docker not available: {}. Please install Docker to run these tests.",
-                e
-            );
-        }
+    if !require_docker() {
+        return;
     }
+    let out = Command::new("docker")
+        .arg("--version")
+        .output()
+        .expect("docker --version failed to spawn although daemon probe succeeded");
+    println!(
+        "Docker version: {}",
+        String::from_utf8_lossy(&out.stdout).trim()
+    );
+    assert!(out.status.success(), "Docker command failed");
 }

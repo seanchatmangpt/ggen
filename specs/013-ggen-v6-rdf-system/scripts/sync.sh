@@ -67,11 +67,15 @@ PYEOF
         TRIPLE_COUNT="${BASH_REMATCH[1]}"
         echo -e "${GREEN}✓ TTL files valid ($TRIPLE_COUNT triples)${NC}"
     elif [[ "$TTL_VALID" =~ ^SKIP: ]]; then
-        echo -e "${YELLOW}⚠ Skipping TTL validation (rdflib not installed)${NC}"
+        echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite python3 module 'rdflib' (pip install rdflib); TTL validation did not run${NC}" >&2
+        exit 3
     else
         echo -e "${RED}❌ TTL parsing error: ${TTL_VALID#ERROR:}${NC}"
         exit 1
     fi
+else
+    echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite python3 (install python3); TTL validation did not run${NC}" >&2
+    exit 3
 fi
 
 if [[ ! -d "templates" ]]; then

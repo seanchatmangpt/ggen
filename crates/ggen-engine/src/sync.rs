@@ -1,4 +1,4 @@
-//! The five-stage sync pipeline: Resolve → Enrich → Extract → Render → Write.
+//! The five-stage sync pipeline: Load → Extract → Validate → Generate → Emit.
 //!
 //! [`sync`] loads `ggen.toml` and the ontology (Resolve), runs every
 //! template `construct:` query once and inserts the produced triples
@@ -1840,7 +1840,9 @@ pub fn sync(root: &Path, opts: SyncOptions) -> Result<SyncReport> {
     }
     // Then compare against each target artifact's persisted lease baseline:
     // a run whose generation is not strictly fresher than a target's
-    // baseline is a replayed/stale epoch and is refused HERE — with the
+    // baseline (`lease_baseline_for` = max(slot, receipt-log floor), V2611-3748;
+    // it re-reads the log per target, not memoized) is a replayed/stale epoch
+    // and is refused HERE — with the
     // portable `REFUSED_STALE_LEASE` envelope — before any rendered output
     // lands on disk, not just by the per-write gate with a bare error.
     for pw in &pending {
@@ -2280,6 +2282,83 @@ fn resolve_gate_entries(root: &Path, gates: &[PathBuf]) -> Result<Vec<(String, P
     Ok(resolved)
 }
 
+/// Match one path component against a `*`/`?` pattern (row DP, no recursion).
+fn match_component(pat: &[char], text: &[char]) -> bool {
+    let n = text.len();
+    let mut cur = vec![false; n + 1];
+    cur[0] = true;
+    let mut next = vec![false; n + 1];
+    for &p in pat {
+        next.fill(false);
+        if p == '*' {
+            next[0] = cur[0];
+            for j in 1..=n {
+                next[j] = cur[j] || next[j - 1];
+            }
+        } else {
+            for j in 0..n {
+                next[j + 1] = cur[j] && (p == '?' || p == text[j]);
+            }
+        }
+        std::mem::swap(&mut cur, &mut next);
+    }
+    cur[n]
+}
+
+/// Component-wise match: equal segment counts, each pair via
+/// [`match_component`]. Iterative; stack use is independent of segment count.
+fn match_components(pat: &[&str], text: &[&str]) -> bool {
+    pat.len() == text.len()
+        && pat.iter().zip(text).all(|(p, t)| {
+            let pc: Vec<char> = p.chars().collect();
+            let tc: Vec<char> = t.chars().collect();
+            match_component(&pc, &tc)
+        })
+}
+
+#[cfg(test)]
+mod glob_component_tests {
+    use super::{match_component, match_components};
+
+    fn oracle(p: &[char], t: &[char]) -> bool {
+        match p.first() {
+            None => t.is_empty(),
+            Some('*') => oracle(&p[1..], t) || (!t.is_empty() && oracle(p, &t[1..])),
+            Some('?') => !t.is_empty() && oracle(&p[1..], &t[1..]),
+            Some(&c) => !t.is_empty() && t[0] == c && oracle(&p[1..], &t[1..]),
+        }
+    }
+
+    #[test]
+    fn match_component_agrees_with_recursive_oracle() {
+        let alpha_p = ['a', 'b', '*', '?'];
+        let alpha_t = ['a', 'b', 'é'];
+        let mut s: u64 = 0x00C0_FFEE;
+        let mut next = move || {
+            s = s
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (s >> 33) as usize
+        };
+        for _ in 0..20_000 {
+            let pl = next() % 8;
+            let tl = next() % 9;
+            let p: Vec<char> = (0..pl).map(|_| alpha_p[next() % 4]).collect();
+            let t: Vec<char> = (0..tl).map(|_| alpha_t[next() % 3]).collect();
+            assert_eq!(match_component(&p, &t), oracle(&p, &t), "p={p:?} t={t:?}");
+        }
+    }
+
+    #[test]
+    fn match_components_deep_paths_do_not_overflow() {
+        let pat: Vec<&str> = vec!["*"; 200_000];
+        let mut text = pat.clone();
+        assert!(match_components(&pat, &text));
+        text.pop();
+        assert!(!match_components(&pat, &text));
+    }
+}
+
 /// Sorted root-relative file paths under `root` matching a `*`/`?` glob.
 /// `*` matches any run of characters within one path component (it never
 /// crosses `/`); `?` matches exactly one character. The whole tree under
@@ -2313,31 +2392,6 @@ fn expand_gate_glob(root: &Path, pattern: &str) -> Result<Vec<String>> {
             }
         }
         Ok(())
-    }
-
-    fn match_component(pat: &[char], text: &[char]) -> bool {
-        match (pat.first(), text.first()) {
-            (None, None) => true,
-            (Some('*'), _) => {
-                // Greedy-with-backtrack: '*' absorbs 0..=n chars of this component.
-                (0..=text.len()).any(|skip| match_component(&pat[1..], &text[skip..]))
-            }
-            (Some('?'), Some(_)) => match_component(&pat[1..], &text[1..]),
-            (Some(p), Some(t)) if p == t => match_component(&pat[1..], &text[1..]),
-            _ => false,
-        }
-    }
-
-    fn match_components(pat: &[&str], text: &[&str]) -> bool {
-        match (pat.first(), text.first()) {
-            (None, None) => true,
-            (None, Some(_)) | (Some(_), None) => false,
-            (Some(p), Some(t)) => {
-                let pc: Vec<char> = p.chars().collect();
-                let tc: Vec<char> = t.chars().collect();
-                match_component(&pc, &tc) && match_components(&pat[1..], &text[1..])
-            }
-        }
     }
 
     let pat_parts: Vec<&str> = pattern

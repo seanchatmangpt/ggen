@@ -15,8 +15,10 @@
 #                   actually execute every claim's `falsifier` command as a real subprocess
 #                   — a claim recorded as standing=ALIVE ("falsifier ran and passed", per
 #                   docs/aps/claims.toml's own header) whose falsifier fails when re-run
-#                   right now is a hard error, not a silently-trusted TOML label. Override
-#                   the per-falsifier timeout (seconds) with GUARD_FALSIFIER_TIMEOUT_SECS.
+#                   right now is a hard error, not a silently-trusted TOML label. Bounded:
+#                   GUARD_FALSIFIER_TIMEOUT_SECS (default 20) per falsifier and
+#                   GUARD_TOTAL_BUDGET_SECS (default 45) overall; the process tree is killed
+#                   on timeout and an incomplete ALIVE claim exits 1 with a BLOCKED line.
 #
 # Vocabulary (this repo's no-overclaiming floor): ALIVE | PARTIAL | BLOCKED | UNVERIFIED.
 set -euo pipefail
@@ -97,7 +99,10 @@ if mode != "--schema-only" and mode != "schema-only":
     # something actually re-runs it. BLOCKED/PARTIAL/UNVERIFIED claims make
     # no passing assertion, so their falsifier is still executed (for real,
     # visible signal) but its outcome does not gate the guard.
-    timeout_s = int(os.environ.get("GUARD_FALSIFIER_TIMEOUT_SECS", "900"))
+    import signal, time
+    timeout_s = int(os.environ.get("GUARD_FALSIFIER_TIMEOUT_SECS", "20"))
+    budget_s = int(os.environ.get("GUARD_TOTAL_BUDGET_SECS", "45"))
+    deadline = time.monotonic() + budget_s
     for c in claims:
         cid = c.get("id", "?")
         falsifier = c.get("falsifier")
@@ -105,26 +110,36 @@ if mode != "--schema-only" and mode != "schema-only":
             continue  # missing-field case already reported as a schema error above
         st = c.get("standing")
         rc = None
-        try:
-            proc = subprocess.run(
-                falsifier,
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-            )
-            rc = proc.returncode
-        except subprocess.TimeoutExpired:
-            rc = None
-        except OSError as exc:
-            print(f"WARN: {cid}: falsifier could not be launched: {exc}")
+        reason = ""
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            reason = f"total budget {budget_s}s exhausted before launch"
+        else:
+            limit = max(1, min(timeout_s, int(remaining)))
+            # Own session so a timeout kills the whole process tree (cargo and
+            # children), and stdin/pipes cannot keep the guard blocked.
+            try:
+                proc = subprocess.Popen(
+                    falsifier, shell=True, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    text=True, start_new_session=True,
+                )
+                try:
+                    proc.communicate(timeout=limit)
+                    rc = proc.returncode
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.communicate()
+                    reason = f"timeout after {limit}s"
+            except OSError as exc:
+                reason = f"launch failure: {exc}"
 
         if rc is None:
-            msg = f"{cid}: falsifier did not complete (timeout after {timeout_s}s or launch failure) — `{falsifier}`"
+            msg = f"{cid}: falsifier did not complete ({reason}) — `{falsifier}`"
             if st == "ALIVE":
-                errors.append(f"{msg} — cannot certify standing=ALIVE without a completed run")
+                errors.append(f"BLOCKED: {msg} — cannot certify standing=ALIVE without a completed run")
             else:
-                print(f"WARN: {msg}")
+                print(f"WARN: BLOCKED: {msg}")
             continue
 
         print(f"RAN: {cid}: falsifier exit={rc} (standing={st})")

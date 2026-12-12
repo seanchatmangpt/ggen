@@ -1,0 +1,760 @@
+@prefix compat: <https://wasm4pm-compat.rs/ontology#> .
+@prefix zod:    <https://wasm4pm-compat.rs/zod#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# Zod Schema Metadata Ontology
+
+zod:hasField a rdf:Property ;
+    rdfs:label "hasField" ;
+    rdfs:comment "Links a schema to one of its fields." .
+
+zod:fieldName a rdf:Property ;
+    rdfs:label "fieldName" ;
+    rdfs:range xsd:string .
+
+zod:fieldType a rdf:Property ;
+    rdfs:label "fieldType" ;
+    rdfs:range xsd:string .
+
+zod:isOptional a rdf:Property ;
+    rdfs:label "isOptional" ;
+    rdfs:range xsd:boolean .
+
+zod:isArray a rdf:Property ;
+    rdfs:label "isArray" ;
+    rdfs:range xsd:boolean .
+
+zod:isDefaulted a rdf:Property ;
+    rdfs:label "isDefaulted" ;
+    rdfs:comment "Rust serde(default) field: the JSON key may be absent; zod renders .default([]) (array fields only) so the parsed output type stays defined." ;
+    rdfs:range xsd:boolean .
+
+# --- Helper definitions for inner types ---
+
+zod:Event compat:rustType "Event" .
+zod:Trace compat:rustType "Trace" .
+zod:OcelEvent compat:rustType "OcelEvent" .
+zod:OcelObject compat:rustType "OcelObject" .
+zod:OcelType compat:rustType "OcelType" .
+zod:OcelTypeAttribute compat:rustType "OcelTypeAttribute" .
+zod:OcelEventAttribute compat:rustType "OcelEventAttribute" .
+zod:OcelRelationship compat:rustType "OcelRelationship" .
+zod:OcelObjectAttribute compat:rustType "OcelObjectAttribute" .
+zod:OcelAttributeValue compat:rustType "OcelAttributeValue" .
+zod:ObjectTypeCardinality compat:rustType "ObjectTypeCardinality" .
+zod:Place compat:rustType "Place" .
+zod:Transition compat:rustType "Transition" .
+zod:Arc compat:rustType "Arc" .
+zod:DFG compat:rustType "DFG" .
+zod:DFGNode compat:rustType "DFGNode" .
+zod:DFGEdge compat:rustType "DFGEdge" .
+zod:DeclareModel compat:rustType "DeclareModel" .
+zod:DeclareConstraint compat:rustType "DeclareConstraint" .
+zod:TokenReplayResult compat:rustType "TokenReplayResult" .
+zod:ConformanceResult compat:rustType "ConformanceResult" .
+zod:Receipt compat:rustType "Receipt" .
+zod:ConformanceVerdict compat:rustType "ConformanceVerdict" .
+
+# BPMN
+zod:BpmnProcess compat:rustType "BpmnProcess" .
+zod:BpmnNode compat:rustType "BpmnNode" .
+zod:BpmnEdge compat:rustType "BpmnEdge" .
+zod:BpmnLane compat:rustType "BpmnLane" .
+
+# POWL
+zod:Powl compat:rustType "Powl" .
+zod:PowlNode compat:rustType "PowlNode" .
+zod:OrderEdge compat:rustType "OrderEdge" .
+zod:ChoiceGraphEdge compat:rustType "ChoiceGraphEdge" .
+
+# Process Tree
+zod:ProcessTree compat:rustType "ProcessTree" .
+zod:ProcessTreeNode compat:rustType "ProcessTreeNode" .
+
+# XES
+zod:XesLog compat:rustType "XesLog" .
+zod:XesTrace compat:rustType "XesTrace" .
+zod:XesEvent compat:rustType "XesEvent" .
+zod:XesExtension compat:rustType "XesExtension" .
+
+# Evidence
+zod:Evidence compat:rustType "Evidence" .
+
+# EvidenceState — the 7 lifecycle states (src/state.rs:216-254).
+# Enum values are carried as fieldName rows; zod:isEnum selects z.enum rendering.
+zod:EvidenceState compat:rustType "EvidenceState" ;
+                  zod:isEnum true ;
+                  zod:hasField [ zod:fieldName "Raw" ] ;
+                  zod:hasField [ zod:fieldName "Parsed" ] ;
+                  zod:hasField [ zod:fieldName "Admitted" ] ;
+                  zod:hasField [ zod:fieldName "Refused" ] ;
+                  zod:hasField [ zod:fieldName "Projected" ] ;
+                  zod:hasField [ zod:fieldName "Exportable" ] ;
+                  zod:hasField [ zod:fieldName "Receipted" ] .
+
+# Loss
+zod:LossReport compat:rustType "LossReport" .
+zod:NamedLoss compat:rustType "NamedLoss" .
+zod:LossChain compat:rustType "LossChain" .
+
+# Diagnostic
+zod:CompatDiagnostic compat:rustType "CompatDiagnostic" .
+
+# --- Field Assignments ---
+
+# Evidence
+zod:Evidence zod:hasField [ zod:fieldName "inner" ; zod:fieldType "any" ] ;
+             zod:hasField [ zod:fieldName "state" ; zod:fieldType "EvidenceState" ] ;
+             zod:hasField [ zod:fieldName "witness" ; zod:fieldType "string" ] .
+
+# BPMN
+zod:BpmnProcess zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "BpmnNode" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "edges" ; zod:fieldType "BpmnEdge" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "lanes" ; zod:fieldType "BpmnLane" ; zod:isArray true ] .
+
+zod:BpmnNode zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ; zod:isOptional true ] ;
+             zod:hasField [ zod:fieldName "kind" ; zod:fieldType "string" ] .
+
+zod:BpmnEdge zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "source" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "target" ; zod:fieldType "string" ] .
+
+zod:BpmnLane zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "string" ; zod:isArray true ] .
+
+# POWL
+zod:Powl zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "PowlNode" ; zod:isArray true ] ;
+         zod:hasField [ zod:fieldName "edges" ; zod:fieldType "OrderEdge" ; zod:isArray true ] ;
+         zod:hasField [ zod:fieldName "root" ; zod:fieldType "number" ; zod:isOptional true ] .
+
+zod:PowlNode zod:hasField [ zod:fieldName "id" ; zod:fieldType "number" ] ;
+             zod:hasField [ zod:fieldName "kind" ; zod:fieldType "string" ] .
+
+zod:OrderEdge zod:hasField [ zod:fieldName "from" ; zod:fieldType "number" ] ;
+              zod:hasField [ zod:fieldName "to" ; zod:fieldType "number" ] .
+
+# Process Tree
+zod:ProcessTree zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "ProcessTreeNode" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "root" ; zod:fieldType "number" ; zod:isOptional true ] .
+
+zod:ProcessTreeNode zod:hasField [ zod:fieldName "kind" ; zod:fieldType "string" ] ;
+                    zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ; zod:isOptional true ] ;
+                    zod:hasField [ zod:fieldName "children" ; zod:fieldType "number" ; zod:isArray true ; zod:isOptional true ] .
+
+# XES
+zod:XesLog zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+           zod:hasField [ zod:fieldName "extensions" ; zod:fieldType "XesExtension" ; zod:isArray true ] ;
+           zod:hasField [ zod:fieldName "traces" ; zod:fieldType "XesTrace" ; zod:isArray true ] .
+
+zod:XesTrace zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "events" ; zod:fieldType "XesEvent" ; zod:isArray true ] .
+
+zod:XesEvent zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "Record<string, string>" ] .
+
+zod:XesExtension zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+                 zod:hasField [ zod:fieldName "prefix" ; zod:fieldType "string" ] ;
+                 zod:hasField [ zod:fieldName "uri" ; zod:fieldType "string" ] .
+
+# Event
+zod:Event zod:hasField [ zod:fieldName "activity" ; zod:fieldType "string" ] ;
+          zod:hasField [ zod:fieldName "timestamp_ns" ; zod:fieldType "number" ; zod:isOptional true ] ;
+          zod:hasField [ zod:fieldName "resource" ; zod:fieldType "string" ; zod:isOptional true ] ;
+          zod:hasField [ zod:fieldName "lifecycle" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:Trace zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+          zod:hasField [ zod:fieldName "events" ; zod:fieldType "Event" ; zod:isArray true ] .
+
+# EventLog mirrors src/event_log.rs:160-169 serde surface: attributes is
+# Vec<Attribute{key,value,own_attributes}> (not a string record); the four
+# trailing fields are Option<Vec<..>> -> optional arrays. rustType declared here
+# (identical triple also lives in wasm4pm-compat.ttl — DISTINCT-safe under the
+# full-manifest merge) so the standalone ggen_zod.toml manifest binds the block.
+compat:EventLog compat:rustType "EventLog" ;
+                zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "Attribute" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "traces" ; zod:fieldType "Trace" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "extensions" ; zod:fieldType "EventLogExtension" ; zod:isArray true ; zod:isOptional true ] ;
+                zod:hasField [ zod:fieldName "classifiers" ; zod:fieldType "EventLogClassifier" ; zod:isArray true ; zod:isOptional true ] ;
+                zod:hasField [ zod:fieldName "global_trace_attrs" ; zod:fieldType "Attribute" ; zod:isArray true ; zod:isOptional true ] ;
+                zod:hasField [ zod:fieldName "global_event_attrs" ; zod:fieldType "Attribute" ; zod:isArray true ; zod:isOptional true ] .
+
+# OCEL — models the OCEL v2 SERDE WIRE SHAPE (src/ocel.rs:32-113 serde renames).
+# Wire keys are camelCase as serialized: eventTypes/objectTypes, "type",
+# objectId; time is the serde wire form: RFC3339 string
+# (chrono DateTime<FixedOffset> serializes to_rfc3339).
+zod:OcelEvent zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+              zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] ;
+              zod:hasField [ zod:fieldName "time" ; zod:fieldType "string" ] ;
+              zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OcelEventAttribute" ; zod:isArray true ; zod:isDefaulted true ] ;
+              zod:hasField [ zod:fieldName "relationships" ; zod:fieldType "OcelRelationship" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OcelObject zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+               zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] ;
+               zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OcelObjectAttribute" ; zod:isArray true ; zod:isDefaulted true ] ;
+               zod:hasField [ zod:fieldName "relationships" ; zod:fieldType "OcelRelationship" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OcelType zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+             zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OcelTypeAttribute" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OcelTypeAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+                      zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] .
+
+zod:OcelEventAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+                       zod:hasField [ zod:fieldName "value" ; zod:fieldType "OcelAttributeValue" ] .
+
+zod:OcelObjectAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+                        zod:hasField [ zod:fieldName "value" ; zod:fieldType "OcelAttributeValue" ] ;
+                        zod:hasField [ zod:fieldName "time" ; zod:fieldType "string" ] .
+
+zod:OcelRelationship zod:hasField [ zod:fieldName "objectId" ; zod:fieldType "string" ] ;
+                     zod:hasField [ zod:fieldName "qualifier" ; zod:fieldType "string" ] .
+
+# OCELAttributeValue — serde untagged enum (src/ocel.rs:512-524):
+# Integer(i64)|Float(f64)|Boolean(bool)|Time(RFC3339 string)|String|Null.
+# Zod union of the wire primitives; members are union arms (fieldName only,
+# no fieldType), rendered by the template's isUnion branch.
+zod:OcelAttributeValue compat:rustType "OcelAttributeValue" ;
+                       zod:isUnion true ;
+                       zod:hasField [ zod:fieldName "boolean" ] ;
+                       zod:hasField [ zod:fieldName "null" ] ;
+                       zod:hasField [ zod:fieldName "number" ] ;
+                       zod:hasField [ zod:fieldName "string" ] .
+
+# rustType declared here (also declared in wasm4pm-compat.ttl:966 — identical
+# triple, DISTINCT-safe under the full-manifest merge) so the standalone
+# ggen_zod.toml manifest (zod-types.ttl only) still binds the OcelLog block.
+compat:OcelLog compat:rustType "OcelLog" ;
+                zod:hasField [ zod:fieldName "eventTypes" ; zod:fieldType "OcelType" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "objectTypes" ; zod:fieldType "OcelType" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "events" ; zod:fieldType "OcelEvent" ; zod:isArray true ; zod:isDefaulted true ] ;
+                zod:hasField [ zod:fieldName "objects" ; zod:fieldType "OcelObject" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:ObjectTypeCardinality zod:hasField [ zod:fieldName "object_type" ; zod:fieldType "string" ] ;
+                          zod:hasField [ zod:fieldName "min_occurrence" ; zod:fieldType "number" ] ;
+                          zod:hasField [ zod:fieldName "max_occurrence" ; zod:fieldType "number" ; zod:isOptional true ] .
+
+# Petri Net
+# rustType declared here (also in wasm4pm-compat.ttl:982 — DISTINCT-safe under
+# the full-manifest merge) so the standalone ggen_zod.toml manifest binds the block.
+compat:PetriNet compat:rustType "PetriNet" ;
+                zod:hasField [ zod:fieldName "places" ; zod:fieldType "Place" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "transitions" ; zod:fieldType "Transition" ; zod:isArray true ] ;
+                zod:hasField [ zod:fieldName "arcs" ; zod:fieldType "Arc" ; zod:isArray true ] .
+
+zod:Place zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+          zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:Transition zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+               zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:Arc zod:hasField [ zod:fieldName "from" ; zod:fieldType "string" ] ;
+        zod:hasField [ zod:fieldName "to" ; zod:fieldType "string" ] ;
+        zod:hasField [ zod:fieldName "weight" ; zod:fieldType "number" ; zod:isOptional true ] .
+
+# DFG
+zod:DFG zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "DFGNode" ; zod:isArray true ] ;
+        zod:hasField [ zod:fieldName "edges" ; zod:fieldType "DFGEdge" ; zod:isArray true ] .
+
+zod:DFGNode zod:hasField [ zod:fieldName "activity" ; zod:fieldType "string" ] ;
+            zod:hasField [ zod:fieldName "frequency" ; zod:fieldType "number" ] .
+
+zod:DFGEdge zod:hasField [ zod:fieldName "source" ; zod:fieldType "string" ] ;
+            zod:hasField [ zod:fieldName "target" ; zod:fieldType "string" ] ;
+            zod:hasField [ zod:fieldName "frequency" ; zod:fieldType "number" ] .
+
+# Declare
+zod:DeclareModel zod:hasField [ zod:fieldName "constraints" ; zod:fieldType "DeclareConstraint" ; zod:isArray true ] .
+
+zod:DeclareConstraint zod:hasField [ zod:fieldName "constraint_type" ; zod:fieldType "string" ] ;
+                      zod:hasField [ zod:fieldName "activities" ; zod:fieldType "string" ; zod:isArray true ] .
+
+# Analytics
+zod:TokenReplayResult zod:hasField [ zod:fieldName "fitness" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "produced_tokens" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "consumed_tokens" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "missing_tokens" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "remaining_tokens" ; zod:fieldType "number" ] .
+
+zod:ConformanceResult zod:hasField [ zod:fieldName "fitness" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "precision" ; zod:fieldType "number" ; zod:isOptional true ] ;
+                      zod:hasField [ zod:fieldName "total_traces" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "fitting_traces" ; zod:fieldType "number" ] ;
+                      zod:hasField [ zod:fieldName "deviating_traces" ; zod:fieldType "number" ] .
+
+# Governance — Receipt mirrors src/receipt.rs:1530-1545 serde surface exactly:
+# model_id/final_hash_chain are [u8;32], authority_signature is [u8;64] with
+# signature_serde (JSON arrays of numbers), timestamp_epoch is u64; verdict is
+# the ConformanceVerdict enum {PerfectAlignment, FitnessDeficit,
+# DeadlockEncountered}.
+zod:Receipt zod:hasField [ zod:fieldName "model_id" ; zod:fieldType "number" ; zod:isArray true ] ;
+            zod:hasField [ zod:fieldName "final_hash_chain" ; zod:fieldType "number" ; zod:isArray true ] ;
+            zod:hasField [ zod:fieldName "authority_signature" ; zod:fieldType "number" ; zod:isArray true ] ;
+            zod:hasField [ zod:fieldName "timestamp_epoch" ; zod:fieldType "number" ] ;
+            zod:hasField [ zod:fieldName "verdict" ; zod:fieldType "ConformanceVerdict" ] .
+
+zod:ConformanceVerdict compat:rustType "ConformanceVerdict" ;
+    zod:isEnum true ;
+    zod:hasField [ zod:fieldName "PerfectAlignment" ] ;
+    zod:hasField [ zod:fieldName "FitnessDeficit" ] ;
+    zod:hasField [ zod:fieldName "DeadlockEncountered" ] .
+
+# Loss
+zod:LossReport zod:hasField [ zod:fieldName "projection" ; zod:fieldType "string" ] ;
+               zod:hasField [ zod:fieldName "policy" ; zod:fieldType "string" ] ;
+               zod:hasField [ zod:fieldName "lost" ; zod:fieldType "any" ] .
+
+zod:NamedLoss zod:hasField [ zod:fieldName "projection" ; zod:fieldType "string" ] ;
+              zod:hasField [ zod:fieldName "category" ; zod:fieldType "string" ] .
+
+zod:LossChain zod:hasField [ zod:fieldName "steps" ; zod:fieldType "NamedLoss" ; zod:isArray true ] .
+
+# Diagnostic
+zod:CompatDiagnostic zod:hasField [ zod:fieldName "variant" ; zod:fieldType "string" ] ;
+                     zod:hasField [ zod:fieldName "severity" ; zod:fieldType "string" ] ;
+                     zod:hasField [ zod:fieldName "message" ; zod:fieldType "string" ] .
+
+# --- source_missing closure (generated by scripts/close-source-missing-types.py) ---
+
+zod:ArcDirection compat:rustType "ArcDirection" .
+zod:AssertionRef compat:rustType "AssertionRef" .
+zod:Attribute compat:rustType "Attribute" .
+zod:Attribute zod:hasField [ zod:fieldName "key" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "value" ; zod:fieldType "AttributeValue" ] ;
+    zod:hasField [ zod:fieldName "own_attributes" ; zod:fieldType "Attribute" ; zod:isOptional true ; zod:isArray true ] .
+
+zod:AttributeValue compat:rustType "AttributeValue" .
+zod:AuthorizationEnvelope compat:rustType "AuthorizationEnvelope" .
+zod:AuthorizationEnvelope zod:hasField [ zod:fieldName "authorization_id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "subject" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "domain_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "model_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "proof_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "allowed_nodes" ; zod:fieldType "PowlNodeId" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "challenge_nonce" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "issued_unix_ms" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "expires_unix_ms" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "single_use" ; zod:fieldType "boolean" ] .
+
+zod:Blake3Hash compat:rustType "Blake3Hash" .
+zod:Capability compat:rustType "Capability" .
+zod:CapabilityObservation compat:rustType "CapabilityObservation" .
+zod:CapabilityObservation zod:hasField [ zod:fieldName "capability" ; zod:fieldType "Capability" ] ;
+    zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "owner" ; zod:fieldType "CapabilityOwner" ] ;
+    zod:hasField [ zod:fieldName "state" ; zod:fieldType "CapabilityState" ] ;
+    zod:hasField [ zod:fieldName "required_feature" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "reason" ; zod:fieldType "string" ] .
+
+zod:CapabilityOwner compat:rustType "CapabilityOwner" .
+zod:CapabilityState compat:rustType "CapabilityState" .
+zod:CausalBinding compat:rustType "CausalBinding" .
+zod:CausalBinding zod:hasField [ zod:fieldName "source_tasks" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "target_tasks" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:CausalNetRefusal compat:rustType "CausalNetRefusal" .
+zod:CertificateClaim compat:rustType "CertificateClaim" .
+zod:CertifiedPowl compat:rustType "CertifiedPowl" .
+zod:CertifiedPowl zod:hasField [ zod:fieldName "schema" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "version" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "subject" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "domain_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "model_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "proof_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "claim" ; zod:fieldType "CertificateClaim" ] ;
+    zod:hasField [ zod:fieldName "bounds" ; zod:fieldType "VerificationBounds" ] ;
+    zod:hasField [ zod:fieldName "model" ; zod:fieldType "Powl" ] ;
+    zod:hasField [ zod:fieldName "proof" ; zod:fieldType "ProofTerm" ] .
+
+zod:ChoiceGraph compat:rustType "ChoiceGraph" .
+zod:ChoiceGraphError compat:rustType "ChoiceGraphError" .
+zod:ChoiceGraphNode compat:rustType "ChoiceGraphNode" .
+zod:CommutationWitness compat:rustType "CommutationWitness" .
+zod:CommutationWitness zod:hasField [ zod:fieldName "left" ; zod:fieldType "PowlNodeId" ] ;
+    zod:hasField [ zod:fieldName "right" ; zod:fieldType "PowlNodeId" ] .
+
+zod:CompareOp compat:rustType "CompareOp" .
+zod:ComplexModel compat:rustType "ComplexModel" .
+zod:ComplexModel zod:hasField [ zod:fieldName "nodes" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:CycleWitness compat:rustType "CycleWitness" .
+zod:DenseError compat:rustType "DenseError" .
+zod:DenseIndex compat:rustType "DenseIndex" .
+zod:DerivedPredicate compat:rustType "DerivedPredicate" .
+zod:DerivedPredicate zod:hasField [ zod:fieldName "head" ; zod:fieldType "Pddl8Atom" ] ;
+    zod:hasField [ zod:fieldName "body" ; zod:fieldType "PddlCondition" ] .
+
+zod:DfCmAxis compat:rustType "DfCmAxis" .
+zod:DfCmAxis zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "description" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "variants" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:DfCmCell compat:rustType "DfCmCell" .
+zod:DfCmCell zod:hasField [ zod:fieldName "coords" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "expected_standing" ; zod:fieldType "Standing" ] ;
+    zod:hasField [ zod:fieldName "actual_standing" ; zod:fieldType "Standing" ] ;
+    zod:hasField [ zod:fieldName "fixture" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "is_impossible" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "refusal_reason" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "manufacture_witness" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:DfCmFailure compat:rustType "DfCmFailure" .
+zod:DfCmFailure zod:hasField [ zod:fieldName "coords" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "expected" ; zod:fieldType "Standing" ] ;
+    zod:hasField [ zod:fieldName "actual" ; zod:fieldType "Standing" ] ;
+    zod:hasField [ zod:fieldName "reason" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:DfCmMatrix compat:rustType "DfCmMatrix" .
+zod:DfCmMatrix zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "axes" ; zod:fieldType "DfCmAxis" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "cells" ; zod:fieldType "DfCmCell" ; zod:isArray true ] .
+
+zod:DfCmReport compat:rustType "DfCmReport" .
+zod:DfCmReport zod:hasField [ zod:fieldName "matrix_name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "total" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "evaluated" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "passing" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "coverage" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "pass_rate" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "failures" ; zod:fieldType "DfCmFailure" ; zod:isArray true ] .
+
+zod:DiagnosticCatalogEntry compat:rustType "DiagnosticCatalogEntry" .
+zod:DiagnosticCatalogEntry zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "severity" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "message" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "repair" ; zod:fieldType "string" ] .
+
+zod:DiagnosticPayload compat:rustType "DiagnosticPayload" .
+zod:DiagnosticPayload zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "message" ; zod:fieldType "string" ] .
+
+zod:DoctorCheck compat:rustType "DoctorCheck" .
+zod:DoctorCheck zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "capability" ; zod:fieldType "Capability" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "state" ; zod:fieldType "DoctorCheckState" ] ;
+    zod:hasField [ zod:fieldName "summary" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "detail" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "repair" ; zod:fieldType "RepairAction" ; zod:isOptional true ] .
+
+zod:DoctorCheckState compat:rustType "DoctorCheckState" .
+zod:DoctorProfile compat:rustType "DoctorProfile" .
+zod:DoctorReport compat:rustType "DoctorReport" .
+zod:DoctorReport zod:hasField [ zod:fieldName "schema" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "schema_version" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "crate_name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "crate_version" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "profile" ; zod:fieldType "DoctorProfile" ] ;
+    zod:hasField [ zod:fieldName "standing" ; zod:fieldType "DoctorStanding" ] ;
+    zod:hasField [ zod:fieldName "checks" ; zod:fieldType "DoctorCheck" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "capabilities" ; zod:fieldType "CapabilityObservation" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "repairs" ; zod:fieldType "RepairAction" ; zod:isArray true ] .
+
+zod:DoctorStanding compat:rustType "DoctorStanding" .
+zod:DurationConstraint compat:rustType "DurationConstraint" .
+zod:DurativeAction compat:rustType "DurativeAction" .
+zod:EdgeContract compat:rustType "EdgeContract" .
+zod:EdgeContract zod:hasField [ zod:fieldName "from" ; zod:fieldType "PowlNodeId" ] ;
+    zod:hasField [ zod:fieldName "to" ; zod:fieldType "PowlNodeId" ] .
+
+zod:Error compat:rustType "Error" .
+zod:EventLogClassifier compat:rustType "EventLogClassifier" .
+zod:EventLogClassifier zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "keys" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:EventLogExtension compat:rustType "EventLogExtension" .
+zod:EventLogExtension zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "prefix" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "uri" ; zod:fieldType "string" ] .
+
+zod:EventLogKnowledgeGraph compat:rustType "EventLogKnowledgeGraph" .
+zod:EventLogKnowledgeGraph zod:hasField [ zod:fieldName "triples" ; zod:fieldType "Triple" ; zod:isArray true ] .
+
+zod:ExecutionReceiptShape compat:rustType "ExecutionReceiptShape" .
+zod:ExecutionSelection compat:rustType "ExecutionSelection" .
+zod:FailedTransition compat:rustType "FailedTransition" .
+zod:FailedTransition zod:hasField [ zod:fieldName "transition_id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "missing_places" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:FlatCase compat:rustType "FlatCase" .
+zod:FlatCase zod:hasField [ zod:fieldName "case_id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "trace" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "event_ids" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:FlatIncidenceMatrix compat:rustType "FlatIncidenceMatrix" .
+zod:FlatIncidenceMatrix zod:hasField [ zod:fieldName "data" ; zod:fieldType "number" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "places_count" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "transitions_count" ; zod:fieldType "number" ] .
+
+zod:FlatLog compat:rustType "FlatLog" .
+zod:FlatLog zod:hasField [ zod:fieldName "object_type" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "cases" ; zod:fieldType "FlatCase" ; zod:isArray true ] .
+
+zod:GraphNodeProof compat:rustType "GraphNodeProof" .
+zod:GraphNodeProof zod:hasField [ zod:fieldName "node" ; zod:fieldType "PowlNodeId" ] ;
+    zod:hasField [ zod:fieldName "before" ; zod:fieldType "AssertionRef" ] ;
+    zod:hasField [ zod:fieldName "after" ; zod:fieldType "AssertionRef" ] ;
+    zod:hasField [ zod:fieldName "proof" ; zod:fieldType "ProofTerm" ] .
+
+zod:IngestionKnowledgeBase compat:rustType "IngestionKnowledgeBase" .
+zod:Intent compat:rustType "Intent" .
+zod:LeafNode compat:rustType "LeafNode" .
+zod:LeafNode zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ] .
+
+zod:Metric compat:rustType "Metric" .
+zod:Metric zod:hasField [ zod:fieldName "dir" ; zod:fieldType "MetricDir" ] ;
+    zod:hasField [ zod:fieldName "expr" ; zod:fieldType "MetricExpr" ] .
+
+zod:MetricDir compat:rustType "MetricDir" .
+zod:MetricExpr compat:rustType "MetricExpr" .
+zod:Mode compat:rustType "Mode" .
+zod:NodeKind compat:rustType "NodeKind" .
+zod:NumericEffect compat:rustType "NumericEffect" .
+zod:NumericExpr compat:rustType "NumericExpr" .
+zod:NumericOp compat:rustType "NumericOp" .
+zod:OCEL compat:rustType "OCEL" .
+# OCEL* family — mirrors the SAME serde wire shape as the Ocel* family above
+# (src/ocel.rs:32-113), so the previously-stubbed types render fully and the
+# OCELSchema/OcelLogSchema pair converges. Field names are the serde wire keys:
+# eventTypes/objectTypes, "type", objectId, RFC3339 string times.
+zod:OCEL zod:hasField [ zod:fieldName "eventTypes" ; zod:fieldType "OCELType" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "objectTypes" ; zod:fieldType "OCELType" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "events" ; zod:fieldType "OCELEvent" ; zod:isArray true ; zod:isDefaulted true ] ;
+    zod:hasField [ zod:fieldName "objects" ; zod:fieldType "OCELObject" ; zod:isArray true ; zod:isDefaulted true ] .
+
+# OCELAttributeValue — same serde untagged enum as OcelAttributeValue
+# (src/ocel.rs:512-524): union of number|boolean|string|null.
+zod:OCELAttributeValue compat:rustType "OCELAttributeValue" ;
+    zod:isUnion true ;
+    zod:hasField [ zod:fieldName "boolean" ] ;
+    zod:hasField [ zod:fieldName "null" ] ;
+    zod:hasField [ zod:fieldName "number" ] ;
+    zod:hasField [ zod:fieldName "string" ] .
+
+zod:OCELEvent compat:rustType "OCELEvent" .
+zod:OCELEvent zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "time" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OCELEventAttribute" ; zod:isArray true ; zod:isDefaulted true ] ;
+    zod:hasField [ zod:fieldName "relationships" ; zod:fieldType "OCELRelationship" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OCELEventAttribute compat:rustType "OCELEventAttribute" .
+zod:OCELEventAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "value" ; zod:fieldType "OCELAttributeValue" ] .
+
+zod:OCELObject compat:rustType "OCELObject" .
+zod:OCELObject zod:hasField [ zod:fieldName "id" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OCELObjectAttribute" ; zod:isArray true ; zod:isDefaulted true ] ;
+    zod:hasField [ zod:fieldName "relationships" ; zod:fieldType "OCELRelationship" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OCELObjectAttribute compat:rustType "OCELObjectAttribute" .
+zod:OCELObjectAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "value" ; zod:fieldType "OCELAttributeValue" ] ;
+    zod:hasField [ zod:fieldName "time" ; zod:fieldType "string" ] .
+
+zod:OCELRecord compat:rustType "OCELRecord" .
+zod:OCELRelationship compat:rustType "OCELRelationship" .
+zod:OCELRelationship zod:hasField [ zod:fieldName "objectId" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "qualifier" ; zod:fieldType "string" ] .
+
+zod:OCELType compat:rustType "OCELType" .
+zod:OCELType zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "attributes" ; zod:fieldType "OCELTypeAttribute" ; zod:isArray true ; zod:isDefaulted true ] .
+
+zod:OCELTypeAttribute compat:rustType "OCELTypeAttribute" .
+zod:OCELTypeAttribute zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "type" ; zod:fieldType "string" ] .
+
+zod:ObservedStep compat:rustType "ObservedStep" .
+zod:ObservedStep zod:hasField [ zod:fieldName "ordinal" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "node" ; zod:fieldType "PowlNodeId" ] ;
+    zod:hasField [ zod:fieldName "action" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "before_digest" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "after_digest" ; zod:fieldType "string" ] .
+
+zod:OcelTuple compat:rustType "OcelTuple" .
+zod:PackedKeyTable compat:rustType "PackedKeyTable" .
+zod:PcpRefusal compat:rustType "PcpRefusal" .
+zod:Pddl31Action compat:rustType "Pddl31Action" .
+zod:Pddl31Domain compat:rustType "Pddl31Domain" .
+zod:Pddl31Problem compat:rustType "Pddl31Problem" .
+zod:Pddl8ActionSchema compat:rustType "Pddl8ActionSchema" .
+zod:Pddl8Atom compat:rustType "Pddl8Atom" .
+zod:Pddl8Atom zod:hasField [ zod:fieldName "pred" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "args" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:Pddl8Domain compat:rustType "Pddl8Domain" .
+zod:Pddl8ExecutionLog compat:rustType "Pddl8ExecutionLog" .
+zod:Pddl8ExecutionLog zod:hasField [ zod:fieldName "steps" ; zod:fieldType "Pddl8StepResult" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "goal_reached" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "chain_hash" ; zod:fieldType "string" ] .
+
+zod:Pddl8ExecutionReceipt compat:rustType "Pddl8ExecutionReceipt" .
+zod:Pddl8ExecutionReceipt zod:hasField [ zod:fieldName "plan_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "state_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "goal_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "chain_hash" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "goal_reached" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "step_count" ; zod:fieldType "number" ] .
+
+zod:Pddl8GroundAction compat:rustType "Pddl8GroundAction" .
+zod:Pddl8GroundAction zod:hasField [ zod:fieldName "schema_name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "preconditions" ; zod:fieldType "Pddl8GroundAtom" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "add_effects" ; zod:fieldType "Pddl8GroundAtom" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "del_effects" ; zod:fieldType "Pddl8GroundAtom" ; zod:isArray true ] .
+
+zod:Pddl8GroundAtom compat:rustType "Pddl8GroundAtom" .
+zod:Pddl8GroundAtom zod:hasField [ zod:fieldName "pred" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "args" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:Pddl8Problem compat:rustType "Pddl8Problem" .
+zod:Pddl8StepResult compat:rustType "Pddl8StepResult" .
+zod:Pddl8StepResult zod:hasField [ zod:fieldName "op_index" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "admitted" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "epoch_after" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "receipt_hash" ; zod:fieldType "string" ] .
+
+zod:Pddl8Tape compat:rustType "Pddl8Tape" .
+zod:Pddl8Tape zod:hasField [ zod:fieldName "ops" ; zod:fieldType "Pddl8TapeOp" ; zod:isArray true ] .
+
+zod:Pddl8TapeOp compat:rustType "Pddl8TapeOp" .
+zod:Pddl8TapeOp zod:hasField [ zod:fieldName "index" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "label" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "pred_mask" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "action" ; zod:fieldType "Pddl8GroundAction" ] .
+
+zod:PddlCondition compat:rustType "PddlCondition" .
+zod:PddlConstraint compat:rustType "PddlConstraint" .
+zod:PddlConstraint zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "constraint" ; zod:fieldType "TrajectoryConstraint" ] .
+
+zod:PddlEffect compat:rustType "PddlEffect" .
+zod:PddlEvent compat:rustType "PddlEvent" .
+zod:PddlFunction compat:rustType "PddlFunction" .
+zod:PddlFunction zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "params" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:PddlPreference compat:rustType "PddlPreference" .
+zod:PddlPreference zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "constraint" ; zod:fieldType "TrajectoryConstraint" ] .
+
+zod:PddlProcess compat:rustType "PddlProcess" .
+zod:PddlType compat:rustType "PddlType" .
+zod:PddlType zod:hasField [ zod:fieldName "name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "parent" ; zod:fieldType "string" ; zod:isOptional true ] .
+
+zod:PerspectivePath compat:rustType "PerspectivePath" .
+zod:PerspectivePath zod:hasField [ zod:fieldName "steps" ; zod:fieldType "PerspectiveStep" ; zod:isArray true ] .
+
+zod:PerspectiveStep compat:rustType "PerspectiveStep" .
+zod:PerspectiveStep zod:hasField [ zod:fieldName "relationship" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "target_type" ; zod:fieldType "string" ] .
+
+zod:Powl8Op compat:rustType "Powl8Op" .
+zod:PowlChoiceNode compat:rustType "PowlChoiceNode" .
+zod:PowlChoiceNode zod:hasField [ zod:fieldName "branches" ; zod:fieldType "PowlNodeId" ; zod:isArray true ] .
+
+zod:PowlComposition compat:rustType "PowlComposition" .
+zod:PowlNodeId compat:rustType "PowlNodeId" .
+zod:PowlNodeKind compat:rustType "PowlNodeKind" .
+zod:PowlRefusal compat:rustType "PowlRefusal" .
+zod:Precondition compat:rustType "Precondition" .
+zod:ProofTerm compat:rustType "ProofTerm" .
+zod:RefusedProjection compat:rustType "RefusedProjection" .
+zod:RepairAction compat:rustType "RepairAction" .
+zod:RepairAction zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "owner" ; zod:fieldType "CapabilityOwner" ] ;
+    zod:hasField [ zod:fieldName "summary" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "command" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "reversible" ; zod:fieldType "boolean" ] .
+
+zod:ResidualFailset compat:rustType "ResidualFailset" .
+zod:ResidualFailset zod:hasField [ zod:fieldName "unreplayable_transitions" ; zod:fieldType "FailedTransition" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "deadlocked_places" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "residual_marking" ; zod:fieldType "Record<string, string>" ] .
+
+zod:RouteDecision compat:rustType "RouteDecision" .
+zod:RouteDecision zod:hasField [ zod:fieldName "intent" ; zod:fieldType "Intent" ] ;
+    zod:hasField [ zod:fieldName "target" ; zod:fieldType "RouteTarget" ] ;
+    zod:hasField [ zod:fieldName "state" ; zod:fieldType "RouteState" ] ;
+    zod:hasField [ zod:fieldName "reason" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "required_feature" ; zod:fieldType "string" ; zod:isOptional true ] ;
+    zod:hasField [ zod:fieldName "repair" ; zod:fieldType "RepairAction" ; zod:isOptional true ] .
+
+zod:RoutePlan compat:rustType "RoutePlan" .
+zod:RoutePlan zod:hasField [ zod:fieldName "schema" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "standing" ; zod:fieldType "DoctorStanding" ] ;
+    zod:hasField [ zod:fieldName "decisions" ; zod:fieldType "RouteDecision" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "repairs" ; zod:fieldType "RepairAction" ; zod:isArray true ] .
+
+zod:RouteState compat:rustType "RouteState" .
+zod:RouteTarget compat:rustType "RouteTarget" .
+zod:StandaloneChoiceGraphNode compat:rustType "StandaloneChoiceGraphNode" .
+zod:Standing compat:rustType "Standing" .
+zod:TemporalExecutionReceipt compat:rustType "TemporalExecutionReceipt" .
+zod:TemporalExecutionReceipt zod:hasField [ zod:fieldName "plan_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "state_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "goal_root" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "makespan" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "step_count" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "requirements" ; zod:fieldType "string" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "goal_reached" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "chain_hash" ; zod:fieldType "string" ] .
+
+zod:TemporalPlan compat:rustType "TemporalPlan" .
+zod:TemporalPlan zod:hasField [ zod:fieldName "steps" ; zod:fieldType "TemporalPlanStep" ; zod:isArray true ] ;
+    zod:hasField [ zod:fieldName "makespan" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "metric_value" ; zod:fieldType "number" ; zod:isOptional true ] .
+
+zod:TemporalPlanStep compat:rustType "TemporalPlanStep" .
+zod:TemporalPlanStep zod:hasField [ zod:fieldName "start_time" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "duration" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "action_name" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "args" ; zod:fieldType "string" ; zod:isArray true ] .
+
+zod:TimeSpecifier compat:rustType "TimeSpecifier" .
+zod:TimedLiteral compat:rustType "TimedLiteral" .
+zod:TimedLiteral zod:hasField [ zod:fieldName "time" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "atom" ; zod:fieldType "Pddl8Atom" ] ;
+    zod:hasField [ zod:fieldName "negated" ; zod:fieldType "boolean" ] .
+
+zod:TraceConstraint compat:rustType "TraceConstraint" .
+zod:TrajectoryConstraint compat:rustType "TrajectoryConstraint" .
+zod:Triple compat:rustType "Triple" .
+zod:Triple zod:hasField [ zod:fieldName "subject" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "predicate" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "object" ; zod:fieldType "string" ] .
+
+zod:TypedPowlLoopNode compat:rustType "TypedPowlLoopNode" .
+zod:ValidationError compat:rustType "ValidationError" .
+zod:ValidationError zod:hasField [ zod:fieldName "code" ; zod:fieldType "string" ] ;
+    zod:hasField [ zod:fieldName "message" ; zod:fieldType "string" ] .
+
+zod:ValidationReport compat:rustType "ValidationReport" .
+zod:ValidationReport zod:hasField [ zod:fieldName "valid" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "errors" ; zod:fieldType "ValidationError" ; zod:isArray true ] .
+
+zod:VariantRef compat:rustType "VariantRef" .
+zod:VerificationBounds compat:rustType "VerificationBounds" .
+zod:VerificationBounds zod:hasField [ zod:fieldName "max_states" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "max_proof_depth" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "max_selection_depth" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "max_trace_steps" ; zod:fieldType "number" ] ;
+    zod:hasField [ zod:fieldName "max_choice_visits" ; zod:fieldType "number" ] .
+
+zod:VerificationReport compat:rustType "VerificationReport" .
+zod:VerificationReport zod:hasField [ zod:fieldName "is_compliant" ; zod:fieldType "boolean" ] ;
+    zod:hasField [ zod:fieldName "failset" ; zod:fieldType "ResidualFailset" ; zod:isOptional true ] .
+
+zod:XESImportOptions compat:rustType "XESImportOptions" .
+zod:XESOuterLogData compat:rustType "XESOuterLogData" .
+zod:XESParseError compat:rustType "XESParseError" .
+zod:oc_powl compat:rustType "oc_powl" .
+zod:oc_powl zod:hasField [ zod:fieldName "model" ; zod:fieldType "ComplexModel" ] .
+

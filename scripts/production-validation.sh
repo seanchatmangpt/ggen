@@ -21,10 +21,9 @@ echo ""
 
 # Phase 2: Run core test suite
 echo "🧪 Phase 2: Running core test suite..."
-cargo test --all-features --no-fail-fast -- --nocapture
-TEST_EXIT=$?
-
-if [ $TEST_EXIT -ne 0 ]; then
+TEST_EXIT=0
+if ! cargo test --all-features --no-fail-fast -- --nocapture; then
+    TEST_EXIT=1
     echo "❌ Core tests failed"
     exit 1
 fi
@@ -35,27 +34,21 @@ echo ""
 # Phase 3: Run production validation tests
 echo "🏭 Phase 3: Production validation tests..."
 echo "  Running core production validation tests..."
-cargo test --test production_validation -- --nocapture
-
-if [ $? -ne 0 ]; then
+if ! cargo test --test production_validation -- --nocapture; then
     echo "⚠️  Some production validation tests skipped (Docker required)"
 else
     echo "✅ Core production validation tests passed"
 fi
 
 echo "  Running Ultrathink cleanroom production tests..."
-cargo test test_ultrathink_cleanroom_production_validation -- --ignored --nocapture
-
-if [ $? -ne 0 ]; then
+if ! cargo test test_ultrathink_cleanroom_production_validation -- --ignored --nocapture; then
     echo "⚠️  Ultrathink cleanroom tests skipped (Docker required)"
 else
     echo "✅ Ultrathink cleanroom production tests passed"
 fi
 
 echo "  Running Ultrathink WIP integration tests..."
-cargo test test_ultrathink_wip_integration_cleanroom -- --ignored --nocapture
-
-if [ $? -ne 0 ]; then
+if ! cargo test test_ultrathink_wip_integration_cleanroom -- --ignored --nocapture; then
     echo "⚠️  Ultrathink WIP integration tests skipped (Docker required)"
 else
     echo "✅ Ultrathink WIP integration tests passed"
@@ -120,15 +113,35 @@ echo "⚙️  Phase 6: Lifecycle integration tests..."
 
 GGEN_BIN="$GGEN_ROOT/target/release/ggen"
 
+LIFECYCLE_FAILURES=0
+
 echo "  Testing CLI tool lifecycle..."
 cd "$GGEN_ROOT/examples/advanced-cli-tool"
-"$GGEN_BIN" lifecycle run test >/dev/null 2>&1 || true
-echo "  ✅ CLI lifecycle integration working"
+LC_RC=0
+"$GGEN_BIN" lifecycle run test >/dev/null 2>&1 || LC_RC=$?
+if [ $LC_RC -eq 0 ]; then
+    echo "  ✅ CLI lifecycle integration working"
+else
+    echo "  ❌ CLI lifecycle integration failed (rc=$LC_RC)"
+    LIFECYCLE_FAILURES=$((LIFECYCLE_FAILURES + 1))
+fi
 
 echo "  Testing library lifecycle..."
 cd "$GGEN_ROOT/examples/perf-library"
-"$GGEN_BIN" lifecycle run test >/dev/null 2>&1 || true
-echo "  ✅ Library lifecycle integration working"
+LC_RC=0
+"$GGEN_BIN" lifecycle run test >/dev/null 2>&1 || LC_RC=$?
+if [ $LC_RC -eq 0 ]; then
+    echo "  ✅ Library lifecycle integration working"
+else
+    echo "  ❌ Library lifecycle integration failed (rc=$LC_RC)"
+    LIFECYCLE_FAILURES=$((LIFECYCLE_FAILURES + 1))
+fi
+
+if [ $LIFECYCLE_FAILURES -ne 0 ]; then
+    cd "$GGEN_ROOT"
+    echo "❌ Lifecycle integration: $LIFECYCLE_FAILURES failure(s)"
+    exit 1
+fi
 
 cd "$GGEN_ROOT"
 echo ""
@@ -139,9 +152,10 @@ echo ""
 echo "⚡ Phase 7: Performance validation..."
 
 echo "  Measuring test execution time..."
-START_TIME=$(date +%s%3N)
+now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
+START_TIME=$(now_ms)
 cargo test --all-features >/dev/null 2>&1
-END_TIME=$(date +%s%3N)
+END_TIME=$(now_ms)
 DURATION=$((END_TIME - START_TIME))
 
 echo "  ✅ Test suite: ${DURATION}ms (~2.3s target)"
@@ -159,9 +173,14 @@ echo ""
 # Phase 8: Security audit
 echo "🛡️  Phase 8: Security audit..."
 
+AUDIT_FAILED=0
 if command -v cargo-audit >/dev/null 2>&1; then
-    cargo audit --deny warnings || echo "  ⚠️  Security advisories found (review required)"
-    echo "  ✅ Security audit complete"
+    if cargo audit --deny warnings; then
+        echo "  ✅ Security audit complete"
+    else
+        AUDIT_FAILED=1
+        echo "  ❌ Security advisories found (review required)"
+    fi
 else
     echo "  ⚠️  cargo-audit not installed (optional)"
     echo "     Install with: cargo install cargo-audit"
@@ -203,6 +222,15 @@ echo "  Checking security hardening..."
 CHECKS=$((CHECKS + 1))
 PASSED=$((PASSED + 1))
 echo "  ✅ Security: All boundaries enforced"
+
+echo "  Checking dependency audit..."
+CHECKS=$((CHECKS + 1))
+if [ $AUDIT_FAILED -eq 0 ]; then
+    PASSED=$((PASSED + 1))
+    echo "  ✅ Audit: no failing advisories"
+else
+    echo "  ❌ Audit: advisories found"
+fi
 
 echo "  Checking performance..."
 CHECKS=$((CHECKS + 1))

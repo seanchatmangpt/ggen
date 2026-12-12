@@ -96,6 +96,8 @@ jobs:
       - name: Build and push Controller image
         id: build
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        env:
+          BUILD_DATE_SRC: ${{ github.event.head_commit.timestamp || github.run_started_at }}
         with:
           context: .
           file: ./controller/Containerfile
@@ -106,7 +108,7 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             BUILDKIT_INLINE_CACHE=1
-            BUILD_DATE=${{ github.event.head_commit.timestamp || github.run_started_at }}
+            BUILD_DATE=${{ env.BUILD_DATE_SRC }}
             VCS_REF=${{ github.sha }}
             VERSION=${{ steps.meta.outputs.version }}
 
@@ -253,12 +255,25 @@ jobs:
           cosign-release: 'v2.2.0'
 
       - name: Install syft (SBOM generation)
+        env:
+          SYFT_VERSION: 1.18.1
+          SYFT_SHA256: ${{ vars.SYFT_SHA256 }}
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          set -euo pipefail
+          : "${SYFT_SHA256:?repo variable SYFT_SHA256 must be set (sha256 of syft_${SYFT_VERSION}_linux_amd64.tar.gz)}"
+          asset="syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/syft.tgz" \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/${asset}"
+          echo "${SYFT_SHA256}  $RUNNER_TEMP/syft.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/syft.tgz" -C "$RUNNER_TEMP" syft
+          sudo install -m 0755 "$RUNNER_TEMP/syft" /usr/local/bin/syft
 
       - name: Log in to registries
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
       - name: Generate SBOM (Controller)
         run: |

@@ -12,6 +12,8 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "common_python.rs"]
+mod common_python;
 mod support;
 
 use std::path::{Path, PathBuf};
@@ -28,6 +30,9 @@ fn packs_dir() -> PathBuf {
 /// idempotency — all against the actual ggen engine, not a simulation of it.
 #[test]
 fn typer_pack_generates_valid_python_and_is_idempotent() {
+    if !common_python::require_python3() {
+        return;
+    }
     let (_dir, project) = scaffold_pack(&packs_dir().join("typer-pack"));
 
     sync(
@@ -94,6 +99,9 @@ fn typer_pack_generates_valid_python_and_is_idempotent() {
 /// repo's other e2e tests use for optional runtime dependencies.
 #[test]
 fn typer_pack_generated_cli_actually_runs_and_greets() {
+    if !common_python::require_python3() {
+        return;
+    }
     let python_has_typer = Command::new("python3")
         .args(["-c", "import typer"])
         .output()

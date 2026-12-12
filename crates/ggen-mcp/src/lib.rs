@@ -4,7 +4,7 @@
 //! ggen's entire CLI is ten whole-pipeline verbs, none of which can run a
 //! SPARQL query, enumerate the legal frontmatter keys, or report why a
 //! template was skipped. This crate is that missing introspection surface:
-//! ten tools, read-only except one, over stdio.
+//! twelve tools, read-only except one, over stdio.
 //!
 //! Design notes that are load-bearing rather than incidental:
 //!

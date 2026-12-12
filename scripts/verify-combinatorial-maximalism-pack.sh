@@ -142,10 +142,16 @@ run_gate_refusal hook-actuation hook-direct-actuation-forbidden hook-actuation
 generated_digest_manifest > /tmp/cmd-second-sync.sha256
 diff -u /tmp/cmd-first-sync.sha256 /tmp/cmd-second-sync.sha256
 
-if rg -n 'TODO|FIXME|todo!|unimplemented!|mockall|#\[automock\]' \
-  "$CONSUMER/generated/cmd-cell" "$CONSUMER/generated/cmd-plan.json" "$CONSUMER/generated/CMD_REPORT.md"; then
+command -v rg >/dev/null 2>&1 || { echo "::error::refusing to fake-pass: rg not installed"; exit 2; }
+RG_RC=0
+rg -n 'TODO|FIXME|todo!|unimplemented!|mockall|#\[automock\]' \
+  "$CONSUMER/generated/cmd-cell" "$CONSUMER/generated/cmd-plan.json" "$CONSUMER/generated/CMD_REPORT.md" || RG_RC=$?
+if [ "$RG_RC" -eq 0 ]; then
   echo "::error::manufactured product contains a forbidden surface"
   exit 1
+elif [ "$RG_RC" -ge 2 ]; then
+  echo "::error::rg failed (rc=$RG_RC) scanning manufactured product"
+  exit 2
 fi
 
 printf '%s\n' 'combinatorial-maximalism-pack: ALIVE'

@@ -13,6 +13,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::Duration;
 
+#[path = "common_wait.rs"]
+mod common_wait;
+
+use common_wait::{touch_until, try_frame_matching, WAIT_DEADLINE};
 use serde_json::{json, Value};
 use tempfile::TempDir;
 
@@ -107,19 +111,12 @@ impl McpClient {
     /// (any JSON-RPC *notification*, i.e. no `id`, whose `method` matches),
     /// or time out. Ignores every other frame in between (e.g. late
     /// responses to prior requests).
-    fn wait_for_resource_update(&self) -> Value {
-        loop {
-            let frame = self
-                .rx
-                .recv_timeout(READ_TIMEOUT)
-                .expect("timed out waiting for notifications/resources/updated");
-            if frame.get("id").is_none()
+    fn poll_resource_update(&self) -> Option<Value> {
+        try_frame_matching(&self.rx, |frame| {
+            frame.get("id").is_none()
                 && frame.get("method").and_then(Value::as_str)
                     == Some("notifications/resources/updated")
-            {
-                return frame;
-            }
-        }
+        })
     }
 
     fn read_resource(&mut self, uri: &str) -> Value {
@@ -174,20 +171,23 @@ template = { file = "row.tera" }
     let init = c.initialize();
     assert_eq!(init["result"]["serverInfo"]["name"], "ggen-mcp");
 
-    // Give the watcher time to finish `notify::RecommendedWatcher`
-    // construction (it happens synchronously inside `start_stdio`, before
-    // `initialize` can even be answered, but the OS-level inotify/FSEvents
-    // registration is a real syscall worth a short grace period).
-    thread::sleep(Duration::from_millis(300));
-
     // The real trigger: edit the template on disk to consume a variable
     // (`title`) the rule's SPARQL SELECT never binds -- a genuine
     // GGEN-TPL-001 violation, written by the OS filesystem, not manufactured
-    // in-process.
+    // in-process. Touch-and-observe retries (past the 500ms debounce) cover
+    // any OS watch-registration race without a fixed grace sleep.
     let template_path = c.tmp.path().join("row.tera");
-    std::fs::write(&template_path, r#"{{ row["title"] }}"#).expect("write violation");
-
-    let notification = c.wait_for_resource_update();
+    let notification = touch_until(
+        WAIT_DEADLINE,
+        Duration::from_secs(1),
+        |attempt| {
+            let pad = " ".repeat(attempt as usize);
+            std::fs::write(&template_path, format!(r#"{{{{ row["title"] }}}}{pad}"#))
+                .expect("write violation");
+        },
+        || c.poll_resource_update(),
+    )
+    .expect("no notifications/resources/updated within the deadline");
     let uri = notification["params"]["uri"]
         .as_str()
         .expect("notification carries a uri")

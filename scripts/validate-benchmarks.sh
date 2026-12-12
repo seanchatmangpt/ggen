@@ -39,12 +39,14 @@ for bench in "${BENCH_FILES[@]}"; do
     echo -n "Testing $bench_name... "
 
     # Extract bench name from Cargo.toml or try generic build
-    if timeout 60s cargo bench --bench "$bench_name" -- --nocapture 2>&1 | grep -q "running"; then
+    # Capture first: `cmd | grep -q` under pipefail can return 141 (SIGPIPE)
+    bench_out=$(timeout 60s cargo bench --bench "$bench_name" -- --nocapture 2>&1 || true)
+    if grep -q "running" <<<"$bench_out"; then
         echo "✅"
-        ((PASSED++))
+        PASSED=$((PASSED + 1))
     else
         echo "❌ (may need specific feature flags or runtime deps)"
-        ((FAILED++))
+        FAILED=$((FAILED + 1))
     fi
 done
 
@@ -53,5 +55,10 @@ echo "**Results:**"
 echo "- Passed: $PASSED"
 echo "- Failed: $FAILED"
 
-# Always pass (benchmarks may have specific requirements)
+# Exit taxonomy: 0 pass, 1 failed/vacuous
+if [ $((PASSED + FAILED)) -eq 0 ]; then
+    echo "❌ No benchmarks were run (vacuous)"
+    exit 1
+fi
+[ "$FAILED" -eq 0 ] || exit 1
 exit 0

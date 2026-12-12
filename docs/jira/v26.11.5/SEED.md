@@ -76,7 +76,8 @@ Premise corrections found at compile are disclosed inline per row.
   correction). Falsifier: pre-fix-gate still refuses on a rehearsal.
 - SD-12 = S-3: OI-6 dispute (same surface as SD-3; SD-3 is the
   decision, SD-12 the retire-the-loser execution leg).
-- SD-13 = S-4: ZP-15 foreign-subject projection still UNVERIFIED
+- SD-13 = S-4: ZP-15 foreign-subject projection re-run PASS 5/5 at cgap 5432c1a6
+  (receipts/wf1-gate-census-2026-12-05.md: "5 passed", rc 0)
   (PLANS.md:15; no receipt in ggen/cgap/arcus trees). Falsifier:
   projection court renders P1-P8 rows with `projection_class` on a
   real subject.
@@ -86,7 +87,8 @@ Premise corrections found at compile are disclosed inline per row.
 - SD-15 = S-6: ZB-65 ubuntu half — verify_v26.10.31.sh:80 BSD
   `sed -i ''` still open (PLANS.md:171-174). Falsifier: verify script
   exits 0 on ubuntu runner.
-- SD-16 = S-7: E-2 mechanicalize self-host observation re-pin gate
+- SD-16 = S-7: E-2 self-host observation re-pin gate implemented (receipts/
+  s7-repin-gate.md, Standing: ALIVE, `--check` exit 0, fixture 1 passed); CI wiring remains
   bound to the observation commit, not literal HEAD (v26.11.4
   SEED.md:101-106; ZB-21 C21-class binding). Falsifier: gate flips on
   an observation-commit-shifted replay.

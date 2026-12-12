@@ -192,8 +192,12 @@ impl PackCache {
         };
 
         // Evict packs if necessary to make room
-        let new_size = *self.current_size.read().expect("size lock poisoned") - existing_size
-            + pack.size_bytes;
+        let new_size = self
+            .current_size
+            .read()
+            .expect("size lock poisoned")
+            .saturating_sub(existing_size)
+            .saturating_add(pack.size_bytes);
         {
             let packs = self.packs.read().expect("pack cache lock poisoned");
             if new_size > self.config.max_size_bytes || packs.len() >= self.config.max_packs {
@@ -208,7 +212,9 @@ impl PackCache {
 
         let mut packs = self.packs.write().expect("pack cache lock poisoned");
         let mut current_size = self.current_size.write().expect("size lock poisoned");
-        *current_size = *current_size - existing_size + pack.size_bytes;
+        *current_size = current_size
+            .saturating_sub(existing_size)
+            .saturating_add(pack.size_bytes);
 
         packs.insert(cache_key, pack);
 
@@ -237,7 +243,7 @@ impl PackCache {
         let mut current_size = self.current_size.write().expect("size lock poisoned");
 
         // Check if eviction is needed
-        let size_pressure = *current_size + required_size > self.config.max_size_bytes;
+        let size_pressure = current_size.saturating_add(required_size) > self.config.max_size_bytes;
         let count_pressure = packs.len() >= self.config.max_packs;
 
         if !size_pressure && !count_pressure {
@@ -253,8 +259,10 @@ impl PackCache {
         let mut freed_bytes = 0;
 
         for (cache_key, pack) in packs_vec {
-            let within_size =
-                *current_size + required_size - freed_bytes <= self.config.max_size_bytes;
+            let within_size = current_size
+                .saturating_add(required_size)
+                .saturating_sub(freed_bytes)
+                <= self.config.max_size_bytes;
             // Leave room for one new entry after this eviction pass (strict `<`, not `<=`).
             let within_count = packs.len() < self.config.max_packs;
             if within_size && within_count {
@@ -263,8 +271,8 @@ impl PackCache {
 
             // Remove pack from cache
             packs.remove(&cache_key);
-            *current_size -= pack.size_bytes;
-            freed_bytes += pack.size_bytes;
+            *current_size = current_size.saturating_sub(pack.size_bytes);
+            freed_bytes = u64::saturating_add(freed_bytes, pack.size_bytes);
             evicted += 1;
 
             // Delete cached files
@@ -297,7 +305,7 @@ impl PackCache {
         let mut current_size = self.current_size.write().expect("size lock poisoned");
 
         if let Some(pack) = packs.remove(&cache_key) {
-            *current_size -= pack.size_bytes;
+            *current_size = current_size.saturating_sub(pack.size_bytes);
 
             // Delete cached files
             if pack.cache_path.exists() {
@@ -416,7 +424,14 @@ impl PackCache {
 
         *current_size = 0;
         for (key, pack) in loaded_packs {
-            *current_size += pack.size_bytes;
+            *current_size = current_size.checked_add(pack.size_bytes).ok_or_else(|| {
+                Error::InstallationFailed {
+                    reason: format!(
+                        "Cache metadata size overflow at entry '{}' ({} bytes)",
+                        key, pack.size_bytes
+                    ),
+                }
+            })?;
             packs.insert(key, pack);
         }
 

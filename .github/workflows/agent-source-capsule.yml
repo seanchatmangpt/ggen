@@ -26,10 +26,12 @@ jobs:
 
       - name: Record identity and archive source
         shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          printf '%s\n' "${{ github.event.pull_request.head.sha }}" > SOURCE_SHA
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          printf '%s\n' "$HEAD_SHA" > SOURCE_SHA
           git archive --format=tar.gz --output=ggen-source.tar.gz HEAD -- \
             Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml \
             .cargo crates/ggen-engine \

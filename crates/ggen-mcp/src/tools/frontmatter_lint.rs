@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::{ErrorCategory, McpError};
 use crate::limits::MAX_QUERY_TEXT_BYTES;
 use crate::project_root::{resolve_relative, resolve_root};
+use crate::tools::capped_read::read_capped;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct FrontmatterLintParams {
@@ -73,18 +74,8 @@ pub struct FrontmatterLintResult {
 pub fn frontmatter_lint(params: &FrontmatterLintParams) -> Result<FrontmatterLintResult, McpError> {
     let root = resolve_root(&params.root)?;
     let path = resolve_relative(&root, &params.template_path)?;
-    let content = std::fs::read_to_string(&path).map_err(|e| {
-        McpError::new(
-            ErrorCategory::NotFound,
-            format!("{} unreadable: {e}", path.display()),
-        )
-    })?;
-    if content.len() > MAX_QUERY_TEXT_BYTES {
-        return Err(McpError::new(
-            ErrorCategory::InputTooLarge,
-            format!("template exceeds {MAX_QUERY_TEXT_BYTES} bytes"),
-        ));
-    }
+    let content = read_capped(&path, MAX_QUERY_TEXT_BYTES as u64)
+        .map_err(|e| e.into_mcp(ErrorCategory::NotFound))?;
 
     // A frontmatter that will not parse is a SyntaxError, distinct from a
     // template that parses but has unbound variables -- never merged.

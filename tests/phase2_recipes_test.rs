@@ -11,6 +11,10 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+// Path is relative to this file (tests/); resolves to crates/ggen-engine/tests/common_python.rs.
+#[path = "../crates/ggen-engine/tests/common_python.rs"]
+mod common_python;
+
 fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -239,6 +243,9 @@ fn test_ci_workflow_includes_phase2() {
     // the file containing the Phase 2 recipe assertions -- into the lane
     // asserted above, using the real router module as the collaborator
     // rather than re-implementing its classification rules here.
+    if !common_python::require_python3() {
+        return;
+    }
     let output = Command::new("python3")
         .args([
             "-c",

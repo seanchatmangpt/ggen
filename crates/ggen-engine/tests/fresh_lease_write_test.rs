@@ -88,7 +88,9 @@ fn stale_refusal_precedes_the_unchanged_content_skip() {
     let root = dir.path();
 
     plan_write(root, "x.rs", "same\n", &fm_with_generation("x.rs", 3)).expect("admit gen 3");
-    assert_eq!(read_lease(root, "x.rs"), 1);
+    // W61 slot law: slot = max(prev+1, receipt_generation, receipt-log floor)
+    // = max(0+1, 3, 0) = 3 for a first write at receipt generation 3.
+    assert_eq!(read_lease(root, "x.rs"), 3);
 
     // Byte-identical content, but an epoch no longer fresher than the
     // baseline the first write recorded: the unchanged-content skip must
@@ -181,12 +183,12 @@ fn injected_outcome_also_bumps_the_lease() {
     let f: Frontmatter = serde_yaml::from_str(yaml).expect("frontmatter");
     let out = plan_write(root, "host/mod.rs", "injected\n", &f).expect("inject admits");
     assert_eq!(out, WriteOutcome::Injected);
-    // Baseline bumps prev+1 (missing slot = 0), regardless of how far ahead
-    // the request's receipt generation was.
+    // W61 slot law: slot = max(prev+1, receipt_generation, receipt-log floor)
+    // = max(0+1, 5, 0) = 5; the slot follows the request's receipt generation.
     assert_eq!(
         read_lease(root, "host/mod.rs"),
-        1,
-        "prev(0)+1 is written on first slot"
+        5,
+        "max(prev(0)+1, receipt_generation 5, floor 0) is written on first slot"
     );
 }
 

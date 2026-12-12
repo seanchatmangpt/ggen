@@ -1,0 +1,20 @@
+[project]
+name = "wasm4pm-compat-type-shapes-org"
+version = "26.10.12"
+description = "ggen projection of the org SHACL type-shape ontology into Rust"
+authors = ["Sean Chatman"]
+license = "MIT OR Apache-2.0"
+
+[ontology]
+source = "ggen/ontology/type-shapes/org.ttl"
+standard_only = false
+
+[generation]
+output_dir = "."
+
+[[generation.rules]]
+name = "rust-types-org"
+query = { file = "ggen/queries/extract-type-shapes.rq" }
+template = { file = "ggen/templates/rust-types.rs.tera" }
+output_file = "src/org_ontology.rs"
+mode = "Overwrite"

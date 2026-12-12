@@ -98,6 +98,24 @@ fn scaffold(root: &Path) {
     std::fs::write(root.join("templates/one.tmpl"), TEMPLATE).expect("write template");
 }
 
+/// Set every regular file's mtime to one hour in the past.
+fn backdate(dir: &Path) {
+    let past = SystemTime::now() - Duration::from_secs(3600);
+    for entry in std::fs::read_dir(dir).expect("read_dir") {
+        let path = entry.expect("dir entry").path();
+        if path.is_dir() {
+            backdate(&path);
+        } else {
+            std::fs::File::options()
+                .write(true)
+                .open(&path)
+                .expect("open for set_modified")
+                .set_modified(past)
+                .expect("set_modified");
+        }
+    }
+}
+
 /// Snapshot of every regular file under `root`, mapping relative path to
 /// (content bytes, mtime). Walks the whole tree so a dry-run that creates an
 /// unexpected new file anywhere is caught, not just a change to a file we
@@ -142,15 +160,15 @@ fn dry_run_subprocess_does_not_mutate_any_file() {
     let dir = TempDir::new().expect("tempdir");
     scaffold(dir.path());
 
+    // Backdate every scaffolded file by an hour with explicit time control so any
+    // real write (mtime = now) is observable as a content OR mtime diff, with no
+    // dependence on filesystem mtime resolution.
+    backdate(dir.path());
     let before = snapshot(dir.path());
     assert!(
         !dir.path().join("out/names.txt").exists(),
         "precondition: output must not exist yet"
     );
-
-    // mtimes have coarse (sometimes 1s) resolution on some filesystems; make
-    // sure any real write would be observable as a content OR mtime diff.
-    std::thread::sleep(Duration::from_millis(1100));
 
     let assert = assert_cmd::Command::new(ggen_bin())
         .current_dir(dir.path())

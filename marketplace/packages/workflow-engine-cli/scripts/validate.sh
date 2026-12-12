@@ -58,7 +58,8 @@ validate_ontology() {
             log_fail "Ontology syntax is invalid"
         fi
     else
-        log_warn "rapper not found, skipping syntax validation"
+        echo -e "${YELLOW}LOUD_SKIP (exit 3): missing prerequisite rapper (raptor2-utils); Turtle syntax validation did not run${NC}" >&2
+        exit 3
     fi
 
     # Check for required nouns

@@ -237,7 +237,15 @@ fn check_corpus_freshness_flag_off(root: &std::path::Path, config: &GgenConfig) 
             .map(|entry| entry.path())
             .filter(|p| p.is_file() && p.extension().and_then(|e| e.to_str()) == Some("ttl"))
             .collect(),
-        Err(_) => return Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => {
+            return Err(exec_err(format!(
+                "[FM-ONTOLOGY-CHK-002] ontology dir `{}` unreadable: {e}. \
+                 Remediation: fix its permissions or remove it; freshness cannot be \
+                 checked while the constituent directory is unreadable.",
+                ontology_dir.display()
+            )));
+        }
     };
     if constituents.is_empty() {
         return Ok(());
@@ -663,7 +671,24 @@ pub fn handle_receipt_verify_in(root: &std::path::Path) -> Result<serde_json::Va
     //    passed, which is everything a pre-signing receipt can prove.
     let signed = receipt.record.signature_hex.is_some();
     let signature_valid = match &receipt.record.signature_hex {
-        None => None,
+        None => {
+            // Strip guard: when a verifying key resolves for this project, an
+            // unsigned head is a stripped signature, not a legacy receipt.
+            // Strict, no opt-out (the verb takes no flags).
+            // No standing-based exemption: a base-rule head is forgeable
+            // (chain_rule null + Base recompute + stripped signature classifies
+            // `legacy-v2-unbound`), so only a keyless root may carry an
+            // unsigned head.
+            if crate::keys::resolve_verifying_key(root).is_ok() {
+                return Err(exec_err(AppError::fm_chain(
+                    15,
+                    "receipt invalid: head carries no signature_hex but a verifying key \
+                     resolves for this project (signature stripped). Remediation: restore \
+                     the signed receipt from `receipt history`/git.",
+                )));
+            }
+            None
+        }
         Some(sig_hex) => {
             use ed25519_dalek::Verifier as _;
 
@@ -710,7 +735,33 @@ pub fn handle_receipt_verify_in(root: &std::path::Path) -> Result<serde_json::Va
     //    Generation is read through A05's `read_receipt_log_generation`
     //    machinery so there is one tail-parsing implementation.
     let log_path = root.join(RECEIPT_LOG_REL_PATH);
-    let log_exists = log_path.metadata().is_ok_and(|m| m.len() > 0);
+    let log_exists = match log_path.metadata() {
+        Ok(m) => m.len() > 0,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => {
+            return Err(exec_err(AppError::fm_chain(
+                18,
+                format!(
+                    "receipt invalid: cannot stat receipt log `{}`: {e}",
+                    log_path.display()
+                ),
+            )));
+        }
+    };
+    // A log may be legitimately absent only for a generation-1 (or pre-epoch)
+    // head; a later generation with no log is a stripped/removed log.
+    let head_generation = receipt.payload.generation.unwrap_or(0);
+    if !log_exists && head_generation > 1 {
+        return Err(exec_err(AppError::fm_chain(
+            18,
+            format!(
+                "receipt invalid: receipt log `{}` is absent or empty but the head is \
+                 generation {head_generation} (> 1), so prior records must exist. \
+                 Remediation: restore the log from `receipt history`/git.",
+                log_path.display()
+            ),
+        )));
+    }
     if log_exists {
         let tail_generation = crate::sync::read_receipt_log_generation(root).map_err(exec_err)?;
         let tail_receipt = read_receipt_log_tail(&log_path)?;

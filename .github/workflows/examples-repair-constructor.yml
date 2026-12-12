@@ -38,12 +38,14 @@ jobs:
           fetch-depth: 0
 
       - name: Record admitted subject
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          echo "EXPECTED=${{ github.event.pull_request.head.sha }}"
+          echo "EXPECTED=$HEAD_SHA"
           echo "OBSERVED=$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          echo "${{ github.event.pull_request.head.sha }}" > /tmp/original-head
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          echo "$HEAD_SHA" > /tmp/original-head
 
       - name: Apply source/config repairs
         shell: bash

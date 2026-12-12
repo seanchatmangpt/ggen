@@ -24,6 +24,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::Duration;
 
+#[path = "common_wait.rs"]
+mod common_wait;
+
+use common_wait::{touch_until, try_frame_matching, wait_until, WAIT_DEADLINE};
 use serde_json::{json, Value};
 use tempfile::TempDir;
 
@@ -112,22 +116,37 @@ impl McpClient {
         resp
     }
 
-    fn wait_for_sync_refusal_update(&self) -> Value {
-        loop {
-            let frame = self
-                .rx
-                .recv_timeout(READ_TIMEOUT)
-                .expect("timed out waiting for a ggen-sync-refusal:// resources/updated push");
-            if frame.get("id").is_none()
+    fn poll_sync_refusal_update(&self) -> Option<Value> {
+        try_frame_matching(&self.rx, |frame| {
+            frame.get("id").is_none()
                 && frame.get("method").and_then(Value::as_str)
                     == Some("notifications/resources/updated")
                 && frame["params"]["uri"]
                     .as_str()
                     .is_some_and(|u| u.starts_with("ggen-sync-refusal://"))
-            {
-                return frame;
-            }
-        }
+        })
+    }
+
+    /// Touch `model.ttl` (distinct content per attempt, retouched past the 2s
+    /// sync debounce) until a sync-refusal push is observed.
+    fn touch_until_sync_refusal(&self, tag: &str) -> Value {
+        let model = self.tmp.path().join("model.ttl");
+        touch_until(
+            WAIT_DEADLINE,
+            Duration::from_secs(3),
+            |attempt| {
+                std::fs::write(
+                    &model,
+                    format!(
+                        "@prefix ex: <http://example.org/> .\nex:owner a ex:Person .\n\
+                         ex:{tag}{attempt} a ex:NoOp .\n"
+                    ),
+                )
+                .expect("touch to trigger watcher");
+            },
+            || self.poll_sync_refusal_update(),
+        )
+        .expect("no ggen-sync-refusal:// push within the deadline")
     }
 }
 
@@ -163,25 +182,27 @@ fn absent_route_declaration_never_invokes_the_dispatcher() {
     let mut c = McpClient::spawn(tmp);
     let init = c.initialize();
     assert_eq!(init["result"]["serverInfo"]["name"], "ggen-mcp");
-    thread::sleep(Duration::from_millis(300));
 
-    // Trigger the sync watcher: touch a file so the coarse debouncer fires.
-    std::fs::write(
-        c.tmp.path().join("model.ttl"),
-        "@prefix ex: <http://example.org/> .\nex:owner a ex:Person .\nex:touch a ex:NoOp .\n",
-    )
-    .expect("touch to trigger watcher");
-
-    let notification = c.wait_for_sync_refusal_update();
+    // Trigger the sync watcher: touch a file so the coarse debouncer fires
+    // (retouched until the push is observed; no fixed registration grace).
+    let notification = c.touch_until_sync_refusal("touch");
     let uri = notification["params"]["uri"]
         .as_str()
         .expect("notification carries a uri")
         .to_string();
     assert!(uri.starts_with("ggen-sync-refusal://"));
 
-    // Give the CP39 dispatch attempt (spawned inside the same async task,
-    // after the push above) a moment to run and write its audit log entry.
-    thread::sleep(Duration::from_millis(500));
+    // Absence cannot be polled. Barrier instead: the CP39 dispatch attempt
+    // runs inside the same sequential watcher task, after the push above, so
+    // a SECOND observed push (fresh touch, fresh debounce cycle) proves the
+    // first cycle's dispatch step already ran to completion.
+    let second = c.touch_until_sync_refusal("barrier");
+    assert!(
+        second["params"]["uri"]
+            .as_str()
+            .is_some_and(|u| u.starts_with("ggen-sync-refusal://")),
+        "barrier push must be a sync-refusal push: {second}"
+    );
 
     // CP39's wiring only ACTS when a declared route exists -- this fixture
     // never wrote a `.specify/repo-facts.ttl`, so route_signal must have
@@ -228,15 +249,9 @@ fn declared_bounded_unattended_route_reaches_a_real_dispatch_attempt() {
     let mut c = McpClient::spawn(tmp);
     let init = c.initialize();
     assert_eq!(init["result"]["serverInfo"]["name"], "ggen-mcp");
-    thread::sleep(Duration::from_millis(300));
 
     // Phase 1: trigger the real refusal once, to learn its real FM code.
-    std::fs::write(
-        c.tmp.path().join("model.ttl"),
-        "@prefix ex: <http://example.org/> .\nex:owner a ex:Person .\nex:touch a ex:NoOp .\n",
-    )
-    .expect("touch to trigger watcher");
-    let first = c.wait_for_sync_refusal_update();
+    let first = c.touch_until_sync_refusal("touch");
     let uri = first["params"]["uri"]
         .as_str()
         .expect("notification carries a uri")
@@ -272,18 +287,14 @@ fn declared_bounded_unattended_route_reaches_a_real_dispatch_attempt() {
 
     // Phase 3: re-fire the watcher (the underlying refusal is unchanged, but
     // the route is now declared).
-    std::fs::write(
-        c.tmp.path().join("model.ttl"),
-        "@prefix ex: <http://example.org/> .\nex:owner a ex:Person .\nex:touch2 a ex:NoOp .\n",
-    )
-    .expect("second touch to re-trigger watcher");
-    c.wait_for_sync_refusal_update();
+    c.touch_until_sync_refusal("touch2");
 
-    // Give the spawned CP39 dispatch attempt time to run and write its
+    // Poll until the spawned CP39 dispatch attempt has written a non-empty
     // audit log entry.
-    thread::sleep(Duration::from_millis(800));
-
     let audit_log = c.tmp.path().join(".ggen/unattended-dispatch-log.jsonl");
+    wait_until(WAIT_DEADLINE, || {
+        std::fs::metadata(&audit_log).is_ok_and(|m| m.len() > 0)
+    });
     assert!(
         audit_log.exists(),
         "a declared bounded-unattended route must reach a real dispatch \

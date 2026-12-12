@@ -236,6 +236,10 @@ mod generated_route_proofs {
             routes_only().contains("custom_handlers::{{ cmd.noun | snake_case }}_{{ cmd.verb | snake_case }}("),
             "{{ cmd.noun }} {{ cmd.verb }} must route to its own custom handler"
         );
-{% endif %}{% endfor %}
+{% endif %}{% endfor %}{% set_global custom_count = 0 %}{% for cmd in commands %}{% if cmd.behavior_kind == "custom" %}{% set_global custom_count = custom_count + 1 %}{% endif %}{% endfor %}{% if custom_count == 0 %}{% for cmd in commands %}        assert!(
+            !routes_only().contains("custom_handlers::{{ cmd.noun | snake_case }}_{{ cmd.verb | snake_case }}("),
+            "{{ cmd.noun }} {{ cmd.verb }} is not admitted as custom and must not route to a custom handler"
+        );
+{% endfor %}{% endif %}
     }
 }

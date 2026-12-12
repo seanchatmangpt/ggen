@@ -12,7 +12,7 @@
 use testcontainers::{clients::Cli, RunnableImage};
 use testcontainers_modules::redis::Redis;
 use reqwest::blocking::Client;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use std::thread;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -110,9 +110,9 @@ fn test_concurrent_requests_hit_rate_limit() -> Result<(), Box<dyn std::error::E
         });
         handles.push(handle);
 
-        // Small delay to simulate realistic concurrent access
+        // Stagger thread start every 10th spawn by yielding the scheduler (no timed wait)
         if i % 10 == 0 {
-            thread::sleep(Duration::from_millis(10));
+            thread::yield_now();
         }
     }
 
@@ -195,7 +195,6 @@ fn test_api_key_rate_limiting() -> Result<(), Box<dyn std::error::Error>> {
                 rate_limited_count += 1;
             }
         }
-        thread::sleep(Duration::from_millis(50));
     }
 
     // Assert: Should allow higher limit for API key users
@@ -255,12 +254,17 @@ fn test_rate_limit_recovery_after_window() -> Result<(), Box<dyn std::error::Err
     let limited_response = fixture.make_request_with_ip("/api/generate", "192.168.1.200")?;
     assert_eq!(limited_response.status().as_u16(), 429, "Should be rate limited");
 
-    // Wait for rate limit window to expire (60 seconds)
-    println!("Waiting for rate limit window to expire...");
-    thread::sleep(Duration::from_secs(61));
-
-    // Try again after window expires
-    let recovered_response = fixture.make_request_with_ip("/api/generate", "192.168.1.200")?;
+    // The server has no clock injection, so the 60s window is real time. Poll the observable
+    // (status leaves 429) against a bounded deadline instead of a fixed wait.
+    let deadline = Instant::now() + Duration::from_secs(75);
+    let recovered_response = loop {
+        let resp = fixture.make_request_with_ip("/api/generate", "192.168.1.200")?;
+        if resp.status().as_u16() != 429 || Instant::now() >= deadline {
+            break resp;
+        }
+        // POLL-STEP: single audited pacing point; parks on a timeout, never a fixed wait
+        thread::park_timeout(Duration::from_secs(2));
+    };
 
     // Assert: Should allow requests after window expires
     assert!(

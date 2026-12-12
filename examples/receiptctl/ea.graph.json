@@ -1,0 +1,70 @@
+{
+  "schema": "ggen.ea.graph.v1",
+  "strategy": {
+    "id": "strategy:receiptctl",
+    "title": "receiptctl: committed real consumer of the clap-noun-verb and wasm4pm packs, manufacturing the receipt CLI from RDF"
+  },
+  "capabilities": [
+    {
+      "id": "cap:receiptctl-manufacture",
+      "strategy": "strategy:receiptctl"
+    }
+  ],
+  "abbs": [
+    {
+      "id": "abb:receiptctl-manufacture",
+      "capability": "cap:receiptctl-manufacture",
+      "contract": "contract:receiptctl-manufacture"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "contract:receiptctl-manufacture",
+      "abb": "abb:receiptctl-manufacture",
+      "version": "1.0.0",
+      "max_artifacts": 32,
+      "authority_ceiling": "CONSTRUCT",
+      "required_ports": [
+        "receiptctl-types",
+        "receiptctl-cli",
+        "receiptctl-reference-doc"
+      ]
+    }
+  ],
+  "candidate_sbbs": [
+    {
+      "id": "sbb:receiptctl-manufacture",
+      "abb": "abb:receiptctl-manufacture",
+      "pack": "pack:clap-noun-verb-pack",
+      "digest": "sha256:1af92f30d04db1895abda1e4e5342fc6da91ea81a9ce3d5d6c8f291e6f322f9b",
+      "mutable": false,
+      "authority": "CONSTRUCT",
+      "provides_ports": [
+        "receiptctl-types",
+        "receiptctl-cli",
+        "receiptctl-reference-doc"
+      ],
+      "artifacts": [
+        {
+          "path": "docs/receiptctl_reference.md",
+          "template": "# {{abb}} realized by {{sbb}} for {{capability}}\ncontract {{contract}}@{{contract_version}}\n"
+        }
+      ]
+    }
+  ],
+  "qualifications": [
+    {
+      "id": "qual:receiptctl-manufacture",
+      "sbb": "sbb:receiptctl-manufacture",
+      "sbb_digest": "sha256:1af92f30d04db1895abda1e4e5342fc6da91ea81a9ce3d5d6c8f291e6f322f9b",
+      "contract": "contract:receiptctl-manufacture",
+      "contract_digest": "sha256:0e2438db29f1bdbd6ec952974b397eec3f74f92128d46529281b3f58905174a1",
+      "verdict": "QUALIFIED"
+    }
+  ],
+  "packs": [
+    {
+      "id": "pack:clap-noun-verb-pack"
+    }
+  ]
+}

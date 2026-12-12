@@ -16,11 +16,12 @@
 # ticket does not authorize.
 set -euo pipefail
 ALLOWED_PACKAGE="ggen"
-VENDORED_ENGINE_MANIFESTS=(
-  "crates/ggen-engine/Cargo.toml"
-  "crates/praxis-core/Cargo.toml"
-  "crates/praxis-graphlaw/Cargo.toml"
-)
+# SJIRA-15 (2026-10-09/10): praxis-core and praxis-graphlaw were retired and
+# ggen-engine became publish = true (graph backend: registry crate `graphlaw`).
+# The guard therefore requires ggen-engine to remain a workspace member and the
+# retired vendored crates to stay absent (no unguarded vendored copy may return).
+REQUIRED_MEMBERS=(ggen-engine)
+RETIRED_VENDORED=(praxis-core praxis-graphlaw)
 
 cargo publish --dry-run --package "$ALLOWED_PACKAGE" || {
   echo "FAIL: dry-run publish of '$ALLOWED_PACKAGE' itself failed." >&2
@@ -45,10 +46,21 @@ while IFS=$'\t' read -r name manifest_path; do
   fi
 done < <(cargo metadata --no-deps --format-version=1 2>/dev/null | jq -r '.packages[] | [.name, .manifest_path] | @tsv')
 
-# 2. publish=false check, scoped to the vendored replacement-engine crates.
-for manifest in "${VENDORED_ENGINE_MANIFESTS[@]}"; do
-  if ! grep -q '^publish *= *false' "$manifest"; then
-    echo "ERROR: $manifest has no 'publish = false' -- required for vendored replacement-engine crates." >&2
+# 2. Member-set check against cargo metadata (fail closed on missing/returned).
+member_names="$(cargo metadata --no-deps --format-version=1 2>/dev/null | jq -r '.packages[].name')"
+if [ -z "$member_names" ]; then
+  echo "ERROR: cargo metadata returned no workspace members." >&2
+  guard_status=1
+fi
+for req in "${REQUIRED_MEMBERS[@]}"; do
+  if ! printf '%s\n' "$member_names" | grep -qx "$req"; then
+    echo "ERROR: required workspace member '$req' is missing from cargo metadata." >&2
+    guard_status=1
+  fi
+done
+for gone in "${RETIRED_VENDORED[@]}"; do
+  if printf '%s\n' "$member_names" | grep -qx "$gone"; then
+    echo "ERROR: retired vendored crate '$gone' is a workspace member again." >&2
     guard_status=1
   fi
 done

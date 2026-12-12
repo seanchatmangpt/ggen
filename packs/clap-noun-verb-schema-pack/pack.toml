@@ -6,3 +6,6 @@ description = "Public RDF vocabulary and fail-closed admission gates for manufac
 [capabilities]
 provides = ["urn:ggen:pack:clap-noun-verb-schema-pack"]
 requires = []
+
+[graph]
+provides = ["cnv-schema"]

@@ -12,9 +12,12 @@ PREFIX cli: <http://ggen.org/cli#>
 
 
 ASK {
-  
+  # true = invariant holds: no handler-less command exists (runner: ASK true = pass).
+  # Non-vacuous guard: at least one command must exist.
+  ?some a cli:Command .
+  FILTER NOT EXISTS {
     ?cmd a cli:Command .
     FILTER NOT EXISTS { ?cmd cli:handler ?h }
-    
+  }
 }
 

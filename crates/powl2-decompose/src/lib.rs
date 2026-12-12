@@ -25,7 +25,7 @@
 //! paper's correctness theorem (`L(decompose(N)) = L(N)`) and a round-trip
 //! (`L(recompose(decompose(N))) = L(N)`) by independent computation.
 
-#![deny(unsafe_code)]
+#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 // The decomposition works over pairwise index relations (execution order/flow,
 // Floyd–Warshall transitive closure): explicit indices are clearer than

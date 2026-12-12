@@ -15,13 +15,27 @@ use ml_dsa::{EncodedVerifyingKey, MlDsa65, VerifyingKey};
 pub const GGEN_DSA_OK: i32 = 0;
 pub const GGEN_DSA_ERR_ARG: i32 = -1;
 
+/// Maximum context length accepted by ML-DSA (FIPS 204).
+const MAX_CTX_LEN: usize = 255;
+
+/// Build a slice from a caller-supplied pointer/length pair.
+///
+/// Gates: `len > isize::MAX` refused; null pointer with nonzero `len` refused.
+///
+/// # Safety
+/// If `len > 0` and `p` is non-null, `p` must be valid for `len` readable bytes.
 unsafe fn slice<'a>(p: *const u8, len: usize) -> Option<&'a [u8]> {
+    if len > isize::MAX as usize {
+        return None;
+    }
     if len == 0 {
         return Some(&[]);
     }
     if p.is_null() {
         return None;
     }
+    // SAFETY: len <= isize::MAX and p is non-null (checked above); the caller
+    // guarantees p is valid for len readable bytes per this fn's contract.
     Some(std::slice::from_raw_parts(p, len))
 }
 
@@ -59,7 +73,7 @@ pub unsafe extern "C" fn ggen_dsa_sign(
     if seed.is_null() || sig_out.is_null() || seed_len != ML_DSA_65_SIGNING_SEED_LEN {
         return GGEN_DSA_ERR_ARG;
     }
-    if sig_out_len != ML_DSA_65_SIGNATURE_LEN || ctx_len > 255 {
+    if sig_out_len != ML_DSA_65_SIGNATURE_LEN || ctx_len > MAX_CTX_LEN {
         return GGEN_DSA_ERR_ARG;
     }
     let (Some(m), Some(c)) = (slice(msg, msg_len), slice(ctx, ctx_len)) else {
@@ -84,12 +98,19 @@ pub unsafe extern "C" fn ggen_dsa_verify(
     pk: *const u8, pk_len: usize, msg: *const u8, msg_len: usize, ctx: *const u8, ctx_len: usize,
     sig: *const u8, sig_len: usize,
 ) -> i32 {
-    if pk.is_null() || sig.is_null() || pk_len != ML_DSA_65_VERIFYING_KEY_LEN {
+    if pk.is_null()
+        || sig.is_null()
+        || pk_len != ML_DSA_65_VERIFYING_KEY_LEN
+        || sig_len != ML_DSA_65_SIGNATURE_LEN
+        || ctx_len > MAX_CTX_LEN
+    {
         return GGEN_DSA_ERR_ARG;
     }
     let (Some(m), Some(c)) = (slice(msg, msg_len), slice(ctx, ctx_len)) else {
         return GGEN_DSA_ERR_ARG;
     };
+    // SAFETY: pk/sig non-null, pk_len == 1952 and sig_len == 3309 (gates above, both
+    // far below isize::MAX); caller guarantees validity for the stated lengths.
     let pk_bytes = std::slice::from_raw_parts(pk, pk_len);
     let sig_bytes = std::slice::from_raw_parts(sig, sig_len);
     let Ok(enc) = EncodedVerifyingKey::<MlDsa65>::try_from(pk_bytes) else {
